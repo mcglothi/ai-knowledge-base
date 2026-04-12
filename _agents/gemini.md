@@ -1,9 +1,9 @@
 # Gemini CLI — Global Agent Instructions
 
-**Last Updated:** 2026-04-12 (rev 11)
-**Summary:** Streamlined Gemini instruction set. Wake-up command replaces manual startup.
+**Last Updated:** 2026-04-12 (rev 12)
+**Summary:** Streamlined Gemini instruction set. Wake-up command replaces manual startup. Stop hook handles session end automatically.
 **Config location:** `~/.gemini/GEMINI.md`
-**Sync:** `cp {{LOCAL_PATH}}/_agents/gemini.md ~/.gemini/GEMINI.md`
+**Sync:** `cp {{LOCAL_PATH}}/_agents/gemini-cli.md ~/.gemini/GEMINI.md`
 
 ---
 
@@ -65,12 +65,15 @@ Use your secrets manager. Reference secrets as `[Stored in Vaultwarden: <Item Na
 
 ## Session End
 
+Stop hook fires automatically (`~/.gemini/settings.json`). No manual action needed.
+
+**Setup:** See `docs/stop-hook-setup.md` to configure `aikb-session-stop.sh` in `~/.gemini/settings.json`.
+
+To manually capture a key decision mid-session:
 ```bash
 python3 {{LOCAL_PATH}}/_tools/memory-pipeline/runtime_cli.py capture \
   --agent "Gemini CLI" --session-id <id> --type decision \
   --project <file> --summary "<what was decided>"
-
-python3 {{LOCAL_PATH}}/_tools/memory-pipeline/runtime_cli.py release-session --agent "Gemini CLI"
 ```
 
 ---
