@@ -254,6 +254,8 @@ PYEOF
 git remote add upstream https://github.com/mcglothi/ai-knowledge-base.git 2>/dev/null \
   && success "Added upstream remote → mcglothi/ai-knowledge-base" \
   || info "Upstream remote already configured"
+# Your instance is private; the template is public. Make pushing to it impossible.
+git remote set-url --push upstream no_push 2>/dev/null || true
 
 if git fetch upstream --quiet 2>/dev/null; then
   UPSTREAM_SHA=$(git rev-parse upstream/main 2>/dev/null || true)

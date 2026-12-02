@@ -267,6 +267,17 @@ else
   success "Added upstream remote → $UPSTREAM_URL"
 fi
 
+# Your instance is private; the template is public. A URL rewrite such as
+# url.git@github.com:.insteadOf can make an https upstream pushable, so pin the
+# push URL to something that can never succeed.
+if [[ "$CHECK_ONLY" -eq 1 ]]; then
+  [[ "$(git remote get-url --push "$UPSTREAM_REMOTE")" == "no_push" ]] \
+    || warn "Upstream is pushable. Run: git remote set-url --push $UPSTREAM_REMOTE no_push"
+else
+  git remote set-url --push "$UPSTREAM_REMOTE" no_push
+  success "Upstream push disabled (fetch-only)"
+fi
+
 header "Fetching upstream..."
 git fetch "$UPSTREAM_REMOTE" --quiet
 success "Fetched upstream/main"
