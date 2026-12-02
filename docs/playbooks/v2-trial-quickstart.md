@@ -25,7 +25,7 @@ bash _tools/validation/run_v2_trial.sh gemini-cli
 
 ## Pilot metrics log
 Use:
-- `_runtime/scratchpads/agent-instructions-v2-ab-pilot-checklist-2026-04-29.md`
+- `_runtime/scratchpads/v2-pilot-log.md`
 
 Capture at least:
 - IM trigger handling

@@ -17,7 +17,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:  # Optional plugin: a promotion_gate.py exposing judge_batch() enables local-LLM scoring.
     from promotion_gate import judge_batch  # noqa: E402
-except ImportError:
+except ModuleNotFoundError as exc:
+    if exc.name != "promotion_gate":
+        raise  # the plugin exists but one of ITS imports is missing: surface that
     judge_batch = None
 from event_inputs import load_events
 
@@ -223,6 +225,8 @@ def main() -> int:
     candidates, fresh = merge_candidates(load_existing_candidates(out_yaml), candidates)
 
     gate_model = None
+    if fresh and not args.no_gate and judge_batch is None and os.environ.get("AIKB_REQUIRE_MODEL") == "1":
+        raise RuntimeError("AIKB_REQUIRE_MODEL=1 but no promotion_gate plugin is installed")
     if fresh and not args.no_gate and judge_batch is not None:
         verdicts, gate_model = judge_batch(
             [(c["target_file"], c["proposed_change"]) for c in fresh]

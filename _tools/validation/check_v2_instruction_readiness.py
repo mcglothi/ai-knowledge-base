@@ -10,6 +10,11 @@ required_files = {
     'overlay_claude': ROOT / '_agents/v2/claude-code.overlay.md',
     'overlay_codex': ROOT / '_agents/v2/codex.overlay.md',
     'overlay_gemini': ROOT / '_agents/v2/gemini-cli.overlay.md',
+    'overlay_codex_app': ROOT / '_agents/v2/codex-app.overlay.md',
+    'overlay_copilot': ROOT / '_agents/v2/copilot.overlay.md',
+    'overlay_opencode': ROOT / '_agents/v2/opencode.overlay.md',
+    'overlay_goose': ROOT / '_agents/v2/goose.overlay.md',
+    'overlay_hermes': ROOT / '_agents/v2/hermes.overlay.md',
     'pb_im': ROOT / 'docs/playbooks/im.md',
     'pb_token': ROOT / 'docs/playbooks/token-economy.md',
     'pb_closeout': ROOT / 'docs/playbooks/closeout.md',
@@ -24,6 +29,11 @@ line_limits = {
     'overlay_claude': 25,
     'overlay_codex': 25,
     'overlay_gemini': 25,
+    'overlay_codex_app': 25,
+    'overlay_copilot': 25,
+    'overlay_opencode': 25,
+    'overlay_goose': 25,
+    'overlay_hermes': 25,
 }
 
 required_core_phrases = [
@@ -51,6 +61,10 @@ required_overlay_compact = {
     'overlay_claude': 'Compact keyword: /compact',
     'overlay_codex': 'Compact keyword: /compact',
     'overlay_gemini': 'Compact keyword: /compress',
+    'overlay_codex_app': 'Compact keyword: /compact',
+    'overlay_copilot': 'Compact keyword: /compact',
+    'overlay_opencode': 'Compact keyword: /compact',
+    # Goose and Hermes have no compact keyword to check.
 }
 
 
@@ -96,12 +110,12 @@ for m in contains_all(core_text, required_core_phrases):
     errors.append(f'CORE_MISSING_PHRASE: {m}')
 
 # 4) Overlay content
-for key in ['overlay_claude', 'overlay_codex', 'overlay_gemini']:
+for key in [k for k in required_files if k.startswith('overlay_')]:
     txt = required_files[key].read_text()
     for m in contains_all(txt, required_overlay_phrases):
         errors.append(f'{key}_MISSING_PHRASE: {m}')
-    expected_compact = required_overlay_compact[key]
-    if expected_compact not in txt:
+    expected_compact = required_overlay_compact.get(key)
+    if expected_compact and expected_compact not in txt:
         errors.append(f'{key}_MISSING_COMPACT_KEYWORD: {expected_compact}')
 
 # 5) Session min sections

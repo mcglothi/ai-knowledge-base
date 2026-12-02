@@ -61,5 +61,5 @@ Bootstrap packet for trial session:
    - Cross-agent: docs/playbooks/cross-agent-mind-meld.md
 
 Pilot logging file:
-- _runtime/scratchpads/agent-instructions-v2-ab-pilot-checklist-2026-04-29.md
+- _runtime/scratchpads/v2-pilot-log.md
 BOOT

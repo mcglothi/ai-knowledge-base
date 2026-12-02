@@ -100,7 +100,7 @@ python3 _tools/memory-pipeline/build_candidates.py
 python3 _tools/memory-pipeline/review_candidates.py \
   --id cand_20260304_001 \
   --status merged \
-  --reviewer tim \
+  --reviewer operator \
   --notes "Merged into canonical file."
 
 # Track human sign-off items

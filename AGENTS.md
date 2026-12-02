@@ -14,7 +14,7 @@ Use `python3 install.py --print-schema`, then `install.py --config <file> --dry-
 confirm with the operator, then apply.
 
 ## AIKB
-Repo: `<your-username>/AIKB` · Local: `${AIKB_ROOT}/`
+Repo: `{{GITHUB_USERNAME}}/{{REPO_NAME}}` · Local: `${AIKB_ROOT}/`
 MCP mode (no local clone): server `github-aikb`, branch `main` · Read: `get_file_contents` · Write: `create_or_update_file` (include SHA)
 
 ## Session Start

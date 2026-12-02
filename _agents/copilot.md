@@ -2,7 +2,7 @@
 Config: `.github/copilot-instructions.md` in each repository
 
 ## AIKB
-Repo: `{{GITHUB_USERNAME}}/AIKB` · Local: `{{LOCAL_PATH}}/`
+Repo: `{{GITHUB_USERNAME}}/{{REPO_NAME}}` · Local: `{{LOCAL_PATH}}/`
 Use AIKB as advisory context. Prefer repo files first, then AIKB references when the task involves your projects, work, infrastructure, or cross-agent continuity.
 
 ## Loading

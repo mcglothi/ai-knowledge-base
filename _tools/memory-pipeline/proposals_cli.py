@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -16,32 +17,39 @@ from urllib import parse, request
 
 
 def resolve_server() -> str:
-    return os.environ.get("MEMORY_CORE_URL", "http://localhost:8080")
+    """$MEMORY_CORE_URL, then .aikb-config.d/MEMORY_CORE_URL. Memory Core is an
+    optional external service; there is no default address."""
+    url = os.environ.get("MEMORY_CORE_URL", "").strip()
+    if not url:
+        config = Path(__file__).resolve().parents[2] / ".aikb-config.d" / "MEMORY_CORE_URL"
+        if config.exists():
+            url = config.read_text(encoding="utf-8").strip()
+    if not url:
+        raise SystemExit("Memory Core is not configured: set MEMORY_CORE_URL (optional external service).")
+    return url
 
 
 def resolve_api_key(arg_api_key: str) -> str:
+    """--api-key, then $MMC_API_KEY, then the output of $MMC_API_KEY_COMMAND, else "".
+
+    MMC_API_KEY_COMMAND lets any secrets manager supply the key without AIKB knowing
+    which one you use, e.g. a script that runs `bw get password ...` or `op read ...`.
+    It is split with shlex and run without a shell.
+    """
     if arg_api_key:
         return arg_api_key
     env_key = os.environ.get("MMC_API_KEY", "")
     if env_key:
         return env_key
-
-    bw_session_path = Path.home() / ".bw_session"
-    if not bw_session_path.exists():
+    command = os.environ.get("MMC_API_KEY_COMMAND", "").strip()
+    if not command:
         return ""
-    bw_session = bw_session_path.read_text(encoding="utf-8").strip()
-    if not bw_session:
+    try:
+        res = subprocess.run(shlex.split(command), check=False, capture_output=True, text=True, timeout=30)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        # A missing binary is the unconfigured case, not an error: schedulers run
+        # with a minimal PATH, so a command that works interactively can be absent.
         return ""
-
-    item_name = os.environ.get("MMC_API_KEY_ITEM", "").strip()
-    if not item_name:
-        return ""
-    res = subprocess.run(
-        ["bw", "get", "password", item_name, "--session", bw_session],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
     if res.returncode != 0:
         return ""
     return res.stdout.strip()

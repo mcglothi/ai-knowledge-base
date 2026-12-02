@@ -23,12 +23,14 @@ Examples:
 - GitHub Copilot
 - OpenCode
 - Cursor
+- Codex App (personal plugin + skill)
+- Goose and Hermes (v2 overlays in `_agents/v2/`; wire them up by hand, the installer does not)
 
 These tools can use AIKB the way it is intended: as a shared, durable, cross-session memory layer.
 
 ## Future-agent lane
 
-If you add a new agent later — for example Goose, Hermes, or OpenClaw — point it at the AIKB repo and have it configure itself appropriately. The docs and existing agent instruction files are meant to be readable enough that a capable agent can determine:
+If you add a new agent later — for example OpenClaw — point it at the AIKB repo and have it configure itself appropriately. The docs and existing agent instruction files are meant to be readable enough that a capable agent can determine:
 
 - which instruction file format it should mirror
 - how AIKB wake-up and closeout work

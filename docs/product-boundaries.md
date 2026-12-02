@@ -133,8 +133,8 @@ Design rule:
 - clearly labeled
 - physically separated enough that new users do not confuse them with the core product
 
-#### Public template decision: `infra/` — DONE
-`infra/` has been removed from the public template surface.
+#### Public template decision: homelab content — DONE
+The original homelab domain folder has been removed from the public template surface.
 
 Reason:
 - it is highly personal
@@ -142,15 +142,16 @@ Reason:
 - it confuses new users about whether AIKB is a memory platform or a homelab operating environment
 
 What changed:
-- `infra/README.md` removed
-- `infra/runbooks/operator-intents.md` → `runbooks/operator-intents.md` (operator
+- the homelab folder's README removed
+- its `runbooks/operator-intents.md` → top-level `runbooks/operator-intents.md` (operator
   intents are a generic feature and were not tied to homelab use)
-- `infra/` path assumptions removed from `memory_search.py`, `indexer.py`, and
+- homelab path assumptions removed from `memory_search.py`, `indexer.py`, and
   `validate_memory_metadata.py`; `_index.md` now lists a `Runbooks` domain
 - `_tools/validation/check_codex_homelab_mcp.sh` removed (unreferenced, environment-specific)
 
 Existing private instances are unaffected: `sync.sh` only overwrites `FRAMEWORK_PATHS`,
-which never included `infra/`, so a user's own `infra/` survives template sync.
+which never included a homelab folder, so a user's own infrastructure folder survives
+template sync.
 
 ---
 
@@ -261,7 +262,7 @@ The following decisions are now treated as the working plan for Phase A:
 - Mind Meld is core
 - `runtime_cli.py` is explicit core surface
 - `aikb-search` is core, even if configured just after initial install
-- `infra/` has moved out of the public template surface (done)
+- homelab content has moved out of the public template surface (done)
 - `sidecar.py` is experimental, not extension
 - `eval_memory_search.py` is experimental, not extension
 

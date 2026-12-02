@@ -1,9 +1,14 @@
 name: Leak scan
 
-# Keeps private-instance content out of this public template. The private denylist
-# lives in the PUBLIC_DENYLIST_REGEX_B64 repository secret (base64 of one regex per
-# line) and is never printed; findings show commit, file and rule number only.
-# Fork PRs get no secrets, so they run the email and path checks only.
+# Keeps private-instance content out of the public template repository. This only
+# runs on the upstream template itself: a private instance made from the template is
+# supposed to hold personal content, so the job is skipped everywhere else.
+#
+# The private denylist lives in the PUBLIC_DENYLIST_REGEX_B64 secret (base64, one
+# regex per line). It is passed only to push events, where the scanner code has
+# already been reviewed and merged by a maintainer, and is decoded inside Python so
+# the plaintext never reaches a shell or the log. Pull requests (including forks)
+# run the email, path and binary checks without it.
 
 on:
   push:
@@ -14,42 +19,31 @@ permissions:
 
 jobs:
   leak-scan:
+    if: github.repository == 'mcglothi/ai-knowledge-base' && github.event.deleted != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Determine range
-        id: range
+      - name: Scan pull request
+        if: github.event_name == 'pull_request'
         env:
-          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 _tools/validation/leak_scan.py --range "$BASE..$HEAD"
+
+      - name: Scan push
+        if: github.event_name == 'push'
+        env:
+          PUBLIC_DENYLIST_B64: ${{ secrets.PUBLIC_DENYLIST_REGEX_B64 }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          FORCED: ${{ github.event.forced }}
         run: |
-          if [ "$EVENT" = "pull_request" ]; then
-            echo "range=$PR_BASE..$PR_HEAD" >> "$GITHUB_OUTPUT"
-            echo "tree=$PR_HEAD" >> "$GITHUB_OUTPUT"
-          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
-               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            # New branch or rewritten history: scan everything not already on main.
-            echo "range=$AFTER" >> "$GITHUB_OUTPUT"
-            echo "tree=$AFTER" >> "$GITHUB_OUTPUT"
+          # New branch, force-push or rewritten history: scan everything reachable.
+          if [ "$FORCED" = "true" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            python3 _tools/validation/leak_scan.py --all "$AFTER" --require-denylist
           else
-            echo "range=$BEFORE..$AFTER" >> "$GITHUB_OUTPUT"
-            echo "tree=$AFTER" >> "$GITHUB_OUTPUT"
+            python3 _tools/validation/leak_scan.py --range "$BEFORE..$AFTER" --require-denylist
           fi
-
-      - name: Scan
-        env:
-          DENYLIST_B64: ${{ secrets.PUBLIC_DENYLIST_REGEX_B64 }}
-          RANGE: ${{ steps.range.outputs.range }}
-          TREE: ${{ steps.range.outputs.tree }}
-        run: |
-          if [ -n "$DENYLIST_B64" ]; then
-            PUBLIC_DENYLIST_REGEX="$(printf '%s' "$DENYLIST_B64" | base64 -d)"
-            export PUBLIC_DENYLIST_REGEX
-          fi
-          python3 _tools/validation/leak_scan.py --range "$RANGE" --tree "$TREE"

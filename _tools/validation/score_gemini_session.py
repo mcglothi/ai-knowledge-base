@@ -3,9 +3,13 @@ import json
 import re
 import sys
 from pathlib import Path
+import argparse
 from collections import defaultdict
 
-LOG = Path.home()/'.gemini'/'tmp'/'code'/'logs.json'
+ap = argparse.ArgumentParser(description='Score a Gemini CLI session log against the v2 pilot checks.')
+ap.add_argument('--log-file', required=True, type=Path,
+                help='Gemini CLI logs.json for the session (under ~/.gemini/tmp/<project>/)')
+LOG = ap.parse_args().log_file.expanduser()
 
 if not LOG.exists():
     print('GEMINI SCORE: FAIL')

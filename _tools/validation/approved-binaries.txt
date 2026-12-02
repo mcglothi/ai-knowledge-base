@@ -1,0 +1,5 @@
+# Binary files allowed in this public repo, by git blob hash. Add a line only after
+# looking at the file (for GIFs: every frame). leak_scan.py rejects any other binary.
+2ed60695f8fa49b0b82ccf9b37b2379aec118592  _branding/demo-installer-v3.gif
+467daae818b0f5b05067bd77b58e2cc6b2750b86  _branding/demo-wakeup-v2.gif
+9f846b6d781304a89abec58a900d7278bbc24ff3  _branding/hero-graphic.png

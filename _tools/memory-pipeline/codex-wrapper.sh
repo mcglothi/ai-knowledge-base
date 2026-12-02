@@ -11,9 +11,8 @@
 # Without the fallback, zsh resolved the stop script against $PWD, found
 # nothing, and returned early — so `codex` was never wrapped.
 #
-# Uses `command codex` (not a stored path) for the same reason as
-# opencode-wrapper.sh: re-sourcing makes `command -v codex` return the
-# function name, which would recurse.
+# Uses `command codex` (not a stored path): after re-sourcing,
+# `command -v codex` returns the function name, which would recurse.
 
 _AIKB_MP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 _AIKB_STOP_SCRIPT="$_AIKB_MP_DIR/aikb-session-stop.sh"

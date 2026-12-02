@@ -4,98 +4,181 @@
 This repo is a template people copy into a *private* AIKB. Content flowing the other
 way (a private instance's notes, hosts, employer or client data) must never land here.
 
-Checks, over a commit range (default: everything not on origin/main):
-  1. Added lines and commit messages against an optional private denylist
-     (one regex per line). The denylist is deliberately NOT stored in this repo:
-     pass it with --patterns FILE or the PUBLIC_DENYLIST_REGEX env var
-     (CI decodes it from a repository secret).
-  2. Author/committer emails must be GitHub noreply addresses.
-  3. Private-instance paths must not exist in the tree (see FORBIDDEN_PATHS).
+For every commit in scope, and for every file version those commits introduce
+(including merges, and files later deleted in the same push), it checks:
+  1. File content and paths against an optional private denylist, one regex per line.
+     The denylist is deliberately NOT in this repo: pass --patterns FILE, or set
+     PUBLIC_DENYLIST_B64 (base64, as CI stores it) or PUBLIC_DENYLIST_REGEX.
+  2. Author/committer emails: GitHub noreply addresses only.
+  3. Paths that belong only in a private instance (see is_forbidden_path).
+  4. Binary files: each version must be listed by blob hash in
+     _tools/validation/approved-binaries.txt after a human has looked at it.
 
-Findings print as "<commit> <file>: rule N" and never echo the matched text.
-Exit 1 on any finding.
+Findings print as "<commit> <path>: <reason>" and never echo matched text or
+patterns. Exit 1 on any finding, 2 on a configuration error.
 
   python3 _tools/validation/leak_scan.py --range origin/main..HEAD --patterns ~/denylist.regex
+  python3 _tools/validation/leak_scan.py --all HEAD      # whole reachable history
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+APPROVED_BINARIES = REPO_ROOT / "_tools" / "validation" / "approved-binaries.txt"
 ALLOWED_EMAIL = re.compile(r"(@users\.noreply\.github\.com|^noreply@github\.com|^noreply@anthropic\.com)$")
-# Top-level areas that belong only in a private instance, plus local-only config.
-FORBIDDEN_PATHS = re.compile(
-    r"^(home-lab|side-gigs|personal-projects|ideas|_tools/ingest|\.aikb-config\.d)/"
-    r"|^work/(?!README\.md$)"
-    r"|^personal/(?!README\.md$|vaults/(README\.md|delinea\.yaml)$)"
-    r"|^projects/(?!README\.md$)"
-    r"|^_runtime/(events|candidates|im|incoming)/(?!\.gitignore$|README\.md$)"
-    r"|\.(bundle|db|sqlite|sqlite3)$"
+ZERO = "0" * 40
+
+# Template files allowed under directories that otherwise hold private-instance data.
+_ALLOWED_PRIVATE_AREA_FILES = re.compile(
+    r"^(work|projects|personal|runbooks)/README\.md$"
+    r"|^personal/vaults/(README\.md|delinea\.yaml)$"
+    r"|^runbooks/operator-intents\.md$"
+    r"|^_runtime/README\.md$"
+    r"|^_runtime/schemas/[^/]+$"
+    r"|^_runtime/[^/]+/(\.gitignore|README\.md)$"
+)
+_PRIVATE_AREAS = re.compile(r"^(work|projects|personal|runbooks|_runtime)/")
+_ALWAYS_FORBIDDEN = re.compile(
+    r"^(home-lab|side-gigs|clients|personal-projects|ideas|_tools/ingest|\.aikb-config\.d)/"
+    r"|(^|/)\.env(\..*)?$"
+    r"|\.(bundle|db|sqlite|sqlite3|db-wal|db-shm|ndjson)$"
 )
 
 
+def is_forbidden_path(path: str) -> bool:
+    if _ALWAYS_FORBIDDEN.search(path):
+        return True
+    return bool(_PRIVATE_AREAS.search(path)) and not _ALLOWED_PRIVATE_AREA_FILES.search(path)
+
+
 def git(*args: str) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", *args], capture_output=True, check=True).stdout.decode("utf-8", "replace")
 
 
 def load_rules(path: str | None) -> list[re.Pattern]:
-    text = ""
     if path:
-        with open(os.path.expanduser(path), encoding="utf-8") as fh:
-            text = fh.read()
-    elif os.environ.get("PUBLIC_DENYLIST_REGEX"):
-        text = os.environ["PUBLIC_DENYLIST_REGEX"]
-    return [re.compile(l.strip(), re.I) for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        text = Path(os.path.expanduser(path)).read_text(encoding="utf-8")
+    elif os.environ.get("PUBLIC_DENYLIST_B64"):
+        try:
+            text = base64.b64decode(os.environ["PUBLIC_DENYLIST_B64"], validate=False).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            raise SystemExit("[leak-scan] PUBLIC_DENYLIST_B64 is not valid base64 UTF-8 (value not shown)") from None
+    else:
+        text = os.environ.get("PUBLIC_DENYLIST_REGEX", "")
+    rules = []
+    for n, line in enumerate((l.strip() for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")), 1):
+        try:
+            rules.append(re.compile(line, re.I))
+        except re.error:
+            raise SystemExit(f"[leak-scan] denylist rule {n} is not a valid regex (pattern not shown)") from None
+    return rules
 
 
-def commits(rev_range: str) -> list[str]:
-    if ".." in rev_range:
-        return git("rev-list", rev_range).split()
-    return git("rev-list", rev_range, "--not", "--remotes=origin/main").split() or [git("rev-parse", rev_range).strip()]
+def load_approved() -> set[str]:
+    if not APPROVED_BINARIES.exists():
+        return set()
+    return {l.split()[0] for l in APPROVED_BINARIES.read_text().splitlines() if l.strip() and not l.startswith("#")}
 
 
-def scan(rev_range: str, rules: list[re.Pattern], tree_ref: str) -> list[str]:
+def select_commits(rev_range: str | None, all_from: str | None) -> list[str]:
+    if all_from:
+        return git("rev-list", all_from).split()
+    base, _, head = rev_range.partition("..")
+    if base in ("", ZERO):
+        return git("rev-list", head).split()
+    return git("rev-list", f"{base}..{head}").split()
+
+
+def changed_blobs(sha: str) -> list[tuple[str, str]]:
+    """(blob, path) for every file version this commit adds or modifies, vs every parent."""
+    out = subprocess.run(
+        ["git", "diff-tree", "-r", "-m", "--root", "--no-renames", "--no-commit-id", "-z", sha],
+        capture_output=True, check=True,
+    ).stdout.decode("utf-8", "replace").split("\0")
+    blobs = []
+    i = 0
+    while i + 1 < len(out):
+        meta, path = out[i], out[i + 1]
+        i += 2
+        fields = meta.lstrip(":").split()
+        if len(fields) >= 5 and fields[4][0] in "AMT" and fields[3] != ZERO and fields[1] != "160000":
+            blobs.append((fields[3], path))
+    return blobs
+
+
+def read_blobs(hashes: list[str]) -> dict[str, bytes]:
+    if not hashes:
+        return {}
+    proc = subprocess.run(["git", "cat-file", "--batch"], input="\n".join(hashes).encode() + b"\n",
+                          capture_output=True, check=True)
+    data, out, pos = proc.stdout, {}, 0
+    for h in hashes:
+        nl = data.index(b"\n", pos)
+        header = data[pos:nl].split()
+        size = int(header[2])
+        out[h] = data[nl + 1: nl + 1 + size]
+        pos = nl + 1 + size + 1
+    return out
+
+
+def scan(commits: list[str], rules: list[re.Pattern]) -> list[str]:
     problems: list[str] = []
-    for sha in commits(rev_range):
+    approved = load_approved()
+    per_commit = {sha: changed_blobs(sha) for sha in commits}
+    contents = read_blobs(sorted({b for blobs in per_commit.values() for b, _ in blobs}))
+    seen: set[str] = set()
+    for sha in commits:
         short = sha[:8]
         ae, ce, msg = git("show", "-s", "--format=%ae%n%ce%n%B", sha).split("\n", 2)
         for label, email in (("author", ae), ("committer", ce)):
             if not ALLOWED_EMAIL.search(email):
                 problems.append(f"{short}: {label} email is not a GitHub noreply address")
-        for i, rule in enumerate(rules, 1):
-            if rule.search(msg):
-                problems.append(f"{short}: commit message matches rule {i}")
-        current = None
-        for line in git("show", "--format=", "-U0", "--no-color", "--no-renames", sha).splitlines():
-            if line.startswith("+++ "):
-                current = line[6:] if line.startswith("+++ b/") else None
-            elif line.startswith("+") and current:
-                for i, rule in enumerate(rules, 1):
-                    if rule.search(line):
-                        problems.append(f"{short} {current}: added line matches rule {i}")
-    for path in git("ls-tree", "-r", "--name-only", tree_ref).splitlines():
-        if FORBIDDEN_PATHS.search(path):
-            problems.append(f"tree {path}: private-instance path in the public template")
+        problems += [f"{short}: commit message matches rule {i}" for i, r in enumerate(rules, 1) if r.search(msg)]
+        for blob, path in per_commit[sha]:
+            if is_forbidden_path(path):
+                problems.append(f"{short} {path}: private-instance path in the public template")
+            problems += [f"{short} {path}: path matches rule {i}" for i, r in enumerate(rules, 1) if r.search(path)]
+            if blob in seen:
+                continue
+            seen.add(blob)
+            body = contents[blob]
+            if b"\0" in body[:8192]:
+                if blob not in approved:
+                    problems.append(f"{short} {path}: binary blob {blob[:12]} not in approved-binaries.txt")
+                continue
+            text = body.decode("utf-8", "replace")
+            problems += [f"{short} {path}: content matches rule {i}" for i, r in enumerate(rules, 1) if r.search(text)]
     return sorted(set(problems))
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--range", default="HEAD", help="commit range, e.g. BASE..HEAD (default: HEAD not on origin/main)")
-    ap.add_argument("--patterns", help="private denylist file (else $PUBLIC_DENYLIST_REGEX)")
-    ap.add_argument("--tree", default="HEAD", help="tree to check for forbidden paths (default HEAD)")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--range", help="BASE..HEAD (BASE may be empty or all zeros for 'everything reachable')")
+    g.add_argument("--all", dest="all_from", metavar="REF", help="scan every commit reachable from REF")
+    ap.add_argument("--patterns", help="private denylist file (else $PUBLIC_DENYLIST_B64 / $PUBLIC_DENYLIST_REGEX)")
+    ap.add_argument("--require-denylist", action="store_true", help="fail if no denylist is supplied")
     a = ap.parse_args()
     rules = load_rules(a.patterns)
     if not rules:
-        print("[leak-scan] no private denylist supplied: running email and path checks only")
-    problems = scan(a.range, rules, a.tree)
+        if a.require_denylist:
+            print("[leak-scan] no private denylist supplied, and this run requires one")
+            return 2
+        print("[leak-scan] no private denylist supplied: running email, path and binary checks only")
+    commits = select_commits(a.range, a.all_from)
+    problems = scan(commits, rules)
     if problems:
         print("[leak-scan] FAILED:\n  " + "\n  ".join(problems))
         return 1
-    print(f"[leak-scan] clean ({len(rules)} denylist rules)")
+    print(f"[leak-scan] clean: {len(commits)} commits, {len(rules)} denylist rules")
     return 0
 
 

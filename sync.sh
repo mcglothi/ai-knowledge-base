@@ -10,11 +10,13 @@
 #   ./sync.sh --yes     # non-interactive apply
 #
 # What gets updated (framework dirs — safe to overwrite):
-#   AGENTS.md  _agents/  _templates/  _tools/  docs/  _pending_approvals.md
-#   .github/copilot-instructions.md  sync.sh  sync-agents.sh  install.sh  .gitignore
+#   AGENTS.md  CLAUDE.md  _agents/  _templates/  _tools/  docs/  _runtime/schemas/
+#   .github/copilot-instructions.md  sync.sh  sync-agents.sh  install.sh
+#   install.py  install_legacy.sh  .gitignore
 #
 # What is never touched (your personal content):
-#   _index.md  _state.yaml  personal/  projects/  work/  and any other dirs
+#   _index.md  _state.yaml  _pending_approvals.md  personal/  projects/  work/
+#   and any other dirs
 # =============================================================================
 
 set -euo pipefail
@@ -82,12 +84,17 @@ FRAMEWORK_PATHS=(
   "_templates"
   "_tools"
   "docs"
-  "_pending_approvals.md"
+  "_runtime/schemas"
+  "CLAUDE.md"
   "sync.sh"
   "sync-agents.sh"
   "install.sh"
+  "install.py"
+  "install_legacy.sh"
   ".gitignore"
 )
+# Not framework: _pending_approvals.md, _index.md, _state.yaml and your domain
+# folders are instance state and are never overwritten by a sync.
 
 header "AIKB Framework Sync"
 
@@ -264,7 +271,8 @@ if git remote get-url "$UPSTREAM_REMOTE" &>/dev/null; then
   fi
 else
   git remote add "$UPSTREAM_REMOTE" "$UPSTREAM_URL"
-  success "Added upstream remote → $UPSTREAM_URL"
+  git remote set-url --push "$UPSTREAM_REMOTE" no_push
+  success "Added upstream remote → $UPSTREAM_URL (fetch-only)"
 fi
 
 # Your instance is private; the template is public. A URL rewrite such as
@@ -308,6 +316,13 @@ CHANGED=()
 while IFS= read -r path; do
   [[ -n "$path" ]] && CHANGED+=("$path")
 done < <(collect_changed_paths "$SYNC_BASE_SHA")
+
+# File-level list, for post-sync notes keyed on specific files.
+if [[ -n "$SYNC_BASE_SHA" ]]; then
+  CHANGED_FILES_TEXT="$(git diff --name-only "${SYNC_BASE_SHA}..${UPSTREAM_REMOTE}/main" -- "${FRAMEWORK_PATHS[@]}" 2>/dev/null || true)"
+else
+  CHANGED_FILES_TEXT="$(git ls-tree -r --name-only "${UPSTREAM_REMOTE}/main" -- "${FRAMEWORK_PATHS[@]}" 2>/dev/null || true)"
+fi
 NOW_UTC=$(current_utc)
 
 if [[ "$CHECK_ONLY" -eq 1 ]]; then
@@ -534,7 +549,8 @@ if [[ -f "$NOTES_FILE" ]]; then
   PRINTED_NOTES_HEADER=0
   while IFS='|' read -r pattern note; do
     [[ -z "$pattern" || "$pattern" == \#* ]] && continue
-    for path in "${CHANGED[@]}"; do
+    while IFS= read -r path; do
+      [[ -z "$path" ]] && continue
       if [[ "$path" == $pattern ]]; then
         if [[ "$PRINTED_NOTES_HEADER" -eq 0 ]]; then
           header "Post-sync steps required:"
@@ -543,7 +559,7 @@ if [[ -f "$NOTES_FILE" ]]; then
         warn "$note"
         break
       fi
-    done
+    done <<< "$CHANGED_FILES_TEXT"
   done < "$NOTES_FILE"
   [[ "$PRINTED_NOTES_HEADER" -eq 1 ]] && echo ""
 fi

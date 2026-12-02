@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import re
 import subprocess
 import sys
@@ -309,35 +310,25 @@ def resolve_memory_core_url(arg_url: str) -> str:
 
 
 def resolve_api_key(arg_api_key: str) -> str:
+    """--api-key, then $MMC_API_KEY, then the output of $MMC_API_KEY_COMMAND, else "".
+
+    MMC_API_KEY_COMMAND lets any secrets manager supply the key without AIKB knowing
+    which one you use, e.g. a script that runs `bw get password ...` or `op read ...`.
+    It is split with shlex and run without a shell.
+    """
     if arg_api_key:
         return arg_api_key
     env_key = os.environ.get("MMC_API_KEY", "")
     if env_key:
         return env_key
-
-    bw_session_path = Path.home() / ".bw_session"
-    if not bw_session_path.exists():
-        return ""
-    bw_session = bw_session_path.read_text(encoding="utf-8").strip()
-    if not bw_session:
-        return ""
-
-    item_name = os.environ.get("MMC_API_KEY_ITEM", "").strip()
-    if not item_name:
+    command = os.environ.get("MMC_API_KEY_COMMAND", "").strip()
+    if not command:
         return ""
     try:
-        res = subprocess.run(
-            ["bw", "get", "password", item_name, "--session", bw_session],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-    except (FileNotFoundError, OSError, subprocess.SubprocessError):
-        # No secrets manager on PATH is the unconfigured case, not an error.
-        # Schedulers (launchd, cron, systemd) run with a minimal PATH that does
-        # not include Homebrew or /usr/local, so a bare `bw` raises
-        # FileNotFoundError there while working fine in an interactive shell.
+        res = subprocess.run(shlex.split(command), check=False, capture_output=True, text=True, timeout=30)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        # A missing binary is the unconfigured case, not an error: schedulers run
+        # with a minimal PATH, so a command that works interactively can be absent.
         return ""
     if res.returncode != 0:
         return ""

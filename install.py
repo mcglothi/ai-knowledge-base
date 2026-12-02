@@ -65,6 +65,8 @@ def parse_args(argv=None):
     )
     p.add_argument("--config", metavar="PATH",
                    help="JSON file of setup answers. Implies --non-interactive. Use '-' to read stdin.")
+    p.add_argument("--allow-public-origin", action="store_true",
+                   help="Personalize even though origin is a public repository (not recommended).")
     p.add_argument("--non-interactive", action="store_true",
                    help="Never prompt. Requires --config, or --defaults to accept every default.")
     p.add_argument("--defaults", action="store_true",
@@ -232,6 +234,47 @@ def discover_config():
     return config
 
 
+TEMPLATE_REPO = "mcglothi/ai-knowledge-base"
+
+
+def public_origin_problem() -> str | None:
+    """Return why personalizing this clone would be unsafe, or None.
+
+    Personalizing writes your name, machines and notes into this repo. If `origin`
+    is the public template itself (a plain `git clone` instead of "Use this
+    template"), the first `git push` would publish them.
+    """
+    import re
+    try:
+        origin = subprocess.check_output(["git", "remote", "get-url", "--push", "origin"],
+                                         stderr=subprocess.DEVNULL).decode().strip()
+    except Exception:
+        return None  # no origin yet: nothing can be pushed by accident
+    if re.search(r"github\.com[:/]" + re.escape(TEMPLATE_REPO) + r"(\.git)?/?$", origin, re.I):
+        return (
+            f"This clone's origin is the PUBLIC template ({TEMPLATE_REPO}).\n"
+            "Personalizing it and pushing would publish your notes.\n\n"
+            "Create your private repo first, then point origin at it:\n"
+            f"  gh repo create AIKB --template {TEMPLATE_REPO} --private\n"
+            "  git remote rename origin upstream\n"
+            "  git remote add origin git@github.com:<you>/AIKB.git\n"
+            "Then run install.py again."
+        )
+    try:
+        private = subprocess.check_output(
+            ["gh", "repo", "view", origin, "--json", "isPrivate", "--jq", ".isPrivate"],
+            stderr=subprocess.DEVNULL, timeout=15).decode().strip()
+    except Exception:
+        return None  # gh missing or offline: can't tell, don't block
+    if private == "false" and not getattr(ARGS, "allow_public_origin", False):
+        return (
+            f"origin ({origin}) is a PUBLIC repository. AIKB holds personal notes and\n"
+            "should live in a private repo. Make it private, or re-run with\n"
+            "--allow-public-origin if that is really what you want."
+        )
+    return None
+
+
 # ── Setup Execution (shared by the TUI and the non-interactive path) ─────────
 # Everything that actually changes the filesystem lives here, so the interactive
 # installer and an AI agent driving --config perform byte-identical work.
@@ -297,6 +340,9 @@ SETUP_STEPS = [
 
 def apply_setup(cfg: dict, step):
     """Perform the setup. `step(i, label)` is called as each step completes."""
+    problem = public_origin_problem()
+    if problem:
+        raise SystemExit(problem)
     subs = {
         "{{GITHUB_USERNAME}}": cfg["github_username"],
         "{{REPO_NAME}}": cfg["repo_name"],
@@ -385,7 +431,10 @@ def apply_setup(cfg: dict, step):
         stderr=subprocess.DEVNULL,
     )
     # Your instance is private; the template is public. Make pushing to it impossible.
-    subprocess.run(["git", "remote", "set-url", "--push", "upstream", "no_push"], stderr=subprocess.DEVNULL)
+    if subprocess.run(["git", "remote", "set-url", "--push", "upstream", "no_push"],
+                      stderr=subprocess.DEVNULL).returncode != 0:
+        console.print("[yellow]Could not make the upstream remote fetch-only. Run:[/yellow]\n"
+                      "  git remote set-url --push upstream no_push")
     try:
         subprocess.run(["git", "fetch", "upstream", "--quiet"], stderr=subprocess.DEVNULL)
         upstream_sha = subprocess.check_output(
@@ -470,13 +519,14 @@ def apply_setup(cfg: dict, step):
 
 
 def install_stop_hook(cfg: dict) -> str:
-    """Register the AIKB session stop hook in ~/.claude/settings.json.
+    """Register the AIKB hooks in ~/.claude/settings.json.
 
-    Merges into any existing settings rather than overwriting them, and is a
-    no-op if an AIKB stop hook is already registered.
+    Stop fires after every reply, so it gets `--turn` (checkpoint only); the full
+    closeout and claim release run on SessionEnd. Merges into existing settings,
+    upgrades an old unflagged Stop registration, and is otherwise idempotent.
     """
     settings = Path.home() / ".claude" / "settings.json"
-    command = f"bash {cfg['local_path']}/_tools/memory-pipeline/aikb-session-stop.sh"
+    script = f"bash {cfg['local_path']}/_tools/memory-pipeline/aikb-session-stop.sh"
     try:
         settings.parent.mkdir(parents=True, exist_ok=True)
         data = {}
@@ -486,12 +536,22 @@ def install_stop_hook(cfg: dict) -> str:
             except json.JSONDecodeError:
                 return f"stop hook: {settings} is not valid JSON — left untouched"
         hooks = data.setdefault("hooks", {})
-        stop = hooks.setdefault("Stop", [])
-        if any("aikb-session-stop.sh" in json.dumps(entry) for entry in stop):
+        changed = []
+        for event, command in (("Stop", f"{script} --turn"), ("SessionEnd", script)):
+            entries = hooks.setdefault(event, [])
+            ours = [h for e in entries for h in e.get("hooks", []) if "aikb-session-stop.sh" in h.get("command", "")]
+            if not ours:
+                entries.append({"matcher": "", "hooks": [{"type": "command", "command": command}]})
+                changed.append(f"{event} registered")
+            elif event == "Stop":
+                for h in ours:
+                    if "--turn" not in h["command"]:
+                        h["command"] = h["command"].rstrip() + " --turn"
+                        changed.append("Stop upgraded to --turn")
+        if not changed:
             return "stop hook: already registered"
-        stop.append({"matcher": "", "hooks": [{"type": "command", "command": command}]})
         settings.write_text(json.dumps(data, indent=2) + "\n")
-        return "stop hook: registered"
+        return "stop hook: " + ", ".join(changed)
     except Exception as exc:
         return f"stop hook: failed ({exc})"
 
@@ -519,6 +579,11 @@ def run_non_interactive():
     plat = detect_platform()
     if plat == "windows-native":
         console.print("[red]AIKB requires WSL on Windows. See docs/windows-wsl.md[/red]")
+        sys.exit(1)
+
+    problem = public_origin_problem()
+    if problem:
+        console.print(f"[red]{problem}[/red]")
         sys.exit(1)
 
     try:
@@ -685,6 +750,11 @@ def main():
         "know your repo location, your username, and your machine. Most\n"
         "are pre-filled from your Git config — just press Enter to accept.\n"
     )
+
+    problem = public_origin_problem()
+    if problem:
+        console.print(Panel(problem, title="Stop", border_style="red"))
+        sys.exit(1)
 
     discovered = discover_config()
 

@@ -205,10 +205,13 @@ AIKB is primarily built for agentic tools that can load instructions, read files
 | GitHub Copilot | `.github/copilot-instructions.md` in project root | Local workspace context |
 | OpenCode | `instructions` array in `~/.config/opencode/opencode.json` | Local clone or GitHub MCP |
 | Cursor | User Rules (Settings UI) | Local clone |
+| Codex App | Personal plugin + skill (`_agents/codex-app.md`) | Local `aikb-search` MCP tools |
+| Goose | Overlay `_agents/v2/goose.overlay.md` (configure by hand) | Local `aikb-search` stdio extension |
+| Hermes | Overlay `_agents/v2/hermes.overlay.md` (configure by hand) | Local `aikb-search` stdio server |
 
 ### Future-agent lane
 
-If you are wiring up a new agent in the future — such as Goose, Hermes, OpenClaw, or another model-specific tool — the docs in this repo are meant to be sufficient for the agent to configure itself appropriately.
+If you are wiring up a new agent in the future — such as OpenClaw or another model-specific tool — the docs in this repo are meant to be sufficient for the agent to configure itself appropriately.
 
 The key expectations are:
 - load the AIKB instruction file or equivalent system guidance
@@ -327,7 +330,7 @@ python3 _tools/memory-pipeline/runtime_cli.py template-sync --set-interval 7
 7. Re-copy to `~/.claude/CLAUDE.md` or `~/.gemini/GEMINI.md` if you set those up during install
 8. Commit the result
 
-**What gets updated:** `AGENTS.md`, `.github/copilot-instructions.md`, `_agents/`, `_templates/`, `_tools/`, `docs/`, `_pending_approvals.md`, `sync.sh`, `sync-agents.sh`, `install.sh`, `.gitignore`
+**What gets updated:** `AGENTS.md`, `.github/copilot-instructions.md`, `_agents/`, `_templates/`, `_tools/`, `docs/`, `_runtime/schemas/`, `CLAUDE.md`, `sync.sh`, `sync-agents.sh`, `install.sh`, `install.py`, `install_legacy.sh`, `.gitignore`
 
 **What is never touched:** `_index.md`, `_state.yaml`, `personal/`, `projects/`, `work/`, and any other dirs you've created
 

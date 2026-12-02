@@ -33,7 +33,9 @@ from redaction import redact_text
 from search import format_results, search
 try:  # Optional plugin: drop a code_search.py next to this file to add code hits to search.
     from code_search import code_search, format_code_results
-except ImportError:  # pragma: no cover - plugin absent in the template
+except ModuleNotFoundError as exc:  # pragma: no cover - plugin absent in the template
+    if exc.name != "code_search":
+        raise  # the plugin exists but one of ITS imports is missing: surface that
     code_search = None
     format_code_results = None
 

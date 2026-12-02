@@ -13,7 +13,7 @@
 
 # Modes:
 #   (default)  session end — Gemini SessionEnd, Claude SessionEnd: all steps.
-#   --turn     Claude Stop fires after EVERY reply, and cmux tabs live for days;
+#   --turn     Claude Stop fires after EVERY reply, and terminal sessions can live for days;
 #              skip closeout + release-session so claims survive the session.
 set -uo pipefail
 MODE=end; [[ "${1:-}" == "--turn" ]] && MODE=turn
@@ -115,8 +115,17 @@ if [[ "$MODE" == end ]]; then
 fi
 
 # ── 2. Build candidates from today's events ───────────────────────────────────
-run "cd '$ROOT' && '$PY' _tools/memory-pipeline/export_memory.py" 60 \
-  || { warn "export_memory.py failed. Details: $LOG"; exit 1; }
+# Optional add-on: an export_memory.py next to this script replaces the local
+# candidate build (e.g. to hand events to a separate machine for processing).
+# Failure is logged, never fatal: the claim release and checkpoint below must run.
+if [[ -f "$ROOT/_tools/memory-pipeline/export_memory.py" ]]; then
+  run "cd '$ROOT' && '$PY' _tools/memory-pipeline/export_memory.py" 60 \
+    || warn "export_memory.py failed. Details: $LOG"
+else
+  GATE_FLAG=""; [[ "$MODE" == turn ]] && GATE_FLAG="--no-gate"
+  run "cd '$ROOT' && '$PY' _tools/memory-pipeline/build_candidates.py --date \$(date -u +%F) $GATE_FLAG" 30 \
+    || warn "build_candidates.py failed. Details: $LOG"
+fi
 
 # ── 3. Release active.md session claim ───────────────────────────────────────
 [[ "$MODE" == end ]] && run "cd '$ROOT' && '$PY' _tools/memory-pipeline/runtime_cli.py release-session \

@@ -2,7 +2,7 @@
 Config: `~/.config/opencode/opencode.json` → `instructions` array (file loaded directly, no copy needed)
 
 ## AIKB
-Repo: `{{GITHUB_USERNAME}}/AIKB` · Local: `{{LOCAL_PATH}}/`
+Repo: `{{GITHUB_USERNAME}}/{{REPO_NAME}}` · Local: `{{LOCAL_PATH}}/`
 MCP mode (no local clone): server `github-aikb`, branch `main` · Read: `get_file_contents` · Write: `create_or_update_file` (include SHA)
 
 ## Session Start
