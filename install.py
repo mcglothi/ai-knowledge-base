@@ -384,6 +384,8 @@ def apply_setup(cfg: dict, step):
         ["git", "remote", "add", "upstream", "https://github.com/mcglothi/ai-knowledge-base.git"],
         stderr=subprocess.DEVNULL,
     )
+    # Your instance is private; the template is public. Make pushing to it impossible.
+    subprocess.run(["git", "remote", "set-url", "--push", "upstream", "no_push"], stderr=subprocess.DEVNULL)
     try:
         subprocess.run(["git", "fetch", "upstream", "--quiet"], stderr=subprocess.DEVNULL)
         upstream_sha = subprocess.check_output(
