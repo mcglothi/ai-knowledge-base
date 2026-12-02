@@ -33,7 +33,9 @@ def resolve_api_key(arg_api_key: str) -> str:
     if not bw_session:
         return ""
 
-    item_name = os.environ.get("MMC_API_KEY_ITEM", "<Item Name>")
+    item_name = os.environ.get("MMC_API_KEY_ITEM", "").strip()
+    if not item_name:
+        return ""
     res = subprocess.run(
         ["bw", "get", "password", item_name, "--session", bw_session],
         check=False,

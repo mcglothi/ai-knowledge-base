@@ -37,7 +37,7 @@ WEB_TOOLS = {"ChatGPT (web)", "Gemini (web)", "Grok"}
 
 SECRETS_MAP = {
     "1Password": ("1Password", 'op read "op://Private/ITEM_NAME/credential"'),
-    "Bitwarden / Vaultwarden": ("Bitwarden", 'bw get password "PAT/<Service>/<Name>" --session "$BW_SESSION"'),
+    "Bitwarden / Vaultwarden": ("Bitwarden", 'bw get password "<Item Name>" --session "$BW_SESSION"'),
     "Delinea Secret Server": ("Delinea Secret Server", 'tss secret --secret <id> --field password  # id via personal/vaults/delinea.yaml'),
     "macOS Keychain": ("macOS Keychain", 'security find-generic-password -w -a "$USER" -s "ITEM_NAME"'),
     "Environment variables (.env / shell profile)": ("Environment variables", 'echo "$MY_SECRET_VAR"'),

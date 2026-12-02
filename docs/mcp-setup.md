@@ -11,7 +11,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 - Repository access: only `your-username/AIKB`
 - Permissions: Contents → Read and write
 
-Store in secrets manager: `[Stored in YourSecretsManager: PAT/GitHub/AIKB MCP Token]`
+Store in secrets manager: `[Stored in YourSecretsManager: GitHub AIKB MCP Token]`
 ```bash
 echo "your_token_here" > ~/.aikb_token && chmod 600 ~/.aikb_token
 ```

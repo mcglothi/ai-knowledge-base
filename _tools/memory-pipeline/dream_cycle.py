@@ -108,10 +108,9 @@ CANONICAL_NOISE_PREFIXES = (
 )
 CANONICAL_DURABLE_PREFIXES = (
     "personal/",
-    "side-projects/",
-    "infra/",
     "projects/",
-    "clients/",
+    "work/",
+    "runbooks/",
 )
 
 
@@ -323,7 +322,9 @@ def resolve_api_key(arg_api_key: str) -> str:
     if not bw_session:
         return ""
 
-    item_name = os.environ.get("MMC_API_KEY_ITEM", "<Item Name>")
+    item_name = os.environ.get("MMC_API_KEY_ITEM", "").strip()
+    if not item_name:
+        return ""
     try:
         res = subprocess.run(
             ["bw", "get", "password", item_name, "--session", bw_session],
@@ -503,7 +504,7 @@ def canonical_signal_score(summary: str, files: list[str]) -> tuple[int, list[st
     if any(token in lowered for token in ("benchmark", "eval", "maintenance automation", "temporal graph")):
         score -= 2
         reasons.append("summary:maintenance-ish")
-    if any(token in lowered for token in ("roadmap", "memory core", "assistant", "metadata contract", "runbook")):
+    if any(token in lowered for token in ("roadmap", "architecture", "metadata contract", "runbook")):
         score += 2
         reasons.append("summary:durable-domain")
 
@@ -555,7 +556,7 @@ def has_procedure_signal(summary: str, target_file: str) -> bool:
     if any(hint in lowered_target for hint in PROCEDURE_TARGET_HINTS):
         return True
     words = re.findall(r"[a-z]+", summary.lower())
-    if words and words[0] in IMPERATIVE_VERBS and target_file.startswith(("infra/", "side-projects/", "_tools/")):
+    if words and words[0] in IMPERATIVE_VERBS and target_file.startswith(("runbooks/", "projects/", "_tools/")):
         return True
     return False
 

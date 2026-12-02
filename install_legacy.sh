@@ -104,7 +104,7 @@ SECRETS_CHOICE="${SECRETS_CHOICE:-6}"
 
 case "$SECRETS_CHOICE" in
   1) SECRETS_MANAGER="1Password" ; SECRETS_RETRIEVE='op read "op://Private/ITEM_NAME/credential"' ;;
-  2) SECRETS_MANAGER="Bitwarden"  ; SECRETS_RETRIEVE='bw get password "PAT/<Service>/<Name>" --session "$BW_SESSION"' ;;
+  2) SECRETS_MANAGER="Bitwarden"  ; SECRETS_RETRIEVE='bw get password "<Item Name>" --session "$BW_SESSION"' ;;
   3) SECRETS_MANAGER="Delinea Secret Server" ; SECRETS_RETRIEVE='tss secret --secret <id> --field password  # id via personal/vaults/delinea.yaml' ;;
   4) SECRETS_MANAGER="macOS Keychain" ; SECRETS_RETRIEVE='security find-generic-password -w -a "$USER" -s "ITEM_NAME"' ;;
   5) SECRETS_MANAGER="Environment variables" ; SECRETS_RETRIEVE='echo "$MY_SECRET_VAR"' ;;
