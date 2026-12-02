@@ -8,12 +8,24 @@ endpoints:
     url: "http://localhost:1234/v1"
   - name: ollama
     url: "http://localhost:11434/v1"
-  # Add a remote box on your LAN if you have one:
-  # - name: gpu-server
-  #   url: "http://192.168.1.50:11434/v1"
+  # Put a dedicated inference box first to keep nightly work off your workstation:
+  # - name: inference-host
+  #   url: "http://inference-host.example.com:11434/v1"
 
 # First available model from this list is used; falls back to the endpoint's
-# first listed model if none match.
+# first listed model if none match. Benchmark candidates on your own notes
+# before ordering them: dense models tend to beat MoE variants at keep/drop
+# judgments, and some models loop on free-text fields.
 model_preference: []
 
 max_chunks_per_run: 200
+
+# A nightly step must not run for an hour. Serial extraction at 4-15s per chunk
+# blows well past that on a 200-chunk budget; fan out and stop at a wall clock.
+workers: 4
+max_seconds: 600
+
+# Generous probe: an idle inference host answers /models in ~20ms, but a nightly runs
+# when it is loaded, and a lost probe race silently relocates the batch to the
+# local machine with nothing in the log to say so.
+probe_timeout_seconds: 8
