@@ -23,6 +23,9 @@ python3 _tools/memory-pipeline/runtime_cli.py check-repo --path ~/code/ai-knowle
 python3 _tools/memory-pipeline/runtime_cli.py closeout --phrase "lets wrap up for now" --note "Paused after review"
 python3 _tools/memory-pipeline/runtime_cli.py focus set --task "Tighten retrieval policy" --verify "Run runtime_cli.py hud and confirm focus state appears"
 python3 _tools/memory-pipeline/runtime_cli.py focus show
+python3 _tools/memory-pipeline/runtime_cli.py idea add --source cli --text "Quick thought to triage later"   # -> ideas/inbox/YYYY-MM-DD/*.md
+python3 _tools/memory-pipeline/runtime_cli.py idea list            # open ideas (--status all|closed|follow-up|promoted, --json)
+python3 _tools/memory-pipeline/runtime_cli.py idea triage --path ideas/inbox/<date>/<note>.md --status closed
 python3 _tools/memory-pipeline/runtime_cli.py focus clear
 python3 _tools/memory-pipeline/runtime_cli.py capture --agent codex --session-id demo --type decision --project projects/my-project.md --summary "example"
 python3 _tools/memory-pipeline/approvals_cli.py add --agent "Codex CLI" --project "AIKB" --action "Adopt new retrieval policy" --notes "Needs operator sign-off"

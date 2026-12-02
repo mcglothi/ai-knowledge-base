@@ -5,7 +5,11 @@ default_load:
 agent_overlays:
   claude-code: _agents/v2/claude-code.overlay.md
   codex: _agents/v2/codex.overlay.md
+  codex-app: _agents/v2/codex-app.overlay.md
   gemini-cli: _agents/v2/gemini-cli.overlay.md
+  goose: _agents/v2/goose.overlay.md
+  hermes: _agents/v2/hermes.overlay.md
+  opencode: _agents/v2/opencode.overlay.md
 
 rules:
   - id: im

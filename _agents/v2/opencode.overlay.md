@@ -1,0 +1,21 @@
+# OpenCode Overlay (v2.0)
+- Agent label: "OpenCode"
+- AIKB root: ${AIKB_ROOT}  # adjust per host (macOS/Linux)
+- runtime_cli: python3 ${AIKB_ROOT}/_tools/memory-pipeline/runtime_cli.py
+- Optional continuity: wake-up --agent "OpenCode" (when needed)
+- Session claim: runtime_cli.py claim-session --agent "OpenCode" --repo "AIKB" --scope "<scope>" --task "<task>"
+- AIKB MCP mode: local `aikb-search` (configured under `mcp` in `opencode.json`), or server `github-aikb` (branch `main`; writes require SHA).
+- Loading order: wake-up output -> `_index.md` + `_state.yaml` if needed -> specific files on demand.
+- **Search before working:** On task start, use aikb_search to find project context, recent decisions, blockers, and prior work related to the current project or task before exploring code or starting implementation.
+- **Search before asking:** If project background, prior decisions, machine details, or current state may already exist in AIKB, search before asking the operator to repeat context. Ask only if info is missing, stale, or ambiguous.
+- Preserve IM fuzzy trigger phrases (inbox check / self-note workflows).
+- IM self-note: im send --from "OpenCode" --to "OpenCode" ... --mirror-sent (do not ack)
+- Compact keyword: /compact
+- Compact trigger: task boundary / large output / many reads / high context
+- Session-end: no native stop hook — run `runtime_cli.py closeout --agent "OpenCode"` then `runtime_cli.py release-session --agent "OpenCode"`, then commit + push `_runtime/` and `_agents/active.md` (or a shell wrapper around `opencode`; see `_agents/opencode.md`)
+- Credential fallback order: {{SECRETS_MANAGER}} -> ask user
+- Credential retrieval: {{SECRETS_RETRIEVE}}
+- Credential safety: never echo secret values or pass them as CLI arguments.
+- Playbook Index: IM/token/closeout/git/mind-meld/new-agent-tiered-onboarding
+- Startup health check: verify L2 playbook paths exist and are readable.
+- Core version expected: v2.0

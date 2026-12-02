@@ -33,6 +33,9 @@ IM_INBOX_DIR = IM_DIR / "inbox"
 IM_ARCHIVE_DIR = IM_DIR / "archive"
 IM_SENT_DIR = IM_DIR / "sent"
 IM_STATE_DIR = IM_DIR / "state"
+IDEAS_DIR = ROOT / "ideas"
+IDEAS_INBOX_DIR = IDEAS_DIR / "inbox"
+IDEAS_FOLLOWUP_DIR = IDEAS_DIR / "follow-up"
 
 STATUS_RE = re.compile(r"\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|")
 CANDIDATE_ID_RE = re.compile(r"^\s*-\s+id:\s+(\S+)\s*$")
@@ -169,7 +172,42 @@ def parse_args() -> argparse.Namespace:
     )
     wakeup.add_argument("--max-pending", type=int, default=6, help="Max pending items to show.")
     wakeup.add_argument("--max-inprogress", type=int, default=5, help="Max in-progress index rows to show.")
-    wakeup.add_argument("--agent", default="", help="Agent display name — if set, checks IM inbox for unread messages.")
+    wakeup.add_argument("--agent", default="", help="Agent display name — if set, checks IM inbox for unread messages (open ideas are always shown).")
+
+    idea = subparsers.add_parser(
+        "idea",
+        help="Capture quick ideas into the ideas inbox.",
+    )
+    idea_subparsers = idea.add_subparsers(dest="idea_command", required=True)
+
+    idea_add = idea_subparsers.add_parser("add", help="Add one quick note to the ideas inbox.")
+    idea_add.add_argument("--source", required=True, help="Capture source such as telegram, signal, discord, sms.")
+    idea_add.add_argument("--sender", default="", help="Optional sender or account name.")
+    idea_add.add_argument("--title", default="", help="Optional short title. Defaults to the first line of text.")
+    idea_add.add_argument("--text", required=True, help="Idea text to store.")
+    idea_add.add_argument("--tag", action="append", default=[], help="Optional tag. Repeat for multiple tags.")
+    idea_add.add_argument("--origin-url", default="", help="Optional source URL or message permalink.")
+    idea_add.add_argument("--conversation-id", default="", help="Optional thread, chat, or message identifier.")
+    idea_add.add_argument("--date", help="Override date for output file (YYYY-MM-DD).")
+
+    idea_triage = idea_subparsers.add_parser(
+        "triage",
+        help="Mark an idea note handled so it no longer looks open.",
+    )
+    idea_triage.add_argument("--path", required=True, help="Path to the idea note markdown file.")
+    idea_triage.add_argument(
+        "--status",
+        required=True,
+        choices=("closed", "follow-up", "promoted"),
+        help="New idea status to record in the note frontmatter.",
+    )
+    idea_triage.add_argument("--by", default="", help="Optional triager name for audit context.")
+    idea_triage.add_argument("--note", default="", help="Optional note to store in the frontmatter.")
+
+    idea_list = idea_subparsers.add_parser("list", help="List idea notes (open by default). Read-only.")
+    idea_list.add_argument("--status", default="open", help="Filter by status: open, closed, follow-up, promoted, or all.")
+    idea_list.add_argument("--limit", type=int, default=20, help="Max notes to show (0 = all).")
+    idea_list.add_argument("--json", action="store_true", help="Output JSON records.")
 
     im = subparsers.add_parser(
         "im",
@@ -1634,6 +1672,22 @@ def run_wakeup(args: argparse.Namespace) -> int:
         print("  → python3 _tools/memory-pipeline/review_candidates.py")
         print()
 
+    open_notes = _list_all_open_idea_notes()
+    if open_notes:
+        print(f"OPEN IDEAS — {len(open_notes)} note(s) awaiting triage:")
+        for note in open_notes[:5]:
+            try:
+                mtime = datetime.fromtimestamp(note.stat().st_mtime, tz=timezone.utc)
+                stamp = mtime.strftime("%Y-%m-%d %H:%M")
+            except OSError:
+                stamp = "unknown"
+            print(f"  💡 {stamp}  {truncate(_idea_note_title(note), 48)}")
+            print(f"     {note.relative_to(ROOT)}")
+        if len(open_notes) > 5:
+            print(f"  … and {len(open_notes) - 5} more")
+        print('  → runtime_cli.py idea triage --path <path> --status closed')
+        print()
+
     agent_name = (getattr(args, "agent", "") or "").strip()
     if agent_name:
         _ensure_im_dirs()
@@ -1744,6 +1798,267 @@ def _append_line(path: Path, line: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
         handle.write(line.rstrip("\n") + "\n")
+
+
+def _ensure_idea_dirs() -> None:
+    IDEAS_INBOX_DIR.mkdir(parents=True, exist_ok=True)
+    IDEAS_FOLLOWUP_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _list_all_open_idea_notes() -> list[Path]:
+    """Return all open idea notes from the inbox, newest first."""
+    if not IDEAS_INBOX_DIR.exists():
+        return []
+    notes: list[tuple[float, Path]] = []
+    for path in IDEAS_INBOX_DIR.rglob("*.md"):
+        if path.name.lower() == "readme.md":
+            continue
+        try:
+            mtime = path.stat().st_mtime
+        except OSError:
+            continue
+        if _idea_note_status(path) == "open":
+            notes.append((mtime, path))
+    notes.sort(key=lambda item: item[0], reverse=True)
+    return [path for _, path in notes]
+
+
+def _is_top_level_key(line: str) -> bool:
+    """True only for a line that opens a new top-level key in _state.yaml.
+
+    Top-level list items are written flush-left (``- item:``), so "starts at
+    column 0" is not sufficient to mark the end of a block — the previous
+    version of this check treated the first entry of a block as the start of
+    the next one, which silently dropped the block's key line.
+    """
+    if not line or line[0].isspace():
+        return False
+    stripped = line.strip()
+    if not stripped or stripped.startswith("#") or stripped.startswith("-"):
+        return False
+    return re.match(r"^[A-Za-z_][A-Za-z0-9_-]*\s*:", stripped) is not None
+
+
+def _sync_open_ideas_to_state() -> None:
+    """Rewrite the open_ideas block in _state.yaml to reflect current inbox."""
+    state_path = ROOT / "_state.yaml"
+    if not state_path.exists():
+        return
+    open_notes = _list_all_open_idea_notes()
+    lines = state_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    new_lines: list[str] = []
+    in_block = False
+    for line in lines:
+        if not in_block and line.startswith("open_ideas:"):
+            in_block = True
+            continue
+        if in_block:
+            if _is_top_level_key(line):
+                in_block = False
+                new_lines.append(line)
+            # otherwise this line belongs to the old block — drop it
+        else:
+            new_lines.append(line)
+    if open_notes:
+        if new_lines and not new_lines[-1].endswith("\n"):
+            new_lines.append("\n")
+        new_lines.append("open_ideas:\n")
+        for note in open_notes[:10]:
+            title = _idea_note_title(note).replace('"', "'")
+            try:
+                stamp = datetime.fromtimestamp(note.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+            except OSError:
+                stamp = "unknown"
+            new_lines.append(f'- date: "{stamp}"\n')
+            new_lines.append(f'  title: "{title}"\n')
+            new_lines.append(f'  path: "{note.relative_to(ROOT)}"\n')
+    state_path.write_text("".join(new_lines), encoding="utf-8")
+
+
+def _idea_note_status(path: Path) -> str:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return "open"
+    if not lines or lines[0].strip() != "---":
+        return "open"
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if line.startswith("status:"):
+            value = line.split(":", 1)[1].strip().strip('"').strip("'")
+            return value or "open"
+    return "open"
+
+
+def _idea_note_title(path: Path) -> str:
+    try:
+        text = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return path.stem
+    for line in text:
+        if line.startswith("# "):
+            return line[2:].strip() or path.stem
+    return path.stem
+
+
+def _slugify_note(text: str, max_len: int = 48) -> str:
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", (text or "").strip().lower()).strip("-")
+    if not slug:
+        return "idea"
+    return slug[:max_len].strip("-") or "idea"
+
+
+def _idea_note_path(source: str, title: str, day_key: str, captured_at: str) -> Path:
+    source_key = re.sub(r"[^a-zA-Z0-9]+", "-", (source or "").strip().lower()).strip("-") or "source"
+    stamp = captured_at.replace(":", "").replace("-", "").replace("Z", "")
+    note_dir = IDEAS_INBOX_DIR / day_key
+    note_dir.mkdir(parents=True, exist_ok=True)
+    return note_dir / f"{stamp}-{source_key}-{_slugify_note(title)}-{uuid.uuid4().hex[:6]}.md"
+
+
+def _render_idea_note(*, source: str, sender: str, title: str, text: str, captured_at: str, tags: list[str], origin_url: str, conversation_id: str) -> str:
+    lines = ["---"]
+    lines.append(f"source: {json.dumps(source, ensure_ascii=False)}")
+    if sender:
+        lines.append(f"sender: {json.dumps(sender, ensure_ascii=False)}")
+    lines.append(f"captured_at: {json.dumps(captured_at, ensure_ascii=False)}")
+    lines.append('status: "open"')
+    if tags:
+        lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
+    if origin_url:
+        lines.append(f"origin_url: {json.dumps(origin_url, ensure_ascii=False)}")
+    if conversation_id:
+        lines.append(f"conversation_id: {json.dumps(conversation_id, ensure_ascii=False)}")
+    lines.append("---")
+    lines.append("")
+    lines.append(f"# {title}")
+    lines.append("")
+    lines.append(f"Captured from {source}.")
+    if sender:
+        lines[-1] += f" Sender: {sender}."
+    lines.append("")
+    lines.append("## Note")
+    lines.append("")
+    lines.append(text.strip())
+    lines.append("")
+    lines.append("## Follow-up")
+    lines.append("")
+    lines.append("- [ ] Triage and either promote this note or close it out.")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def run_idea_add(args: argparse.Namespace) -> int:
+    _ensure_idea_dirs()
+    now = datetime.now(timezone.utc)
+    captured_at = now.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    day_key = args.date or now.strftime("%Y-%m-%d")
+    text = (args.text or "").strip()
+    if not text:
+        raise SystemExit("No idea text provided.")
+
+    title = (args.title or "").strip()
+    if not title:
+        title = text.splitlines()[0].strip()
+    if len(title) > 80:
+        title = title[:77].rstrip() + "..."
+
+    note_path = _idea_note_path(
+        source=args.source.strip(),
+        title=title,
+        day_key=day_key,
+        captured_at=captured_at,
+    )
+    payload = _render_idea_note(
+        source=args.source.strip(),
+        sender=(args.sender or "").strip(),
+        title=title,
+        text=text,
+        captured_at=captured_at,
+        tags=[tag.strip() for tag in (args.tag or []) if tag and tag.strip()],
+        origin_url=(args.origin_url or "").strip(),
+        conversation_id=(args.conversation_id or "").strip(),
+    )
+    note_path.write_text(payload, encoding="utf-8")
+    _sync_open_ideas_to_state()
+    print(f"OK: idea captured at {note_path}")
+    return 0
+
+
+def _replace_frontmatter_value(lines: list[str], key: str, value: str) -> list[str]:
+    prefix = f"{key}:"
+    for idx, line in enumerate(lines):
+        if line.startswith(prefix):
+            lines[idx] = f"{key}: {value}"
+            return lines
+    lines.append(f"{key}: {value}")
+    return lines
+
+
+def run_idea_triage(args: argparse.Namespace) -> int:
+    note_path = Path(args.path).expanduser()
+    if not note_path.is_absolute():
+        note_path = (ROOT / note_path).resolve()
+    if not note_path.exists():
+        raise SystemExit(f"Idea note not found: {note_path}")
+
+    text = note_path.read_text(encoding="utf-8").splitlines()
+    if not text or text[0].strip() != "---":
+        raise SystemExit(f"Idea note is missing frontmatter: {note_path}")
+
+    try:
+        end = next(idx for idx, line in enumerate(text[1:], start=1) if line.strip() == "---")
+    except StopIteration:
+        raise SystemExit(f"Idea note frontmatter is not terminated: {note_path}")
+
+    frontmatter = text[1:end]
+    body = text[end + 1 :]
+
+    triaged_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    frontmatter = _replace_frontmatter_value(frontmatter, "status", json.dumps(args.status, ensure_ascii=False))
+    frontmatter = _replace_frontmatter_value(frontmatter, "triaged_at", json.dumps(triaged_at, ensure_ascii=False))
+    if args.by:
+        frontmatter = _replace_frontmatter_value(frontmatter, "triaged_by", json.dumps(args.by, ensure_ascii=False))
+    if args.note:
+        frontmatter = _replace_frontmatter_value(frontmatter, "triage_note", json.dumps(args.note, ensure_ascii=False))
+
+    note_path.write_text("\n".join(["---", *frontmatter, "---", *body]).rstrip() + "\n", encoding="utf-8")
+    _sync_open_ideas_to_state()
+    print(f"OK: idea triaged as {args.status} at {note_path}")
+    return 0
+
+
+def run_idea_list(args: argparse.Namespace) -> int:
+    """List idea notes in the inbox (open by default), newest first. Read-only."""
+    if not IDEAS_INBOX_DIR.exists():
+        print("No ideas inbox found.")
+        return 0
+    wanted = (args.status or "open").strip().lower()
+    notes: list[tuple[float, Path]] = []
+    for path in IDEAS_INBOX_DIR.rglob("*.md"):
+        if path.name.lower() == "readme.md":
+            continue
+        if wanted != "all" and _idea_note_status(path).lower() != wanted:
+            continue
+        try:
+            notes.append((path.stat().st_mtime, path))
+        except OSError:
+            continue
+    notes.sort(key=lambda item: item[0], reverse=True)
+    rows = notes[: max(args.limit, 0)] if args.limit else notes
+    if args.json:
+        print(json.dumps([
+            {"path": str(p.relative_to(ROOT)), "title": _idea_note_title(p), "status": _idea_note_status(p),
+             "mtime_utc": datetime.fromtimestamp(m, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+            for m, p in rows
+        ], indent=2))
+        return 0
+    print(f"IDEAS ({wanted}) — {len(notes)} note(s)" + (f", showing {len(rows)}" if len(rows) < len(notes) else ""))
+    for mtime, path in rows:
+        stamp = datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%d %H:%M")
+        print(f"  💡 {stamp}  [{_idea_note_status(path)}] {truncate(_idea_note_title(path), 60)}")
+        print(f"     {path.relative_to(ROOT)}")
+    return 0
 
 
 def _load_state(agent_name: str) -> dict:
@@ -2244,6 +2559,14 @@ def main() -> int:
         return print_status(args.limit)
     if args.command == "wake-up":
         return run_wakeup(args)
+    if args.command == "idea":
+        if args.idea_command == "add":
+            return run_idea_add(args)
+        if args.idea_command == "triage":
+            return run_idea_triage(args)
+        if args.idea_command == "list":
+            return run_idea_list(args)
+        raise SystemExit(f"Unknown idea command: {args.idea_command}")
     if args.command == "im":
         if args.im_command == "send":
             return run_im_send(args)

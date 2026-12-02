@@ -13,6 +13,8 @@ On first call, auto-builds the index if the DB doesn't exist yet.
 """
 
 import json
+import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,7 +34,22 @@ from search import format_results, search
 AIKB_ROOT = Path(__file__).resolve().parents[2]
 EVENTS_DIR = AIKB_ROOT / "_runtime" / "events"
 SUPPRESSIONS_PATH = AIKB_ROOT / "_runtime" / "suppressions.yaml"
+RUNTIME_CLI = AIKB_ROOT / "_tools" / "memory-pipeline" / "runtime_cli.py"
+CODEX_APP_AGENT = "Codex App"
 _FEEDBACK_ISSUES = {"stale", "wrong", "incomplete", "duplicate"}
+_IM_RECIPIENTS = {
+    "Claude Code",
+    "Codex App",
+    "Codex CLI",
+    "Gemini CLI",
+    "Goose",
+    "Hermes",
+    "OpenCode",
+}
+_IM_SEVERITIES = {"info", "warn", "blocker", "review", "request"}
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_MESSAGE_ID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f-]{27,36}\b", re.IGNORECASE)
+_EVENT_ID_RE = re.compile(r"\bevt_[A-Za-z0-9_]+\b")
 
 mcp = FastMCP(
     "AIKB Search",
@@ -44,12 +61,22 @@ mcp = FastMCP(
         "'what needs attention?', 'what am I waiting on?'. "
         "Use aikb_remember to write a durable memory (decision, observation, change, or "
         "blocker) to the runtime event log for later review and promotion. "
+        "Codex App sessions can use aikb_startup_context, aikb_session_claim, "
+        "aikb_session_release, aikb_session_closeout, and aikb_handoff_send for bounded "
+        "runtime operations under the fixed 'Codex App' identity. "
         "Results include file path and section — load the specific file if you need full detail."
     ),
 )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+)
 def aikb_search(
     query: str,
     top_k: int = 5,
@@ -111,6 +138,224 @@ def aikb_search(
         return format_results(results)
     except FileNotFoundError:
         return _build_and_search(query, top_k, include_related, as_of, before, after, domain, project, kind)
+
+
+def _validate_runtime_text(
+    value: str,
+    field: str,
+    *,
+    max_length: int,
+    required: bool = True,
+) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be text.")
+    cleaned = value.strip()
+    if required and not cleaned:
+        raise ValueError(f"{field} is required.")
+    if len(cleaned) > max_length:
+        raise ValueError(f"{field} must be at most {max_length} characters.")
+    if _CONTROL_RE.search(cleaned):
+        raise ValueError(f"{field} contains unsupported control characters.")
+    redaction = redact_text(cleaned)
+    if redaction.redactions:
+        raise ValueError(
+            f"{field} contains credential-shaped content; store the secret in the password "
+            "manager and reference the item by name."
+        )
+    return cleaned
+
+
+def _run_runtime_cli(arguments: list[str], *, timeout: int = 20) -> str:
+    if not RUNTIME_CLI.is_file():
+        raise RuntimeError("AIKB runtime CLI is unavailable.")
+    command = [sys.executable, str(RUNTIME_CLI), *arguments]
+    try:
+        result = subprocess.run(
+            command,
+            cwd=AIKB_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("AIKB runtime operation timed out.") from exc
+    if result.returncode != 0:
+        raise RuntimeError(f"AIKB runtime operation failed (exit {result.returncode}).")
+    return result.stdout.strip()
+
+
+def _runtime_refusal(exc: Exception) -> str:
+    return f"Refused: {exc}"
+
+
+@mcp.tool(
+    annotations={
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": False,
+    }
+)
+def aikb_startup_context() -> str:
+    """
+    Load one compact AIKB startup briefing for the Codex App identity.
+
+    This calls the existing runtime wake-up flow with bounded output and may
+    mark surfaced Codex App IM messages as seen. It does not acknowledge them.
+    """
+    try:
+        output = _run_runtime_cli(
+            [
+                "wake-up",
+                "--agent",
+                CODEX_APP_AGENT,
+                "--max-pending",
+                "4",
+                "--max-inprogress",
+                "3",
+            ]
+        )
+        redacted = redact_text(output).text
+        if len(redacted) > 6000:
+            return redacted[:6000].rstrip() + "\n[briefing truncated]"
+        return redacted
+    except (RuntimeError, ValueError) as exc:
+        return _runtime_refusal(exc)
+
+
+@mcp.tool(
+    annotations={
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": False,
+    }
+)
+def aikb_session_claim(repo: str, scope: str, task: str) -> str:
+    """Claim a bounded active session for the fixed Codex App identity."""
+    try:
+        repo = _validate_runtime_text(repo, "repo", max_length=100)
+        scope = _validate_runtime_text(scope, "scope", max_length=240)
+        task = _validate_runtime_text(task, "task", max_length=240)
+        _run_runtime_cli(
+            [
+                "claim-session",
+                "--agent",
+                CODEX_APP_AGENT,
+                "--repo",
+                repo,
+                "--scope",
+                scope,
+                "--task",
+                task,
+                "--mode",
+                "local",
+            ]
+        )
+        return f"Session claimed for {CODEX_APP_AGENT}: {repo} :: {scope}."
+    except (RuntimeError, ValueError) as exc:
+        return _runtime_refusal(exc)
+
+
+@mcp.tool(
+    annotations={
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+)
+def aikb_session_release() -> str:
+    """Release the current host's active session for the Codex App identity."""
+    try:
+        output = _run_runtime_cli(["release-session", "--agent", CODEX_APP_AGENT])
+        status = "released" if "released" in output else "no matching session"
+        return f"Codex App session {status}."
+    except RuntimeError as exc:
+        return _runtime_refusal(exc)
+
+
+@mcp.tool(
+    annotations={
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": False,
+    }
+)
+def aikb_session_closeout(note: str = "", project: str = "") -> str:
+    """Capture a bounded closeout event for the Codex App identity."""
+    try:
+        note = _validate_runtime_text(note, "note", max_length=800, required=False)
+        project = _validate_runtime_text(project, "project", max_length=240, required=False)
+        arguments = ["closeout", "--agent", CODEX_APP_AGENT, "--limit", "3"]
+        if note:
+            arguments.extend(["--note", note])
+        if project:
+            arguments.extend(["--project", project])
+        output = _run_runtime_cli(arguments)
+        match = _EVENT_ID_RE.search(output)
+        suffix = f": {match.group(0)}" if match else ""
+        return f"Codex App closeout captured{suffix}."
+    except (RuntimeError, ValueError) as exc:
+        return _runtime_refusal(exc)
+
+
+@mcp.tool(
+    annotations={
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": False,
+    }
+)
+def aikb_handoff_send(
+    to: str,
+    summary: str,
+    body: str = "",
+    severity: str = "info",
+    repo: str = "",
+    scope: str = "",
+) -> str:
+    """Send one bounded AIKB IM handoff from Codex App to a known agent."""
+    try:
+        to = _validate_runtime_text(to, "to", max_length=40)
+        if to not in _IM_RECIPIENTS:
+            raise ValueError(f"to must be one of {sorted(_IM_RECIPIENTS)}.")
+        summary = _validate_runtime_text(summary, "summary", max_length=160)
+        body = _validate_runtime_text(body, "body", max_length=2000, required=False)
+        repo = _validate_runtime_text(repo, "repo", max_length=100, required=False)
+        scope = _validate_runtime_text(scope, "scope", max_length=240, required=False)
+        severity = severity.strip().lower()
+        if severity not in _IM_SEVERITIES:
+            raise ValueError(f"severity must be one of {sorted(_IM_SEVERITIES)}.")
+
+        arguments = [
+            "im",
+            "send",
+            "--from",
+            CODEX_APP_AGENT,
+            "--to",
+            to,
+            "--summary",
+            summary,
+            "--severity",
+            severity,
+            "--mirror-sent",
+        ]
+        if body:
+            arguments.extend(["--body", body])
+        if repo:
+            arguments.extend(["--repo", repo])
+        if scope:
+            arguments.extend(["--scope", scope])
+        output = _run_runtime_cli(arguments)
+        match = _MESSAGE_ID_RE.search(output)
+        suffix = f" ({match.group(0)})" if match else ""
+        return f"Handoff sent from {CODEX_APP_AGENT} to {to}{suffix}."
+    except (RuntimeError, ValueError) as exc:
+        return _runtime_refusal(exc)
 
 
 @mcp.tool()
