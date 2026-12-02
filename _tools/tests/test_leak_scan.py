@@ -130,6 +130,13 @@ def test_nul_free_binary_needs_approval(repo):
     assert "docs/notes.txt: binary blob" in r.stdout
 
 
+def test_same_bytes_as_binary_extension_need_approval(repo):
+    base = sh(repo, "rev-parse", "HEAD").strip()
+    commit(repo, {"a.txt": "%PDF-1.4 ascii only\n", "z.pdf": "%PDF-1.4 ascii only\n"})
+    r = scan(repo, "--range", f"{base}..HEAD")
+    assert "z.pdf: binary blob" in r.stdout
+
+
 def test_denylisted_path_is_redacted(repo):
     base = sh(repo, "rev-parse", "HEAD").strip()
     commit(repo, {"docs/secret-host-9.md": "x\n"})

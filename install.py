@@ -249,19 +249,24 @@ def public_origin_problem() -> str | None:
     """
     import re
 
-    def urls(*args: str) -> list[str]:
-        try:
-            out = subprocess.check_output(["git", "remote", "get-url", "--all", *args, "origin"],
-                                          stderr=subprocess.DEVNULL).decode()
-        except Exception:
-            return []
-        return [u.strip() for u in out.splitlines() if u.strip()]
-
-    # Every destination `git push origin` would write to (a remote can have several
-    # pushurls), plus the fetch URLs, which are where pushes go when no pushurl is set.
-    targets = list(dict.fromkeys(urls("--push") + urls()))
-    if not targets:
+    if subprocess.run(["git", "rev-parse", "--git-dir"], capture_output=True).returncode != 0:
+        return None  # not a git repo (e.g. a downloaded zip): nothing can be pushed
+    try:
+        remotes = subprocess.check_output(["git", "remote"], stderr=subprocess.DEVNULL).decode().split()
+    except Exception:
+        return "Could not read this clone's git remotes; refusing to personalize it blind."
+    if "origin" not in remotes:
         return None  # no origin yet: nothing can be pushed by accident
+    try:
+        # Every destination `git push origin` writes to: all pushurls, or the fetch
+        # URL when none is set (git resolves that for --push).
+        out = subprocess.check_output(["git", "remote", "get-url", "--push", "--all", "origin"],
+                                      stderr=subprocess.DEVNULL).decode()
+    except Exception:
+        return "Could not read origin's push URLs; refusing to personalize it blind."
+    targets = [u.strip() for u in out.splitlines() if u.strip()]
+    if not targets:
+        return "origin has no push URL git can report; refusing to personalize it blind."
     # Match the template by owner/name under ANY host: an ssh alias such as
     # `gh-personal:owner/repo` must not slip past a literal github.com check.
     template_re = re.compile(r"[:/]" + re.escape(TEMPLATE_REPO) + r"(\.git)?/?$", re.I)

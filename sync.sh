@@ -465,6 +465,12 @@ for path in "${CHANGED[@]}"; do
       DIRTY_FILES+=("$file")
     fi
   done < <(git ls-tree -r --name-only HEAD -- "$path" 2>/dev/null)
+  # Untracked files the checkout would replace are not in git at all: losing one
+  # is unrecoverable, so treat it like an uncommitted edit.
+  while IFS= read -r file; do
+    [[ -z "$file" ]] && continue
+    git cat-file -e "${UPSTREAM_REMOTE}/main:${file}" 2>/dev/null && DIRTY_FILES+=("$file")
+  done < <(git ls-files --others --exclude-standard -- "$path" 2>/dev/null)
 done
 
 if [[ ${#DIRTY_FILES[@]} -gt 0 ]]; then

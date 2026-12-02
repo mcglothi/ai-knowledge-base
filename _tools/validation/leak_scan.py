@@ -174,14 +174,16 @@ def scan(commits: list[str], rules: list[re.Pattern]) -> list[str]:
                 problems.append(f"{short} {shown}: private-instance path in the public template")
             if _PROTECTED.search(path) and blob not in approved:
                 problems.append(f"{short} {shown}: instance-state file version {blob[:12]} not in approved-blobs.txt")
-            if blob in seen:
-                continue
-            seen.add(blob)
             body = contents[blob]
+            # Binary status depends on the path (extension), so check it for every
+            # (blob, path) pair: the same bytes may arrive first as .txt, then as .pdf.
             if is_binary(path, body):
                 if blob not in approved:
                     problems.append(f"{short} {shown}: binary blob {blob[:12]} not in approved-blobs.txt")
                 continue
+            if blob in seen:
+                continue  # content already scanned under another path
+            seen.add(blob)
             text = body.decode("utf-8", "replace")
             problems += [f"{short} {shown}: content matches rule {i}" for i, r in enumerate(rules, 1) if r.search(text)]
     return sorted(set(problems))
