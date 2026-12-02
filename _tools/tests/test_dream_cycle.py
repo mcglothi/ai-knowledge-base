@@ -18,6 +18,7 @@ Run:  pytest _tools/tests/ -v
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -48,10 +49,10 @@ def test_serialized_machine_state_is_rejected(sample: str):
 
 
 PROSE_SAMPLES = [
-    "Runbook update candidate: I fixed the vcmd script by using the hardware-native "
-    "48,000 Hz sample rate for recording and resampling to 16,000 Hz for Whisper",
-    "AdGuard aaaa_disabled enabled: set dns.aaaa_disabled=true on the secondary resolver",
-    "Preference candidate: I dont have it yet, the adapter will be in next week",
+    "Runbook update candidate: I fixed the export script by recording at the device's "
+    "native 44,100 Hz rate and resampling to 16,000 Hz for transcription",
+    "Proxy cache_disabled enabled: set proxy.cache_disabled=true on the staging gateway",
+    "Preference candidate: I dont have the part yet, it should arrive next week",
 ]
 
 
@@ -94,7 +95,7 @@ def test_a_note_containing_semicolons_is_not_truncated():
 
 
 def test_ordinary_summaries_pass_through_untouched():
-    summary = "Secondary resolver migrated and aaaa_disabled set"
+    summary = "Staging gateway migrated and cache_disabled set"
     assert noise_filters.unwrap_summary(summary) == summary
 
 
@@ -148,8 +149,7 @@ def test_no_orphaned_constants(symbol: str):
 def test_no_private_hostname_is_hardcoded():
     """The default that made this file unpublishable in the first place."""
     source = (PIPELINE_DIR / "dream_cycle.py").read_text(encoding="utf-8")
-    assert "memory.home." not in source
-    assert 'MEMORY_CORE_URL", "http' not in source
+    assert not re.search(r"MEMORY_CORE_URL\", \"https?://", source)
 
 
 def test_unconfigured_memory_core_resolves_to_nothing(monkeypatch):

@@ -466,7 +466,7 @@ _KIND_RANK = {"host": 6, "file": 5, "path": 5, "ip": 4, "alias": 3, "tag": 2, "t
 
 def insert_entity_links(conn: sqlite3.Connection, chunk_id: int, entities: list[tuple[str, str]]):
     # Alias-group members get linked to the same chunks (kind 'alias') so
-    # e.g. "grafana" reaches chunks that only say "ix-grafana".
+    # e.g. "grafana" reaches chunks that only say "app-grafana".
     alias_groups = load_alias_map()
     if alias_groups:
         expanded = list(entities)

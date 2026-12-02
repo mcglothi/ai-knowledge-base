@@ -8,7 +8,7 @@
 #
 # Examples (replace with your own):
 #   _host_domains: [example.com, home.arpa]
-#   grafana: [ix-grafana]
+#   grafana: [app-grafana]
 #   k8s: [kubernetes]
 
 _host_domains: []

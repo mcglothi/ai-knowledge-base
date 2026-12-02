@@ -24,7 +24,7 @@ IP_RE = re.compile(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b")
 def extract_entities(text: str) -> list[str]:
     """Extract IPs and simple capitalized entities (heuristics for local tools/hosts)."""
     entities = set(IP_RE.findall(text))
-    # Simple heuristic for tools/hosts (e.g., TrueNAS, Ghostty, Docker)
+    # Simple heuristic for tools/hosts (e.g., Docker, Nginx, Postgres)
     caps = re.findall(r"\b[A-Z][a-z0-9]+\b", text)
     for c in caps:
         if len(c) > 3 and c not in {"This", "The", "When", "What", "How", "If"}:

@@ -26,7 +26,6 @@ Usage:
         # Sidecar unreachable — use rule-based fallback
         ...
 
-Rename this file to sidecar.py if you prefer a host-neutral name.
 """
 
 from __future__ import annotations

@@ -20,7 +20,7 @@
 - verification and rollback steps for routine work
 
 Domain-specific runbooks can also live next to their domain — for example
-`work/runbooks/` or a private `home-lab/runbooks/`. This folder is for
+`work/runbooks/` or a private `infra/runbooks/`. This folder is for
 procedures that aren't tied to a single domain.
 
 ## Why operator intents matter

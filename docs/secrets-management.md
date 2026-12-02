@@ -13,7 +13,7 @@ Reference: `[Stored in 1Password: Private/Service Name/API Key]`
 BW_SESSION=$(cat ~/.bw_session)
 bw get password "Item Name" --session "$BW_SESSION"
 ```
-Reference: `[Stored in Bitwarden: Item Name]` or `[Stored in Vaultwarden: PAT/Service/Item Name]`
+Reference: `[Stored in Bitwarden: Item Name]` or `[Stored in Vaultwarden: Folder/Item Name]`
 Vaultwarden server config: `bw config server https://your-vault.example.com && bw login`
 
 ## Delinea Secret Server
