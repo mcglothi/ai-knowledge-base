@@ -291,7 +291,16 @@ CHECK_INTERVAL_DAYS=$(read_state_field check_interval_days)
 [[ -z "$CHECK_INTERVAL_DAYS" ]] && CHECK_INTERVAL_DAYS="$DEFAULT_CHECK_INTERVAL_DAYS"
 
 SYNC_BASE_SHA="$LAST_APPLIED_SHA"
-if [[ -z "$SYNC_BASE_SHA" ]]; then
+if [[ -n "$SYNC_BASE_SHA" ]] && ! git cat-file -e "${SYNC_BASE_SHA}^{commit}" 2>/dev/null; then
+  # The template's history was rewritten (or the state file is from another
+  # clone): the recorded base no longer exists. Fall back to comparing every
+  # framework path, and treat any local-only lines as possibly yours.
+  warn "Last-applied upstream commit ${SYNC_BASE_SHA:0:12} no longer exists (template history rewritten?)."
+  warn "Comparing all framework files; local-only lines will be flagged for review."
+  SYNC_BASE_SHA=""
+  BASE_MISSING=1
+fi
+if [[ -z "$SYNC_BASE_SHA" && -z "${BASE_MISSING:-}" ]]; then
   SYNC_BASE_SHA=$(git merge-base HEAD "${UPSTREAM_REMOTE}/main" 2>/dev/null || true)
 fi
 
@@ -378,7 +387,12 @@ for path in "${CHANGED[@]}"; do
     #
     # Warn only when both hold: this repo wrote it, and upstream does not have it.
     lost=$(git diff --numstat "${UPSTREAM_REMOTE}/main" HEAD -- "$file" 2>/dev/null | awk '{print $1}')
-    authored=$(git diff --numstat "$SYNC_BASE_SHA" HEAD -- "$file" 2>/dev/null | awk '{print $1}')
+    if [[ -n "$SYNC_BASE_SHA" ]]; then
+      authored=$(git diff --numstat "$SYNC_BASE_SHA" HEAD -- "$file" 2>/dev/null | awk '{print $1}')
+    else
+      # No usable base: we cannot tell who wrote the lines, so assume this repo did.
+      authored="$lost"
+    fi
     added=""
     if [[ -n "$lost" && "$lost" != "-" && "$lost" -gt 0 && -n "$authored" && "$authored" != "-" && "$authored" -gt 0 ]]; then
       added="$lost"

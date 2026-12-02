@@ -1,0 +1,55 @@
+name: Leak scan
+
+# Keeps private-instance content out of this public template. The private denylist
+# lives in the PUBLIC_DENYLIST_REGEX_B64 repository secret (base64 of one regex per
+# line) and is never printed; findings show commit, file and rule number only.
+# Fork PRs get no secrets, so they run the email and path checks only.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  leak-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine range
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "range=$PR_BASE..$PR_HEAD" >> "$GITHUB_OUTPUT"
+            echo "tree=$PR_HEAD" >> "$GITHUB_OUTPUT"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # New branch or rewritten history: scan everything not already on main.
+            echo "range=$AFTER" >> "$GITHUB_OUTPUT"
+            echo "tree=$AFTER" >> "$GITHUB_OUTPUT"
+          else
+            echo "range=$BEFORE..$AFTER" >> "$GITHUB_OUTPUT"
+            echo "tree=$AFTER" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Scan
+        env:
+          DENYLIST_B64: ${{ secrets.PUBLIC_DENYLIST_REGEX_B64 }}
+          RANGE: ${{ steps.range.outputs.range }}
+          TREE: ${{ steps.range.outputs.tree }}
+        run: |
+          if [ -n "$DENYLIST_B64" ]; then
+            PUBLIC_DENYLIST_REGEX="$(printf '%s' "$DENYLIST_B64" | base64 -d)"
+            export PUBLIC_DENYLIST_REGEX
+          fi
+          python3 _tools/validation/leak_scan.py --range "$RANGE" --tree "$TREE"
