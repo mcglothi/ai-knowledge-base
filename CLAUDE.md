@@ -31,6 +31,10 @@ this section is only the trigger.
 
 The short version of what you are about to do:
 
+0. If `origin` is the public template (`mcglothi/ai-knowledge-base`), stop: create the
+   operator's private copy first (`gh repo create AIKB --template
+   mcglothi/ai-knowledge-base --private --clone`) and work there. Never personalize
+   or push the public template.
 1. Run the doctor command above to see exactly what is missing.
 2. Ask the operator which AI tools and secrets manager they use — **do not guess**.
 3. Run `python3 install.py --config <file>` (the interactive TUI cannot be driven by

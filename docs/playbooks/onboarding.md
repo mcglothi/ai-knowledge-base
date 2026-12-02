@@ -23,6 +23,30 @@ rather than assuming a step succeeded.
 
 ---
 
+## 0b. Make sure this is the operator's PRIVATE copy
+
+AIKB will hold their personal notes. Check where this clone pushes:
+
+```bash
+git remote get-url --push --all origin
+```
+
+If it points at the public template (`mcglothi/ai-knowledge-base`), or the operator
+asked you to "set up" the template URL directly, **stop before personalizing anything**.
+Create their private copy and continue there:
+
+```bash
+gh repo create AIKB --template mcglothi/ai-knowledge-base --private --clone
+cd AIKB
+```
+
+(Without `gh`: they click **Use this template** on GitHub, choose **Private**, and clone
+that.) `install.py` enforces this too: it refuses a public or unverifiable origin.
+If it reports it could not confirm privacy, have them run `gh auth login`, or confirm
+the repo is private and re-run with `--allow-public-origin`.
+
+---
+
 ## 1. Explain, then ask — do not guess
 
 Tell the operator, briefly, what you are about to do: personalize this repo for them,
