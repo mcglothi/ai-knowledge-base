@@ -212,7 +212,6 @@ Design rule:
 - `approvals_cli.py`
 
 ### Companion / Non-Core Surface
-- `preview/`
 - demo/branding assets not required for normal use
 - UI/HUD surfaces such as `aikb-bootstrap`
 

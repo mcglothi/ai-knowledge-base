@@ -30,6 +30,9 @@ jobs:
       - name: Run pipeline contract tests
         run: python -m pytest _tools/tests/ -v
 
+      - name: Agent instruction readiness
+        run: python _tools/validation/check_v2_instruction_readiness.py
+
       - name: Smoke-test runtime CLI (capture → candidate → search)
         run: |
           python _tools/memory-pipeline/runtime_cli.py capture \
@@ -39,3 +42,19 @@ jobs:
           python _tools/memory-pipeline/memory_search.py \
             --query "smoke test event" --scope events --no-semantic --json \
             | python -c "import json,sys; r=json.load(sys.stdin); assert any('smoke' in x['excerpt'].lower() for x in r), r"
+
+  search-tests:
+    name: Search tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install search dependencies
+        run: python -m pip install --quiet pytest -r _tools/aikb-search/requirements.txt
+
+      - name: Run aikb-search tests
+        run: python -m pytest _tools/aikb-search/tests/ -v

@@ -58,7 +58,6 @@ Preferred logo family:
 Files:
 - [`aikb-wordmark.svg`](aikb-wordmark.svg)
 - [`aikb-mark.svg`](aikb-mark.svg)
-- [`../preview/wordmark-exploration.html`](../preview/wordmark-exploration.html)
 
 Current wordmark choice:
 - Direction A editorial wordmark

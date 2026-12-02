@@ -27,15 +27,21 @@ Thumbs.db
 # aikb-search tool artifacts
 _tools/aikb-search/.venv/
 _tools/aikb-search/aikb_index.db
+_tools/aikb-search/aikb_index.db-wal
+_tools/aikb-search/aikb_index.db-shm
 _tools/aikb-search/index.log
 _tools/aikb-search/__pycache__/
 
 # OS artifacts
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Runtime maintenance logs
 _runtime/maintenance/*.log
 
 # Raw runtime event logs are local working memory by default
 _runtime/events/*.ndjson
+
+# Local search/usage telemetry
+_runtime/telemetry/

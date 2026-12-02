@@ -75,7 +75,7 @@ Claude Code hooks: `Stop` -> `aikb-session-stop.sh --turn` (every reply; keeps t
 
 ## Scheduler Hook (macOS launchd)
 
-> **Retired 2026-10-06.** A single nightly host is the writer of derived artifacts. Running this on a workstation too causes add/add conflicts that block the session-stop push. Do not install it.
+> **Run nightly maintenance on one machine only.** It writes derived artifacts (graph, dreams, queue). If two machines both run it, their commits conflict and block the session-stop push. Pick one always-on host; other machines just sync.
 
 ```bash
 bash _tools/memory-pipeline/install_nightly_launchd.sh
