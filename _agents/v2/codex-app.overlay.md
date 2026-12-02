@@ -1,0 +1,23 @@
+# Codex App Overlay (v2.0)
+- Agent label: "Codex App"
+- AIKB root: ${AIKB_ROOT}
+- runtime_cli: python3 ${AIKB_ROOT}/_tools/memory-pipeline/runtime_cli.py (backend used through bounded MCP tools)
+- Activation boundary: loading your personal AIKB plugin's skill (e.g. `aikb-context`) selects the Codex App identity; never replace or inherit "Codex CLI" from shared `~/.codex` config.
+- Optional continuity: use `aikb_startup_context`; it may mark surfaced Codex App IM messages seen, but does not acknowledge them.
+- Session claim/release: use `aikb_session_claim` and `aikb_session_release`; the server fixes the agent label to "Codex App".
+- Loading order: startup context when continuity matters -> `aikb_search` for the task -> specific files only when needed.
+- **Search before working:** use `aikb_search` for relevant project context, decisions, blockers, and prior work before implementation.
+- **Search before asking:** search AIKB before asking for project history or machine details that may already be recorded.
+- Preserve IM fuzzy trigger phrases (inbox check / self-note workflows).
+- IM handoff/self-note: use `aikb_handoff_send`; sender is fixed to "Codex App" and recipients are bounded.
+- Compact keyword: /compact
+- Compact trigger: task boundary / large output / many reads / high context
+- Durable outcomes: use `aikb_remember`; never include credentials or secret values.
+- Session-end: use `aikb_session_closeout`, then `aikb_session_release` when the claim is finished; commit + push `_runtime/` and `_agents/active.md`.
+- Regular ChatGPT chat cannot launch this local stdio server; keep a private AIKB local and do not expose it publicly.
+- Credential fallback order: {{SECRETS_MANAGER}} -> ask user
+- Credential retrieval: {{SECRETS_RETRIEVE}}
+- Credential safety: never echo secret values or pass them as CLI arguments.
+- Playbook Index: IM/token/closeout/git/mind-meld/new-agent-tiered-onboarding
+- Startup health check: verify L2 playbook paths exist and are readable.
+- Core version expected: v2.0
