@@ -121,6 +121,38 @@ def test_unapproved_binary_is_caught(repo):
     assert "img/shot.png: binary blob" in r.stdout
 
 
+def test_nul_free_binary_needs_approval(repo):
+    base = sh(repo, "rev-parse", "HEAD").strip()
+    commit(repo, {"docs/report.pdf": b"%PDF-1.4\n" + bytes(range(0x80, 0x100)) * 4})
+    commit(repo, {"docs/notes.txt": b"caf\xe9 latin-1 text\n"})
+    r = scan(repo, "--range", f"{base}..HEAD")
+    assert "docs/report.pdf: binary blob" in r.stdout
+    assert "docs/notes.txt: binary blob" in r.stdout
+
+
+def test_denylisted_path_is_redacted(repo):
+    base = sh(repo, "rev-parse", "HEAD").strip()
+    commit(repo, {"docs/secret-host-9.md": "x\n"})
+    r = scan(repo, "--range", f"{base}..HEAD")
+    assert "path matches rule 1" in r.stdout and "<path redacted" in r.stdout
+    assert "secret-host" not in r.stdout
+
+
+@pytest.mark.parametrize("path", ["_index.md", "_state.yaml", "_pending_approvals.md"])
+def test_instance_state_files_need_approval(repo, path):
+    base = sh(repo, "rev-parse", "HEAD").strip()
+    commit(repo, {path: "my private status\n"})
+    r = scan(repo, "--range", f"{base}..HEAD")
+    assert f"{path}: instance-state file version" in r.stdout
+
+
+def test_infra_folder_is_private(repo):
+    base = sh(repo, "rev-parse", "HEAD").strip()
+    commit(repo, {"infra/internal-host.md": "x\n"})
+    r = scan(repo, "--range", f"{base}..HEAD")
+    assert "infra/internal-host.md: private-instance path" in r.stdout
+
+
 def test_zero_base_scans_everything(repo):
     commit(repo, {"docs/x.md": "secret-host-1\n"})
     r = scan(repo, "--range", f"{'0' * 40}..HEAD")

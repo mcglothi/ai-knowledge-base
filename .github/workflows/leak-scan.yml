@@ -4,11 +4,16 @@ name: Leak scan
 # runs on the upstream template itself: a private instance made from the template is
 # supposed to hold personal content, so the job is skipped everywhere else.
 #
+# This job DETECTS; it cannot prevent. Anything pushed to this public repo (any
+# branch, any PR head) is published the moment the push lands. Prevention is the
+# maintainer's local pre-push guard, which runs the same denylist before upload.
+#
 # The private denylist lives in the PUBLIC_DENYLIST_REGEX_B64 secret (base64, one
-# regex per line). It is passed only to push events, where the scanner code has
-# already been reviewed and merged by a maintainer, and is decoded inside Python so
-# the plaintext never reaches a shell or the log. Pull requests (including forks)
-# run the email, path and binary checks without it.
+# regex per line), decoded inside Python so the plaintext never reaches a shell or
+# the log. It is passed to pushes and to pull requests from branches of this repo
+# (only maintainers can create those, so a PR cannot swap in a scanner that leaks
+# it). Fork PRs never receive secrets: they run the email, path and blob checks,
+# and the denylist runs again when the maintainer merges.
 
 on:
   push:
@@ -31,7 +36,14 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: python3 _tools/validation/leak_scan.py --range "$BASE..$HEAD"
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          PUBLIC_DENYLIST_B64: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.PUBLIC_DENYLIST_REGEX_B64 || '' }}
+        run: |
+          if [ "$SAME_REPO" = "true" ]; then
+            python3 _tools/validation/leak_scan.py --range "$BASE..$HEAD" --require-denylist
+          else
+            python3 _tools/validation/leak_scan.py --range "$BASE..$HEAD"
+          fi
 
       - name: Scan push
         if: github.event_name == 'push'

@@ -11,11 +11,14 @@ For every commit in scope, and for every file version those commits introduce
      PUBLIC_DENYLIST_B64 (base64, as CI stores it) or PUBLIC_DENYLIST_REGEX.
   2. Author/committer emails: GitHub noreply addresses only.
   3. Paths that belong only in a private instance (see is_forbidden_path).
-  4. Binary files: each version must be listed by blob hash in
-     _tools/validation/approved-binaries.txt after a human has looked at it.
+  4. Binary files (NUL bytes, non-UTF-8 content, or a binary extension) and the
+     instance-state files a template ships (_index.md, _state.yaml, ...): each
+     version must be listed by blob hash in _tools/validation/approved-blobs.txt
+     after a human has looked at it. Those files hold the most private content in
+     an instance, and a denylist only knows the names it was given.
 
 Findings print as "<commit> <path>: <reason>" and never echo matched text or
-patterns. Exit 1 on any finding, 2 on a configuration error.
+patterns; a path that itself matches the denylist is redacted. Exit 1 on any finding, 2 on a configuration error.
 
   python3 _tools/validation/leak_scan.py --range origin/main..HEAD --patterns ~/denylist.regex
   python3 _tools/validation/leak_scan.py --all HEAD      # whole reachable history
@@ -32,7 +35,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-APPROVED_BINARIES = REPO_ROOT / "_tools" / "validation" / "approved-binaries.txt"
+APPROVED_BLOBS = REPO_ROOT / "_tools" / "validation" / "approved-blobs.txt"
 ALLOWED_EMAIL = re.compile(r"(@users\.noreply\.github\.com|^noreply@github\.com|^noreply@anthropic\.com)$")
 ZERO = "0" * 40
 
@@ -47,13 +50,33 @@ _ALLOWED_PRIVATE_AREA_FILES = re.compile(
 )
 _PRIVATE_AREAS = re.compile(r"^(work|projects|personal|runbooks|_runtime)/")
 _ALWAYS_FORBIDDEN = re.compile(
-    r"^(home-lab|side-gigs|clients|personal-projects|ideas|_tools/ingest|\.aikb-config\.d)/"
+    r"^(home-lab|infra|side-gigs|clients|personal-projects|ideas|_tools/ingest|\.aikb-config\.d)/"
     r"|(^|/)\.env(\..*)?$"
     r"|\.(bundle|db|sqlite|sqlite3|db-wal|db-shm|ndjson)$"
 )
 
 
+# Template files whose every version needs approval by blob hash (see docstring).
+_PROTECTED = re.compile(r"^(_index\.md|_state\.yaml|_pending_approvals\.md|infra/README\.md|infra/runbooks/operator-intents\.md)$")
+_BINARY_EXT = re.compile(
+    r"\.(png|jpe?g|gif|webp|bmp|ico|tiff?|heic|pdf|zip|gz|tgz|bz2|xz|7z|rar|tar|jar|"
+    r"docx?|xlsx?|pptx?|odt|ods|key|numbers|pages|mp[34]|mov|m4a|wav|webm|woff2?|ttf|otf|"
+    r"pyc|so|dylib|dll|exe|bin|pkl|npy|parquet)$", re.I)
+
+
+def is_binary(path: str, body: bytes) -> bool:
+    if _BINARY_EXT.search(path) or b"\0" in body[:8192]:
+        return True
+    try:
+        body.decode("utf-8")
+    except UnicodeDecodeError:
+        return True  # e.g. a PDF or archive whose first 8 KB happen to have no NUL
+    return False
+
+
 def is_forbidden_path(path: str) -> bool:
+    if _PROTECTED.search(path):
+        return False
     if _ALWAYS_FORBIDDEN.search(path):
         return True
     return bool(_PRIVATE_AREAS.search(path)) and not _ALLOWED_PRIVATE_AREA_FILES.search(path)
@@ -83,9 +106,9 @@ def load_rules(path: str | None) -> list[re.Pattern]:
 
 
 def load_approved() -> set[str]:
-    if not APPROVED_BINARIES.exists():
+    if not APPROVED_BLOBS.exists():
         return set()
-    return {l.split()[0] for l in APPROVED_BINARIES.read_text().splitlines() if l.strip() and not l.startswith("#")}
+    return {l.split()[0] for l in APPROVED_BLOBS.read_text().splitlines() if l.strip() and not l.startswith("#")}
 
 
 def select_commits(rev_range: str | None, all_from: str | None) -> list[str]:
@@ -143,19 +166,24 @@ def scan(commits: list[str], rules: list[re.Pattern]) -> list[str]:
                 problems.append(f"{short}: {label} email is not a GitHub noreply address")
         problems += [f"{short}: commit message matches rule {i}" for i, r in enumerate(rules, 1) if r.search(msg)]
         for blob, path in per_commit[sha]:
+            path_hits = [i for i, r in enumerate(rules, 1) if r.search(path)]
+            # Never print a path that is itself private: the log is public.
+            shown = f"<path redacted, blob {blob[:12]}>" if path_hits else path
+            problems += [f"{short} {shown}: path matches rule {i}" for i in path_hits]
             if is_forbidden_path(path):
-                problems.append(f"{short} {path}: private-instance path in the public template")
-            problems += [f"{short} {path}: path matches rule {i}" for i, r in enumerate(rules, 1) if r.search(path)]
+                problems.append(f"{short} {shown}: private-instance path in the public template")
+            if _PROTECTED.search(path) and blob not in approved:
+                problems.append(f"{short} {shown}: instance-state file version {blob[:12]} not in approved-blobs.txt")
             if blob in seen:
                 continue
             seen.add(blob)
             body = contents[blob]
-            if b"\0" in body[:8192]:
+            if is_binary(path, body):
                 if blob not in approved:
-                    problems.append(f"{short} {path}: binary blob {blob[:12]} not in approved-binaries.txt")
+                    problems.append(f"{short} {shown}: binary blob {blob[:12]} not in approved-blobs.txt")
                 continue
             text = body.decode("utf-8", "replace")
-            problems += [f"{short} {path}: content matches rule {i}" for i, r in enumerate(rules, 1) if r.search(text)]
+            problems += [f"{short} {shown}: content matches rule {i}" for i, r in enumerate(rules, 1) if r.search(text)]
     return sorted(set(problems))
 
 

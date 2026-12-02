@@ -73,13 +73,16 @@ def parse_args(argv=None):
                    help="With --non-interactive, fill any unspecified field from auto-discovery.")
     p.add_argument("--print-schema", action="store_true",
                    help="Print the --config JSON schema and exit. Needs no dependencies.")
+    p.add_argument("--repair-hooks", action="store_true",
+                   help="Only (re)register the Claude Code Stop/SessionEnd hooks, then exit. "
+                        "Run this after sync.sh on an existing instance.")
     p.add_argument("--dry-run", action="store_true",
                    help="With --non-interactive, resolve and print the config without writing anything.")
     return p.parse_args(argv)
 
 
 ARGS = parse_args()
-NON_INTERACTIVE = ARGS.non_interactive or ARGS.config is not None
+NON_INTERACTIVE = ARGS.non_interactive or ARGS.config is not None or ARGS.repair_hooks
 
 # --print-schema must work on a bare clone with nothing installed, so it is
 # handled before any third-party import is attempted.
@@ -245,33 +248,56 @@ def public_origin_problem() -> str | None:
     template"), the first `git push` would publish them.
     """
     import re
-    try:
-        origin = subprocess.check_output(["git", "remote", "get-url", "--push", "origin"],
-                                         stderr=subprocess.DEVNULL).decode().strip()
-    except Exception:
+
+    def urls(*args: str) -> list[str]:
+        try:
+            out = subprocess.check_output(["git", "remote", "get-url", "--all", *args, "origin"],
+                                          stderr=subprocess.DEVNULL).decode()
+        except Exception:
+            return []
+        return [u.strip() for u in out.splitlines() if u.strip()]
+
+    # Every destination `git push origin` would write to (a remote can have several
+    # pushurls), plus the fetch URLs, which are where pushes go when no pushurl is set.
+    targets = list(dict.fromkeys(urls("--push") + urls()))
+    if not targets:
         return None  # no origin yet: nothing can be pushed by accident
-    if re.search(r"github\.com[:/]" + re.escape(TEMPLATE_REPO) + r"(\.git)?/?$", origin, re.I):
-        return (
-            f"This clone's origin is the PUBLIC template ({TEMPLATE_REPO}).\n"
-            "Personalizing it and pushing would publish your notes.\n\n"
-            "Create your private repo first, then point origin at it:\n"
-            f"  gh repo create AIKB --template {TEMPLATE_REPO} --private\n"
-            "  git remote rename origin upstream\n"
-            "  git remote add origin git@github.com:<you>/AIKB.git\n"
-            "Then run install.py again."
-        )
-    try:
-        private = subprocess.check_output(
-            ["gh", "repo", "view", origin, "--json", "isPrivate", "--jq", ".isPrivate"],
-            stderr=subprocess.DEVNULL, timeout=15).decode().strip()
-    except Exception:
-        return None  # gh missing or offline: can't tell, don't block
-    if private == "false" and not getattr(ARGS, "allow_public_origin", False):
-        return (
-            f"origin ({origin}) is a PUBLIC repository. AIKB holds personal notes and\n"
-            "should live in a private repo. Make it private, or re-run with\n"
-            "--allow-public-origin if that is really what you want."
-        )
+    # Match the template by owner/name under ANY host: an ssh alias such as
+    # `gh-personal:owner/repo` must not slip past a literal github.com check.
+    template_re = re.compile(r"[:/]" + re.escape(TEMPLATE_REPO) + r"(\.git)?/?$", re.I)
+    for origin in targets:
+        if template_re.search(origin):
+            return (
+                f"origin pushes to the PUBLIC template ({TEMPLATE_REPO}): {origin}\n"
+                "Personalizing it and pushing would publish your notes.\n\n"
+                "Create your private repo first, then point origin at it:\n"
+                f"  gh repo create AIKB --template {TEMPLATE_REPO} --private\n"
+                "  git remote rename origin upstream\n"
+                "  git remote add origin git@github.com:<you>/AIKB.git\n"
+                "Then run install.py again."
+            )
+    if getattr(ARGS, "allow_public_origin", False):
+        return None
+    for origin in targets:
+        try:
+            private = subprocess.check_output(
+                ["gh", "repo", "view", origin, "--json", "isPrivate", "--jq", ".isPrivate"],
+                stderr=subprocess.DEVNULL, timeout=15).decode().strip()
+        except Exception:
+            private = ""
+        if private == "false":
+            return (
+                f"origin ({origin}) is a PUBLIC repository. AIKB holds personal notes and\n"
+                "should live in a private repo. Make it private, or re-run with\n"
+                "--allow-public-origin if that is really what you want."
+            )
+        if private != "true":
+            return (
+                f"Could not confirm that origin ({origin}) is private: the GitHub CLI is\n"
+                "missing, not signed in, offline, or the host is not GitHub.\n"
+                "AIKB holds personal notes. Check the repository is private, then re-run\n"
+                "with --allow-public-origin to skip this check (or `gh auth login` first)."
+            )
     return None
 
 
@@ -936,6 +962,11 @@ Open them and fill in the sections marked with [TODO].
     console.print("\n[bold green]Happy building.[/bold green]")
 
 if __name__ == "__main__":
+    if ARGS.repair_hooks:
+        local = Path(".aikb-config.d/LOCAL_PATH")
+        path = local.read_text().strip() if local.exists() else str(Path.cwd())
+        print(install_stop_hook({"local_path": path}))
+        sys.exit(0)
     if NON_INTERACTIVE:
         run_non_interactive()
     else:

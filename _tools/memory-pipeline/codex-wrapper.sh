@@ -26,6 +26,6 @@ codex() {
   local _exit=$?
   # Background + stdin from /dev/null: the stop script `read`s a JSON payload,
   # and a background read from the terminal gets SIGTTIN-suspended.
-  bash "$_AIKB_STOP_SCRIPT" </dev/null &
+  AIKB_AGENT="${AIKB_AGENT:-Codex}" bash "$_AIKB_STOP_SCRIPT" </dev/null &
   return $_exit
 }

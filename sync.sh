@@ -93,6 +93,11 @@ FRAMEWORK_PATHS=(
   "install_legacy.sh"
   ".gitignore"
 )
+# Bump when FRAMEWORK_PATHS gains entries. An instance whose state records an
+# older version had those paths skipped by its old sync.sh, so they are compared
+# against upstream directly on the next run (see NEW_FRAMEWORK_PATHS below).
+FRAMEWORK_PATHS_VERSION=2
+NEW_FRAMEWORK_PATHS=("CLAUDE.md" "install.py" "install_legacy.sh" "_runtime/schemas")
 # Not framework: _pending_approvals.md, _index.md, _state.yaml and your domain
 # folders are instance state and are never overwritten by a sync.
 
@@ -163,8 +168,10 @@ write_sync_state() {
   local last_seen="$2"
   local last_applied="$3"
   local interval_days="$4"
+  # Only a run that applied (or had nothing to apply) may record the new version.
+  local paths_version="${5:-${STATE_PATHS_VERSION:-1}}"
 
-  python3 - "$STATE_FILE" "$last_checked" "$last_seen" "$last_applied" "$interval_days" <<'PYEOF'
+  python3 - "$STATE_FILE" "$last_checked" "$last_seen" "$last_applied" "$interval_days" "$paths_version" <<'PYEOF'
 import json
 from pathlib import Path
 import sys
@@ -175,6 +182,7 @@ payload = {
     "last_seen_upstream_sha": sys.argv[3],
     "last_applied_upstream_sha": sys.argv[4],
     "check_interval_days": int(sys.argv[5]),
+    "framework_paths_version": int(sys.argv[6]),
 }
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -317,12 +325,31 @@ while IFS= read -r path; do
   [[ -n "$path" ]] && CHANGED+=("$path")
 done < <(collect_changed_paths "$SYNC_BASE_SHA")
 
+# Paths an older sync.sh did not manage: compare them to upstream directly once,
+# whatever the base says, or they stay stale until upstream next touches them.
+STATE_PATHS_VERSION=$(read_state_field framework_paths_version)
+BOOTSTRAP_FILES_TEXT=""
+BOOTSTRAP_PATHS=()
+if [[ "${STATE_PATHS_VERSION:-1}" -lt "$FRAMEWORK_PATHS_VERSION" ]]; then
+  for path in "${NEW_FRAMEWORK_PATHS[@]}"; do
+    git cat-file -e "${UPSTREAM_REMOTE}/main:$path" 2>/dev/null || continue
+    if ! git diff --quiet "${UPSTREAM_REMOTE}/main" -- "$path" 2>/dev/null \
+       || [[ -n "$(git ls-files --others --exclude-standard -- "$path")" ]] \
+       || ! git cat-file -e "HEAD:$path" 2>/dev/null; then
+      [[ " ${CHANGED[*]:-} " == *" $path "* ]] || CHANGED+=("$path")
+      BOOTSTRAP_PATHS+=("$path")
+      BOOTSTRAP_FILES_TEXT+="$(git ls-tree -r --name-only "${UPSTREAM_REMOTE}/main" -- "$path")"$'\n'
+    fi
+  done
+fi
+
 # File-level list, for post-sync notes keyed on specific files.
 if [[ -n "$SYNC_BASE_SHA" ]]; then
   CHANGED_FILES_TEXT="$(git diff --name-only "${SYNC_BASE_SHA}..${UPSTREAM_REMOTE}/main" -- "${FRAMEWORK_PATHS[@]}" 2>/dev/null || true)"
 else
   CHANGED_FILES_TEXT="$(git ls-tree -r --name-only "${UPSTREAM_REMOTE}/main" -- "${FRAMEWORK_PATHS[@]}" 2>/dev/null || true)"
 fi
+CHANGED_FILES_TEXT+=$'\n'"$BOOTSTRAP_FILES_TEXT"
 NOW_UTC=$(current_utc)
 
 if [[ "$CHECK_ONLY" -eq 1 ]]; then
@@ -335,7 +362,7 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
 
   if [[ ${#CHANGED[@]} -eq 0 ]]; then
     success "No framework updates are waiting."
-    write_sync_state "$NOW_UTC" "$UPSTREAM_SHA" "${LAST_APPLIED_SHA:-$UPSTREAM_SHA}" "$CHECK_INTERVAL_DAYS"
+    write_sync_state "$NOW_UTC" "$UPSTREAM_SHA" "${LAST_APPLIED_SHA:-$UPSTREAM_SHA}" "$CHECK_INTERVAL_DAYS" "$FRAMEWORK_PATHS_VERSION"
     exit 0
   fi
 
@@ -355,7 +382,7 @@ echo ""
 
 if [[ ${#CHANGED[@]} -eq 0 ]]; then
   success "Framework is already up to date."
-  write_sync_state "$NOW_UTC" "$UPSTREAM_SHA" "${LAST_APPLIED_SHA:-$UPSTREAM_SHA}" "$CHECK_INTERVAL_DAYS"
+  write_sync_state "$NOW_UTC" "$UPSTREAM_SHA" "${LAST_APPLIED_SHA:-$UPSTREAM_SHA}" "$CHECK_INTERVAL_DAYS" "$FRAMEWORK_PATHS_VERSION"
   exit 0
 fi
 
@@ -383,6 +410,13 @@ done
 AT_RISK_FILES=()
 AT_RISK_LINES=()
 DIRTY_FILES=()
+# Bootstrapped paths were never synced, so "changed since the last sync" means
+# nothing for them. A local copy that matches ANY version upstream ever shipped is
+# just stale template; only content upstream never had is this repo's own work.
+UPSTREAM_BLOBS=""
+if [[ ${#BOOTSTRAP_PATHS[@]} -gt 0 ]]; then
+  UPSTREAM_BLOBS="$(git rev-list --objects "${UPSTREAM_REMOTE}/main" -- "${BOOTSTRAP_PATHS[@]}" 2>/dev/null | awk '{print $1}')"
+fi
 
 for path in "${CHANGED[@]}"; do
   while IFS= read -r file; do
@@ -402,7 +436,17 @@ for path in "${CHANGED[@]}"; do
     #
     # Warn only when both hold: this repo wrote it, and upstream does not have it.
     lost=$(git diff --numstat "${UPSTREAM_REMOTE}/main" HEAD -- "$file" 2>/dev/null | awk '{print $1}')
-    if [[ -n "$SYNC_BASE_SHA" ]]; then
+    is_bootstrap=0
+    for bp in "${BOOTSTRAP_PATHS[@]:-}"; do
+      [[ -n "$bp" && ( "$file" == "$bp" || "$file" == "$bp/"* ) ]] && is_bootstrap=1
+    done
+    if [[ "$is_bootstrap" -eq 1 ]]; then
+      if grep -qxF "$(git rev-parse "HEAD:$file" 2>/dev/null)" <<< "$UPSTREAM_BLOBS"; then
+        authored=0
+      else
+        authored="$lost"
+      fi
+    elif [[ -n "$SYNC_BASE_SHA" ]]; then
       authored=$(git diff --numstat "$SYNC_BASE_SHA" HEAD -- "$file" 2>/dev/null | awk '{print $1}')
     else
       # No usable base: we cannot tell who wrote the lines, so assume this repo did.
@@ -493,6 +537,8 @@ header "Re-applying your personal configuration..."
 apply_substitutions "$SCRIPT_DIR/AGENTS.md"
 success "Personalized AGENTS.md"
 
+[[ -f "$SCRIPT_DIR/CLAUDE.md" ]] && apply_substitutions "$SCRIPT_DIR/CLAUDE.md"
+
 apply_substitutions "$SCRIPT_DIR/.github/copilot-instructions.md"
 success "Personalized Copilot instructions"
 
@@ -513,7 +559,7 @@ if [[ "$SETUP_GEMINI" =~ ^[Yy] ]] && [[ -d "$HOME/.gemini" ]]; then
   success "Copied to ~/.gemini/GEMINI.md"
 fi
 
-write_sync_state "$NOW_UTC" "$UPSTREAM_SHA" "$UPSTREAM_SHA" "$CHECK_INTERVAL_DAYS"
+write_sync_state "$NOW_UTC" "$UPSTREAM_SHA" "$UPSTREAM_SHA" "$CHECK_INTERVAL_DAYS" "$FRAMEWORK_PATHS_VERSION"
 
 header "Committing..."
 git add "${CHANGED[@]}"

@@ -323,7 +323,7 @@ def resolve_api_key(arg_api_key: str) -> str:
         return env_key
     command = os.environ.get("MMC_API_KEY_COMMAND", "").strip()
     if not command:
-        return ""
+        return _legacy_bitwarden_key()
     try:
         res = subprocess.run(shlex.split(command), check=False, capture_output=True, text=True, timeout=30)
     except (ValueError, OSError, subprocess.SubprocessError):
@@ -333,6 +333,28 @@ def resolve_api_key(arg_api_key: str) -> str:
     if res.returncode != 0:
         return ""
     return res.stdout.strip()
+
+
+def _legacy_bitwarden_key() -> str:
+    """Deprecated: MMC_API_KEY_ITEM + ~/.bw_session, from before MMC_API_KEY_COMMAND.
+
+    Kept so existing instances keep authenticating after a template sync. Prefer
+    MMC_API_KEY_COMMAND, which works with any secrets manager.
+    """
+    item_name = os.environ.get("MMC_API_KEY_ITEM", "").strip()
+    session_file = Path.home() / ".bw_session"
+    if not item_name or not session_file.exists():
+        return ""
+    session = session_file.read_text(encoding="utf-8").strip()
+    if not session:
+        return ""
+    print("[memory-core] MMC_API_KEY_ITEM is deprecated; set MMC_API_KEY_COMMAND instead.", file=sys.stderr)
+    try:
+        res = subprocess.run(["bw", "get", "password", item_name, "--session", session],
+                             check=False, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return res.stdout.strip() if res.returncode == 0 else ""
 
 
 def memory_core_api_call(
