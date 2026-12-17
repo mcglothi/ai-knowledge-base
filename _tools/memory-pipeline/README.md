@@ -1,7 +1,24 @@
 # Memory Pipeline CLI
 
-**Last Updated:** 2026-04-20
+**Last Updated:** 2026-12-17
 **Summary:** Runtime memory tooling for candidate generation, autonomous reorg, temporal graphing, retrieval evaluation, metadata validation, chunk-aware write previews, scratchpads, and nightly maintenance.
+
+## Python environment
+
+From the repository root, use an isolated Python environment for the pipeline.
+
+```bash
+python3 -m venv _tools/memory-pipeline/.venv
+source _tools/memory-pipeline/.venv/bin/activate
+python -m pip install -r _tools/memory-pipeline/requirements.txt
+python _tools/memory-pipeline/doctor.py
+```
+
+Candidate files require PyYAML. For optional semantic search, install
+`requirements-semantic.txt` from the same directory in that environment.
+The first semantic run downloads an encoder. Use `--no-semantic` for keyword
+search. An explicit hybrid or semantic request fails if its backend is missing.
+The MCP search server has a separate environment.
 
 ## Core Commands
 

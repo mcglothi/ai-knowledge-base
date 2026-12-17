@@ -131,16 +131,26 @@ def check_keyword_search() -> Check:
         return Check("keyword search", FAIL, str(exc)[:200])
 
 
+def check_pipeline_dependencies() -> Check:
+    try:
+        import yaml
+        yaml.safe_load("candidates: []")
+    except Exception:
+        return Check("pipeline YAML", FAIL, "Install requirements.txt with the same Python interpreter")
+    return Check("pipeline YAML", OK, yaml.__version__)
+
+
 def check_semantic_backend() -> Check:
     try:
-        import sentence_transformers  # noqa: F401
+        import numpy  # noqa: F401
+        from sentence_transformers import SentenceTransformer  # noqa: F401
 
         return Check("semantic backend (memory_search)", OK)
-    except ImportError:
+    except Exception:
         return Check(
             "semantic backend (memory_search)",
             WARN,
-            "sentence-transformers not importable; hybrid mode silently degrades to keyword",
+            "Keyword only. Install requirements-semantic.txt for hybrid search.",
         )
 
 
@@ -318,6 +328,7 @@ def main() -> int:
         checks = [check_python()]
         checks.extend(check_paths())
         checks.append(check_event_write())
+        checks.append(check_pipeline_dependencies())
         checks.append(check_keyword_search())
         checks.append(check_semantic_backend())
         checks.append(check_mcp_search_venv())
