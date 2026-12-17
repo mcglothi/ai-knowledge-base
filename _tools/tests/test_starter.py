@@ -62,3 +62,22 @@ def test_clean_install_and_rerun(tmp_path):
     install()
     for file in (profile, devices / "README.md", devices / "sample-device.md"):
         assert file.read_text() == "Operator supplied this"
+
+
+def test_public_template_cannot_be_personalized(tmp_path):
+    root = tmp_path / "public-copy"
+    root.mkdir()
+    for name in ("install.py", "install_legacy.sh"):
+        shutil.copy(ROOT / name, root)
+    env = dict(os.environ, HOME=str(tmp_path), GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_ALLOW_PROTOCOL="file", PIP_NO_INDEX="1")
+    subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
+    subprocess.run(["git", "remote", "add", "origin", "https://github.com/mcglothi/ai-knowledge-base.git"],
+                   cwd=root, env=env, check=True)
+    for cmd in ([sys.executable, "install.py", "--non-interactive", "--defaults"],
+                ["bash", "install_legacy.sh"]):
+        proc = subprocess.run(cmd, cwd=root, env=env, input="", text=True, capture_output=True, timeout=30)
+        assert proc.returncode != 0
+        assert "public template" in (proc.stdout + proc.stderr).lower()
+        assert not (root / ".aikb-config.d").exists()
+        assert not (root / "personal").exists()
