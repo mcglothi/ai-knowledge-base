@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
+from noise_filters import TELEMETRY_TYPES
+
 TOKEN_RE = re.compile(r"[a-zA-Z0-9_\-]{3,}")
 CANONICAL_SUFFIXES = {".md", ".yaml", ".yml", ".py", ".sh"}
 EXCLUDED_PARTS = {".git", "__pycache__", ".venv", "node_modules"}
@@ -290,9 +292,15 @@ def iter_events(root: Path) -> Iterable[Record]:
             if not line:
                 continue
             obj = json.loads(line)
+            if obj.get("type") in TELEMETRY_TYPES:
+                continue
+            event_id = str(obj.get("id") or "").strip()
+            if not event_id:
+                payload = json.dumps(obj, sort_keys=True, separators=(",", ":"))
+                event_id = "event:" + hashlib.sha256(payload.encode()).hexdigest()
             text = f"{obj.get('project', '')} {obj.get('summary', '')}".strip()
             yield Record(
-                id=obj.get("id", ""),
+                id=event_id,
                 source="event",
                 path=str(path.relative_to(root)),
                 text=text,
@@ -304,42 +312,33 @@ def iter_events(root: Path) -> Iterable[Record]:
 
 def parse_candidate_file(path: Path, root: Path) -> list[Record]:
     records: list[Record] = []
-    lines = path.read_text(encoding="utf-8").splitlines()
-    current: dict[str, str] = {}
+    try:
+        import yaml
+    except ImportError:
+        raise SystemExit("Candidate search needs PyYAML. Install requirements.txt in the pipeline environment.") from None
 
-    def flush() -> None:
-        if not current.get("id"):
-            return
-        candidate_text = " ".join(
-            part for part in [current.get("target_file", ""), current.get("proposed_change", "")] if part
-        )
-        records.append(
-            Record(
-                id=current.get("id", ""),
-                source="candidate",
-                path=str(path.relative_to(root)),
-                text=candidate_text,
-                status=current.get("status", ""),
-                date=path.stem,
-                confidence=float(current.get("confidence", "0") or 0),
-            )
-        )
-
-    for raw in lines:
-        line = raw.strip()
-        if raw.startswith("  - id:"):
-            flush()
-            current = {"id": line.split(":", 1)[1].strip()}
-        elif line.startswith("target_file:"):
-            current["target_file"] = line.split(":", 1)[1].strip()
-        elif line.startswith("proposed_change:"):
-            current["proposed_change"] = line.split(":", 1)[1].strip().strip('"')
-        elif line.startswith("confidence:"):
-            current["confidence"] = line.split(":", 1)[1].strip()
-        elif line.startswith("status:"):
-            current["status"] = line.split(":", 1)[1].strip()
-    flush()
-    return records
+    try:
+        doc = yaml.load(path.read_text(encoding="utf-8"),
+                        Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+        rows = doc.get("candidates") if doc is not None else []
+        if rows is None:
+            return []
+        if not isinstance(rows, list):
+            raise ValueError
+        records = []
+        for row in rows:
+            key = str(row.get("id") or "").strip()
+            if not key:
+                raise ValueError
+            text = " ".join(str(row[k]) for k in ("target_file", "proposed_change") if row.get(k))
+            records.append(Record(
+                id=key, source="candidate", path=str(path.relative_to(root)),
+                text=text, status=str(row.get("status") or "").strip().lower(),
+                date=path.stem, confidence=float(row.get("confidence") or 0),
+            ))
+        return records
+    except (yaml.YAMLError, AttributeError, TypeError, ValueError):
+        raise ValueError(f"Invalid candidate data in {path.name}") from None
 
 
 def iter_candidates(root: Path) -> Iterable[Record]:
@@ -354,6 +353,8 @@ def iter_candidates(root: Path) -> Iterable[Record]:
 def iter_canonical(root: Path) -> Iterable[Record]:
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in CANONICAL_SUFFIXES:
+            continue
+        if path.relative_to(root).parts[0] in {"example", "_templates"}:
             continue
         parts = set(path.parts)
         if parts & EXCLUDED_PARTS:
@@ -433,6 +434,21 @@ def collect_records(root: Path, scope: str) -> list[Record]:
         records.extend(iter_candidates(root))
     if scope in ("all", "canonical"):
         records.extend(iter_canonical(root))
+    # SQLite stores one vector per ID. Preserve existing IDs and resolve
+    # repeated headings, duplicate imports and legacy generator collisions.
+    reserved = {record.id for record in records}
+    seen = set()
+    for record in records:
+        if record.id in seen:
+            base = record.id
+            digest = hashlib.sha256((record.path + "\0" + record.text).encode()).hexdigest()
+            key = f"{base}:{digest}"
+            n = 1
+            while key in reserved or key in seen:
+                n += 1
+                key = f"{base}:{digest}:{n}"
+            record.id = key
+        seen.add(record.id)
     return records
 
 
@@ -719,9 +735,15 @@ def choose_top(records: list[Record], limit: int) -> list[Record]:
 def main() -> int:
     args = parse_args()
     root = Path(__file__).resolve().parents[2]
-    embeddings_available = semantic_backend_available()
+    embeddings_available = False if args.no_semantic and not args.rebuild_index else semantic_backend_available()
     effective_mode, mode_warning = resolve_mode(args, embeddings_available)
 
+    if mode_warning:
+        raise SystemExit("Requested semantic search unavailable. Install requirements-semantic.txt or use --no-semantic.")
+    if args.rebuild_index and not embeddings_available:
+        raise SystemExit("Index rebuild requires requirements-semantic.txt.")
+    if not args.mode and not args.no_semantic and not embeddings_available:
+        print("Using keyword search (optional semantic dependencies unavailable).", file=sys.stderr)
     records = collect_records(root, args.scope)
     index_message = ""
     if args.rebuild_index:
@@ -795,8 +817,6 @@ def main() -> int:
         print(json.dumps(payload, indent=2))
         return 0
 
-    if mode_warning:
-        print(f"Note: {mode_warning}", file=sys.stderr)
     if index_message:
         print(f"Index: {index_message}")
 

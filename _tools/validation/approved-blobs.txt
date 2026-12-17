@@ -17,3 +17,6 @@ d7b14d4318929266540d339f0ccdcc67b0ebe908  _pending_approvals.md  (template versi
 996918bdf104f5e23ad1a45c8f43fc811f97f8bc  _pending_approvals.md  (template version, reviewed 2026-12-02)
 86e437d2e4a4a78dfad14ed4965a88fc59bbb0e5  infra/README.md  (template version, reviewed 2026-12-02)
 35c793f2d8190a36716c93d4cf6c8505c54fe752  infra/runbooks/operator-intents.md  (identical to runbooks/operator-intents.md, reviewed 2026-12-02)
+b5d026a49777b14b8a01d7a7259576d2204f95cb  _state.yaml  (empty starter, reviewed 2026-12-17)
+d8e1f8e6e3b6f4fbfe809fa000fb3f63059dfab3  _index.md  (empty starter, reviewed 2026-12-17)
+93350bfbfd2366a3eb856d00d860489e67eec5cb  _pending_approvals.md  (empty starter, reviewed 2026-12-17)

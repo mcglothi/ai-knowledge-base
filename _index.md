@@ -4,7 +4,7 @@
 
 ---
 
-**Last Updated:** 2026-04-08
+**Last Updated:** 2026-12-17
 **Purpose:** Single-read orientation for AI agents. One row per project/system with current status. Load the linked file for full details — never bulk-load files that aren't relevant to the current task.
 
 ---
@@ -46,7 +46,7 @@
 
 | Item | Project | File |
 |------|---------|------|
-| Hierarchical AIKB Design implementation | AIKB | [`docs/hierarchical-aikb-design.md`](docs/hierarchical-aikb-design.md) |
+| *(no open items)* | — | — |
 
 ---
 

@@ -26,6 +26,8 @@ header()  { echo -e "\n${BOLD}$*${RESET}"; }
 # ── Detect OS and shell ───────────────────────────────────────────────────────
 OS=$(uname -s)
 SHELL_NAME=$(basename "${SHELL:-bash}")
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
 ORIGIN_URL="$(git remote get-url origin 2>/dev/null || true)"
 
 case "$OS" in
@@ -51,7 +53,21 @@ if ! command -v git &>/dev/null; then
 fi
 success "git found ($(git --version | cut -d' ' -f3))"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Apply the same privacy boundary as the Python installer before collecting input.
+if git remote | grep -qx origin; then
+  targets="$(git remote get-url --push --all origin)" || exit 1
+  [[ -n "$targets" ]] || exit 1
+  while IFS= read -r target; do
+    if printf '%s\n' "$target" | grep -Eiq '[:/]mcglothi/ai-knowledge-base(\.git)?/?$'; then
+      error "Create a private copy before personalizing the public template."
+      exit 1
+    fi
+    if [[ "$(gh repo view "$target" --json isPrivate --jq .isPrivate 2>/dev/null || true)" != true ]]; then
+      error "Could not verify a private origin. Check GitHub CLI access or use install.py."
+      exit 1
+    fi
+  done <<< "$targets"
+fi
 
 # ── Collect configuration ─────────────────────────────────────────────────────
 header "AIKB Configuration"
@@ -199,7 +215,7 @@ fi
 
 mkdir -p "$SCRIPT_DIR/personal/dev-environment"
 if [[ ! -f "$SCRIPT_DIR/personal/dev-environment/README.md" ]]; then
-  sed "s/my-macbook/$PRIMARY_HOSTNAME/g" \
+  sed "s/\[hostname\]/$PRIMARY_HOSTNAME/g" \
     "$SCRIPT_DIR/example/personal/dev-environment.md" \
     > "$SCRIPT_DIR/personal/dev-environment/README.md"
   success "Created personal/dev-environment/README.md  ← fill this in"

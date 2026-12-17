@@ -96,6 +96,8 @@ if ARGS.print_schema:
 # keeps the agent-driven path runnable on a stdlib-only Python.
 REQUIRED = {"rich": "rich"} if NON_INTERACTIVE else {"rich": "rich", "questionary": "questionary"}
 
+if not ARGS.dry_run:
+    REQUIRED["PyYAML"] = "yaml"
 missing = []
 for pkg, import_name in REQUIRED.items():
     try:
@@ -374,6 +376,10 @@ def apply_setup(cfg: dict, step):
     problem = public_origin_problem()
     if problem:
         raise SystemExit(problem)
+    try:
+        import yaml  # noqa: F401
+    except ImportError:
+        raise SystemExit("Install _tools/memory-pipeline/requirements.txt with this Python interpreter, then retry.") from None
     subs = {
         "{{GITHUB_USERNAME}}": cfg["github_username"],
         "{{REPO_NAME}}": cfg["repo_name"],
@@ -429,7 +435,7 @@ def apply_setup(cfg: dict, step):
     if not readme_path.exists():
         example_dev = Path("example/personal/dev-environment.md")
         if example_dev.exists():
-            readme_path.write_text(example_dev.read_text().replace("my-macbook", hostname))
+            readme_path.write_text(example_dev.read_text().replace("[hostname]", hostname))
 
     machine_profile = dev_env_dir / f"{hostname}.md"
     if not machine_profile.exists():
@@ -819,7 +825,7 @@ def main():
 
     # Hostname
     console.print(Panel(
-        "A short name for this machine (e.g. 'my-macbook', 'work-laptop').\n"
+        "A short name for this machine (e.g. 'laptop', 'work-laptop').\n"
         "AIKB uses this to track which machine a setup was done on, and\n"
         "to create a machine profile file in personal/dev-environment/.",
         title="Hostname", border_style="dim"

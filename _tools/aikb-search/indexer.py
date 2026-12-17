@@ -969,9 +969,15 @@ def build_index(force: bool = False, verbose: bool = True):
 
     md_files = sorted(
         p for p in AIKB_ROOT.rglob("*.md")
-        if not any(skip in p.parts for skip in SKIP_DIRS)
+        if p.relative_to(AIKB_ROOT).parts[0] not in {"example", "_templates"}
+        and not any(skip in p.parts for skip in SKIP_DIRS)
         and not SKIP_FILE_RE.search(p.name)
     )
+
+    # Drop starter examples cached by earlier versions, even on incremental runs.
+    for rel in list(cached_mtimes):
+        if rel.startswith(("example/", "_templates/")):
+            delete_file(conn, rel)
 
     files_to_index = []
     for f in md_files:

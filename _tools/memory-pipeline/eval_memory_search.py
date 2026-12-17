@@ -17,8 +17,8 @@ from pathlib import Path
 # aikb-search hybrid+graph engine (needs its venv / index built).
 MODES: dict[str, dict] = {
     "keyword": {"engine": "memory", "flags": ["--no-semantic"]},
-    "hybrid": {"engine": "memory", "flags": []},
-    "hybrid-no-recency": {"engine": "memory", "flags": ["--no-recency"]},
+    "hybrid": {"engine": "memory", "flags": ["--mode", "hybrid"]},
+    "hybrid-no-recency": {"engine": "memory", "flags": ["--mode", "hybrid", "--no-recency"]},
     "mcp-hybrid": {"engine": "mcp", "flags": []},
     "mcp-no-graph": {"engine": "mcp", "flags": ["--no-graph"]},
     "mcp-no-usage": {"engine": "mcp", "flags": ["--no-usage"]},
@@ -378,6 +378,10 @@ def main() -> int:
 
     if args.modes:
         modes = resolve_modes(args.modes)
+        if {"hybrid", "hybrid-no-recency"}.intersection(modes):
+            from memory_search import semantic_backend_available
+            if args.no_semantic or not semantic_backend_available():
+                raise SystemExit("Hybrid benchmarks need requirements-semantic.txt and semantic search enabled.")
         results_by_mode: dict[str, dict] = {}
         for mode in modes:
             spec = MODES[mode]
