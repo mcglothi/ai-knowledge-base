@@ -199,7 +199,7 @@ fi
 
 mkdir -p "$SCRIPT_DIR/personal/dev-environment"
 if [[ ! -f "$SCRIPT_DIR/personal/dev-environment/README.md" ]]; then
-  sed "s/my-macbook/$PRIMARY_HOSTNAME/g" \
+  sed "s/\[hostname\]/$PRIMARY_HOSTNAME/g" \
     "$SCRIPT_DIR/example/personal/dev-environment.md" \
     > "$SCRIPT_DIR/personal/dev-environment/README.md"
   success "Created personal/dev-environment/README.md  ← fill this in"

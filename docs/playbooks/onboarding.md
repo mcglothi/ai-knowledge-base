@@ -128,7 +128,7 @@ Ask roughly five questions, conversationally, and adapt to the answers:
 5. Anything I should know that keeps coming up? Tooling preferences, strong opinions? *(→ Notes for Agents)*
 
 Then write `personal/profile.md` yourself, following the section structure in
-`example/personal/profile.md`. Remove the example callout and every `[bracketed]`
+`example/personal/profile.md`. Remove the TODO prompt and every `[bracketed]`
 placeholder — leftover placeholder text is treated as "not filled in" by doctor.
 
 For the machine profile, gather what you can without asking (`uname -sm`, `hostname -s`,
