@@ -1,380 +1,155 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Knowledge Base — Persistent Memory for AI Agents</title>
-<meta name="description" content="Open source framework for persistent AI agent memory. Runtime event log, temporal search, dream cycle compression, and session handoff.">
-<style>
-:root {
-  --bg:#08090d; --surface:#0f1117; --card:#141720; --border:#1e2130;
-  --border2:#252a3a; --text:#d4d8e8; --muted:#5a607a; --dim:#3a4060;
-  --blue:#4d9fff; --blue-d:#0d1e38; --green:#3dd68c; --green-d:#0f2e20;
-  --amber:#f0b429; --amber-d:#2a1f00; --red:#f25c54; --purple:#a78bfa; --purple-d:#1e1535;
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AIKB — Shared memory for AI tools</title><meta name=description content="Keep project decisions in files you control. Connect Claude Code, Codex and other AI tools to one open-source, Git-backed knowledge base."><meta name=theme-color content="#05080e"><style>*{box-sizing:border-box}html{background:#05080e;color:#f3f7ff;--a:#a1d6ff;scroll-padding-top:6vh}body{max-width:1700px;margin:auto;font:17px/1.6 Arial,sans-serif;padding:0 6vw 75px}a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit}button{padding:0;background:none;border:0}a:hover,button:hover{opacity:.78}nav,nav div,footer,.logo,.row,aside{display:flex;align-items:center;gap:28px}nav,footer{justify-content:space-between;border-bottom:1px solid #ffffff26;padding:20px 0;font-size:14px}footer{border-top:1px solid #ffffff26;border-bottom:none}.logo{font:bold 26px Arial;letter-spacing:-1.5px;gap:10px}.logo svg{width:43px;color:var(--a)}.outline,.btn,#auto{border:1px solid #ffffff38;border-radius:40px;padding:9px 19px}.btn{background:linear-gradient(115deg,#fff,var(--a));color:#060b13;padding:15px 24px;font-weight:bold;box-shadow:0 4px 30px color-mix(in srgb,var(--a) 14%,transparent)}.row{font-size:15px}.row span{color:var(--a);font-size:11px;margin-right:6px}
+main{position:relative}#chapters{width:47%}header,section{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:94svh;padding:12vh 0}header{min-height:calc(100svh - 155px);width:117%;padding:65px 0 100px}section{border-top:1px solid #ffffff21}h1,h2,h3,p{margin:0}h1,h2{font:normal min(6.35vw,106px)/1.02 Georgia;letter-spacing:-.065em;margin:24px 0}h2{font-size:clamp(44px,5vw,84px)}em{color:var(--a)}p{color:#b7c2d1;margin:0 0 28px;max-width:47ch}header p{font-size:clamp(17px,1.35vw,22px);max-width:37ch}small,#legend,aside,#labels{font:11px/1.6 monospace;letter-spacing:2px;color:var(--a);text-transform:uppercase}b{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--a);box-shadow:0 0 12px var(--a);vertical-align:2px;margin-right:8px}
+#scene{width:54%;height:calc(100svh - 80px);position:sticky;top:1vh;float:right;margin-right:-5%;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none}#space{position:relative;width:min(100%,76svh);aspect-ratio:1}canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;pointer-events:auto;touch-action:pan-y}#legend{letter-spacing:2px;min-height:22px;text-align:center;font-size:10px}#labels span{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;font-size:10px;background:#05080ed9;padding:4px 9px;border-radius:20px;letter-spacing:1px}#track{width:135px;height:1px;background:#ffffff30;margin:10px}#track i{display:block;height:1px;background:var(--a);box-shadow:0 0 6px var(--a)}
+aside{position:fixed;bottom:0;left:0;width:100%;padding:15px 6vw;background:#05080eed;backdrop-filter:blur(16px);border-top:1px solid #ffffff20;gap:18px;font-size:10px;color:#bbcadb;z-index:5}.space{flex:1}aside button{font:13px Arial}#auto{padding:5px 14px}#auto[aria-pressed=true]{color:#05080e;background:var(--a)}.dot{height:15px;width:15px;border-radius:50%}.dot[aria-pressed=true]{outline:1px solid white;outline-offset:4px}#pause{width:54px}
+#steps{display:flex;justify-content:space-between;width:100%;margin-bottom:22px}#steps i{display:none}#steps button{font-size:16px;text-align:left;opacity:.56}#steps button[aria-pressed=true]{opacity:1;color:var(--a)}#steps small{display:block;font-size:10px;letter-spacing:1px}.terminal{width:100%;border:1px solid #ffffff26;border-radius:14px;padding:22px;background:linear-gradient(120deg,#ffffff08,transparent)}h3{font-weight:400;font-size:25px;letter-spacing:-.035em}.terminal h3{font-size:17px;border-bottom:1px solid #ffffff24;padding-bottom:12px}.terminal p,.terminal button{font-size:14px}.terminal p{margin-bottom:15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace;color:var(--a)}.terminal pre{min-height:100px}section a,#copy{color:var(--a);text-decoration:underline;text-underline-offset:4px;font-size:15px}.caps h3{margin-top:6vh}.caps p,#start h3+p{margin-top:10px}details,#parts button{border-bottom:1px solid #ffffff24;padding:18px 0}summary,#parts button{display:flex;align-items:center;list-style:none;cursor:pointer;letter-spacing:-.03em;justify-content:space-between;font-size:clamp(17px,1.55vw,27px);gap:15px}summary::-webkit-details-marker{display:none}summary:after{content:'+'}details[open] summary:after{content:'−'}details[open] summary,#parts [aria-pressed=true]{color:var(--a)}details p,#parts p{margin:15px 0 0}#parts{width:100%;margin-bottom:30px}#parts button{width:100%;justify-content:flex-start}#parts span{margin-left:auto}#parts p{font-size:16px}#start pre{padding:16px;background:#ffffff07;border-left:1px solid var(--a)}#copy{margin-bottom:32px}
+@media(max-width:900px){nav .row{display:none}body{font-size:16px}#chapters{width:100%}#scene{float:none;margin:0 -6vw;width:100vw;position:sticky;top:0;height:36svh;background:linear-gradient(#05080e 91%,transparent);z-index:2;padding-bottom:18px}#space{width:min(90vw,31svh)}#legend{font-size:9px;letter-spacing:1px}#track{display:none}#labels span{font-size:8px;padding:2px 4px}header,section{width:100%;padding:52px 0;min-height:62svh}header{padding:12px 0 58px;min-height:calc(64svh - 120px)}h1{font-size:clamp(36px,11.8vw,75px);margin:16px 0}header p{font-size:16px;margin-bottom:20px}.row{font-size:13px;gap:18px}.btn{padding:12px 16px}aside a,#tone,.space{display:none}aside{justify-content:center;gap:14px;padding:12px 0}nav,footer{padding:13px 0}footer{flex-wrap:wrap;gap:16px}.terminal{padding:14px}html{scroll-padding-top:36svh}#steps button{font-size:14px}.caps h3{margin-top:16px}.terminal pre{font-size:12px}}
+@media(max-height:500px) and (max-width:900px){#scene{height:29svh}#space{width:25svh}#legend,#labels{display:none}}
+@media(min-width:901px){main{display:grid;grid-template-columns:47% 53%}#chapters{width:100%;grid-area:1/1}#scene{grid-area:1/2;width:102%;margin-left:6%;align-self:start}article{position:relative;z-index:1;pointer-events:none}article a{pointer-events:auto}}
+body{padding-bottom:0}nav{position:relative;z-index:6}#menu{display:none}#scene{height:calc(100svh - 45px)}header{min-height:calc(100svh - 85px)}#scenarios{width:100%}#scenarios button{border-top:1px solid #ffffff29;width:100%;text-align:left;padding:16px 0;font-size:20px}#scenarios button span,.guides span{float:right;color:var(--a)}#scenarios [aria-expanded=true]{color:var(--a)}#scenarios [aria-expanded=true] span{transform:rotate(45deg)}#scenarios h3{font:italic 27px Georgia;margin:12px 0}#library{position:relative;background:#05080e;--a:#a1d6ff}#library section{min-height:0;display:grid;grid-template-columns:40% 1fr;gap:9%;padding:clamp(68px,8vw,140px) 0;align-items:start}#library section>div{min-width:0}#library h2{font-size:clamp(44px,4.65vw,78px)}#library #ownership{--a:#85efd1}#library #compare{--a:#ffb487}#library #faq{--a:#bda6ff}#library h3{margin-bottom:12px}#library summary{padding:5px 0}#library summary:after{color:var(--a)}#library code{font-size:.88em;overflow-wrap:anywhere;color:var(--a)}#library details:first-child{padding-top:0}#start{position:relative}#start:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 25% 0,#9acaff0f,transparent 55%)}.guides{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.guides a{border-bottom:1px solid #ffffff29;padding:16px 0;text-decoration:none;color:white}footer{padding:44px 0;--a:#a1d6ff}a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--a);outline-offset:4px}#chapters>section{scroll-margin-top:-3vh}
+@media(max-width:900px){#scene{height:36svh}header{min-height:calc(64svh - 70px)}#library section{display:block;scroll-margin-top:-31svh}#library section>div+div{margin-top:36px}#menu{display:block;margin-left:auto}nav{gap:16px}#links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:#090f19;align-items:stretch;padding:18px 26px;gap:0;border:1px solid #ffffff22;font-size:17px}#links a{padding:10px 0}footer .logo{width:100%}#chapters>section{padding:42px 0}#scene{overflow:hidden}}
+@media(max-width:520px){.guides{grid-template-columns:1fr}#library h2{font-size:41px}.logo{font-size:22px}nav .outline{padding:7px 12px}h2{font-size:39px}#steps button{font-size:13px}}
+@media(max-height:500px) and (max-width:900px){#scene{height:29svh}}
+.inlineOrbit{display:none}
+@media(min-width:680px) and (max-width:900px){
+main{display:grid;grid-template-columns:51% 49%}#chapters{width:100%;grid-area:1/1}#scene{grid-area:1/2;width:103%;margin:0 0 0 3%;align-self:start;height:100svh;top:0;padding:0;background:none;overflow:visible;float:none;z-index:0}#space{width:min(100%,78svh)}#legend{display:block}#labels{display:block}header{min-height:calc(100svh - 70px);width:110%;padding:45px 0}h1{font-size:6.3vw}h2{font-size:5.4vw}#chapters>section{min-height:90svh;padding:70px 0}#steps button{font-size:13px}.row{gap:14px}#steps small{letter-spacing:0}html{scroll-padding-top:5vh}#library section{scroll-margin-top:0}}
+@media(max-width:679px){
+#scene{display:none}.inlineOrbit{display:block;position:static;width:min(100%,330px);height:auto;aspect-ratio:1;margin:2px auto 18px;pointer-events:none}header .inlineOrbit{margin:24px auto 0;width:min(100%,360px)}header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-height:0;scroll-margin:0;display:block}#library section{scroll-margin:0}html{scroll-padding-top:0}#chapters h2{margin:14px 0 8px}#chapters .caps h3{margin-top:28px}#chapters h1{font-size:min(12vw,72px)}#chapters>section p{max-width:none}article{width:100%}}
+@media(min-width:901px){#scene{height:96svh;top:2svh}}
+</style><nav><a class=logo href="#"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(-42 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(78 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(18 24 24)"/></svg>AIKB</a><div class=row id=links><a href="#story">Demo</a><a href="#inside">How it works</a><a href="#tools">Integrations</a><a href="#compare">Compare</a><a href="#guides">Docs</a></div><button id=menu aria-controls=links aria-expanded=false>Menu</button><a class=outline href="https://github.com/mcglothi/ai-knowledge-base">GitHub ↗</a></nav><main><div id=scene aria-hidden=true><div id=space><canvas></canvas><div id=labels></div></div><div id=legend></div><div id=track><i></i></div></div><div id=chapters><header><article><small><b></b> AI Knowledge Base</small><h1>Switch tools.<br><em>Keep your place.</em></h1><p>Give your AI tools a shared memory. Keep decisions in files you control and pick up where you left off.</p><div class=row><a class=btn href="#start">Get started &nbsp; ↗</a><a href="#story"><span>▶</span> See a handoff</a></div></article>
+</header><section id=problem><small>01 / Starting over</small><h2>“Wait, didn’t we <em>decide this?”</em></h2><p>Friday’s chat has the answer. Monday’s assistant has a blank window. You remember agreeing to a pilot, but was it two weeks or a month?</p><p>AIKB gives your assistants a common place to look. Save the decision once in your project files, then ask for it from another connected tool.</p><a href="#story">Follow the decision ↓</a></section><section id=story><small>02 / Interactive example</small><h2>One decision. <em>Two sessions.</em></h2><p>Step through the handoff. The conversation is illustrative. The Git output comes from a sample repository.</p>
+<div id=steps>
+<button><i>✳</i>Claude Code<small>01 · Save</small></button>
+<button><i><svg viewBox="0 0 32 32" fill="none" stroke="currentColor"><path d="M7 2h12l6 6v22H7zM19 2v7h6M11 15h10m-10 5h10m-10 5h6"/></svg></i>rollout.md<small>02 · Inspect</small></button>
+<button><i>⌘</i>Codex<small>03 · Recall</small></button></div><div class=terminal aria-live=polite><h3 id=stage></h3><pre id=screen></pre><p id=caption></p><button class=outline id=next>Next step →</button></div></section>
+<section id=features><div><small>03 / Capabilities</small><h2>What <em>carries over?</em></h2></div><div class=caps>
+<h3>Decisions and their reasons</h3><p>Save a decision as you work. Search by keyword or, with semantic search configured, by meaning. Open the original note to check the details.</p>
+<h3>Where you left off</h3><p>Say “Let’s wrap up” before closing a session. A startup briefing can bring the next tool up to speed. Automatic capture varies by integration.</p>
+<h3>A history you can review</h3><p>Review suggested updates and track committed edits in Git. For a team, choose a shared project and agree on what belongs there. Each tool needs access and a current copy.</p>
+<details><summary>What’s still evolving?</summary><p>Agent messaging, retention policies, reusable runbooks and framework updates are in beta. Cross-agent activity awareness and background consolidation are experimental. <a href="https://github.com/mcglothi/ai-knowledge-base#feature-status">Full feature status ↗</a></p></details></div></section>
+<section id=inside><small>04 / Architecture</small><h2>Inside <em>the handoff.</em></h2><p>Follow the pilot decision from its source to the next assistant. Select a layer to see what it does.</p>
+<div id=parts><button><small>01</small>Markdown files<span>↗</span></button><p>Open rollout.md in a text editor. The pilot length and review plan are readable even when no assistant is running.</p><button><small>02</small>Git history<span>↗</span></button><p>Commit the note to record what changed. Another machine needs a synced copy to see that revision.</p><button><small>03</small>Search<span>↗</span></button><p>Find “pilot” by keyword or configure semantic search to retrieve related notes when the wording differs.</p><button><small>04</small>Agent integrations<span>↗</span></button><p>A configured assistant can read the project directly or use the Model Context Protocol (MCP) to search for context. Ask for the source so you can verify the answer.</p></div><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/mcp-setup.md">Explore the MCP setup ↗</a></section><section id=uses><small>05 / Everyday use</small><h2>Where did <em>we leave off?</em></h2><div id=scenarios><button aria-expanded="true">Working solo<span>+</span></button><div><h3>“What did I rule out last time?”</h3><p>You return to a side project after a month. Your assistant finds the note about a plugin that broke offline mode. You can skip that experiment and try the next option.</p></div><button aria-expanded="false">Small business<span>+</span></button><div hidden><h3>“What did we promise the client?”</h3><p>A colleague takes over a pilot. With access to the shared project, they can find the agreed review date and the questions to ask before extending it.</p></div><button aria-expanded="false">Engineering team<span>+</span></button><div hidden><h3>“Why did we keep the old API?”</h3><p>A developer about to remove an endpoint finds the migration decision and checks its Git history. One customer still needs the old version until the next release.</p></div></div></section></div></main><div id=library><section id="tools"><div><small>06 / Integrations</small><h2>Choose <em>your tools.</em></h2><p>Start with one assistant. After you verify recall, connect the next one to the same repository. Each integration needs its own configuration.</p></div><div><details><summary>Claude Code</summary><p>Load instructions from <code>~/.claude/CLAUDE.md</code>. A configured Stop hook can save a session summary automatically. <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/stop-hook-setup.md">Setup guide ↗</a></p></details><details><summary>Codex CLI & Codex App</summary><p>For CLI, add <code>AGENTS.md</code> to each workspace and ask to wrap up before closing. The desktop app uses a personal plugin, skill and local MCP tools. <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/codex-app-integration.md">Setup guide ↗</a></p></details><details><summary>Gemini CLI</summary><p>Point <code>~/.gemini/GEMINI.md</code> at your knowledge base. Automatic closeout is in beta, so verify that a summary was saved. <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Setup guide ↗</a></p></details><details><summary>Cursor & OpenCode</summary><p>Use Cursor User Rules or the OpenCode instructions array. Point the tool at your local clone and check that it can read the project. <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Setup guide ↗</a></p></details><details><summary>GitHub Copilot</summary><p>Use workspace instructions in <code>.github/copilot-instructions.md</code>. Only files available to the workspace can provide local context. <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Setup guide ↗</a></p></details><details><summary>Goose & Hermes</summary><p>Configure the tool-specific instructions manually and connect the local search server over standard input and output. <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/mcp-setup.md">Setup guide ↗</a></p></details></div></section><section id="ownership"><div><small>07 / Ownership & privacy</small><h2>Your knowledge should <em>outlive your tools.</em></h2><p>Keep the project record somewhere you can open, edit and move yourself.</p></div><div class=principles><h3>Read the source</h3><p>Open a Markdown note in your editor. Check the original decision, correct the wording and review committed changes in Git.</p><h3>Decide who has access</h3><p>Keep personal notes separate from team repositories. Local storage does not prevent assistants from sending selected context to their providers. Review each tool’s settings and keep credentials out of notes.</p><h3>Take your files with you</h3><p>AIKB is open source under the MIT license. If you change assistants, the files remain readable. Configure the new tool to find them.</p><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/secrets-management.md">Read the secrets guide ↗</a></div></section><section id=compare><div><small>08 / Alternatives</small><h2>Where <em>AIKB fits</em></h2><p>Choose AIKB if you want to work directly with project notes in Git and reuse them across compatible assistants. You manage access, setup and syncing.</p></div><div>
+<details open><summary>Building memory into an app</summary><p><a href="https://docs.mem0.ai/platform/quickstart">Mem0</a> offers a hosted API and an open-source option. <a href="https://supermemory.ai/guides/user-profiles-llm-personalization/">Supermemory</a> is worth exploring for user profiles and personalization.</p></details>
+<details><summary>Tracking relationships over time</summary><p><a href="https://github.com/getzep/graphiti">Zep’s Graphiti</a> models changing facts and relationships in a temporal knowledge graph. Consider it when the timing of a relationship matters to your queries.</p></details>
+<details><summary>Managing agent state</summary><p><a href="https://docs.letta.com/v1-sdk/memory/memory-blocks">Letta</a> lets you define editable memory blocks for agents. For a local memory store with AI integrations, also look at <a href="https://openmemory.cavira.app/">Cavira OpenMemory</a>.</p></details>
+<details><summary>Staying in one workspace</summary><p>Built-in assistant memory can be the simplest option if you stay in one tool. If you already curate notes in <a href="https://obsidian.md/">Obsidian</a>, try connecting that vault first. AIKB adds a defined routine for starting, reviewing and closing work.</p></details></div></section>
+<section id=start><div><small>09 / Quick start</small><h2>Start with <em>one decision.</em></h2><p>AIKB is an MIT-licensed template. You’ll need Git and a compatible AI tool. These commands use an authenticated GitHub CLI. You can also <a href="https://github.com/mcglothi/ai-knowledge-base/generate">create a private copy on GitHub</a> and clone it.</p></div><div><h3>1. Create your private copy</h3><pre>gh repo create AIKB --template mcglothi/ai-knowledge-base --private --clone
+cd AIKB</pre><button id=copy>Copy commands</button><h3>2. Connect your first tool</h3><p>Open the clone in Claude Code or Codex CLI and say “Set up my AIKB.” Confirm you’re in the private copy before adding personal context.</p><h3>3. Test recall</h3><p>Save a sample decision, wrap up and ask for it in a fresh session. Connect another tool to the same copy and repeat. Local storage still allows configured assistants to send context to their providers.</p><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Read the setup guide ↗</a></div></section>
+<section id="faq"><div><small>10 / FAQ</small><h2>Before <em>you start.</em></h2><p>Practical answers for your first project.</p></div><div><details><summary>Is AIKB free?</summary><p>Yes. The template is available under the <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/LICENSE">MIT license</a>. Your assistant, model or hosting provider may charge separately.</p></details><details><summary>Do I need GitHub?</summary><p>The guided setup uses a private GitHub repository. Local work uses files and Git. If you choose another remote, check any GitHub-dependent integrations and update workflows.</p></details><details><summary>Does my information leave my computer?</summary><p>It can. Pushing commits sends them to the remote you choose. Connected AI tools may also send context to their model providers. Check both before adding sensitive material.</p></details><details><summary>Can I use my existing notes?</summary><p>Start with a copy of one non-sensitive Markdown file in a project folder. Ask your tool to locate it and quote the relevant passage before migrating more.</p></details><details><summary>How is this different from built-in memory?</summary><p>Built-in memory is convenient inside one assistant. AIKB gives multiple configured tools a shared project record that you can inspect outside any chat.</p></details><details><summary>Can a team use it?</summary><p>Yes, with a shared repository and agreed permissions. Start with a single project, assign a reviewer and test the handoff from another authorized account.</p></details><details><summary>What happens if I switch providers?</summary><p>Your saved files stay in your repository. Connect the new assistant and test recall. Chat history you never saved will not appear automatically.</p></details><details><summary>What do I need to maintain?</summary><p>Review proposed changes, sync machines and check that sessions are saving correctly. Optional indexing and automatic closeout add setup. See the <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/operator-loop.md">daily workflow</a>.</p></details></div></section><section id="guides"><div><small>11 / Documentation</small><h2>Keep <em>exploring.</em></h2><p>Bringing AIKB to your organization? Try one shared project with sample data before expanding access.</p></div><div class=guides><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Installation <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/windows-wsl.md">Windows & WSL <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/operator-loop.md">Daily workflow <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/search-setup.md">Search <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/mcp-setup.md">MCP configuration <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/agent-im.md">Agent handoffs <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/stop-hook-setup.md">Automatic closeout <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/secrets-management.md">Secrets management <span>↗</span></a></div></section></div><footer><a class=logo href="#"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(-42 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(78 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(18 24 24)"/></svg>AIKB</a><a href="https://github.com/mcglothi/ai-knowledge-base">Source ↗</a><a href="https://github.com/mcglothi/ai-knowledge-base/issues">Issues & feedback ↗</a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/LICENSE">MIT license ↗</a><a href="#">Back to top ↑</a></footer><script>const $=s=>document.querySelector(s),buttons=(s,f)=>{let all=[...document.querySelectorAll(s)];let select=i=>{all.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));f(i)};all.forEach((b,i)=>b.onclick=()=>select(i));return select}
+let step=0,show=buttons('#steps button',i=>{step=i;let [a,b,c]=[['Friday · Claude Code','You  /  Remember that we agreed on a 30-day pilot. Review feedback before expanding.','Ask Claude Code to save the decision in rollout.md before wrapping up.'],['Your repository · Git','$ git grep -n pilot\nrollout.md:1:Use a 30-day pilot. Review feedback before expanding.\n\n$ git log --format=%s -- rollout.md\nRecord pilot decision','The decision is now in a file you can read, edit and share.'],['Monday · Codex','You  /  How long was the pilot?\n\nCodex  /  30 days. Review feedback before expanding. See rollout.md.','Codex has access to the same note. You can check the answer without finding the original chat.']][i];$('#stage').textContent=a;$('#screen').textContent=b;$('#caption').textContent=c;$('#next').textContent=i===2?'Replay ↺':'Next step →'});show(0);$('#next').onclick=()=>show((step+1)%3)
+$('#copy').onclick=async function(){try{await navigator.clipboard.writeText($('#start pre').textContent);this.textContent='Copied ✓'}catch{let r=document.createRange();r.selectNodeContents($('#start pre'));getSelection().removeAllRanges();getSelection().addRange(r);this.textContent='Selected · use your copy shortcut'}setTimeout(()=>this.textContent='Copy commands',2600)}
+const cv=$('canvas'),g=cv.getContext('2d'),{PI,sin,cos,pow}=Math,cl=x=>Math.min(1,Math.max(x,0)),ease=x=>cl(x)**2*(3-2*cl(x)),mix=(a,b,f)=>a+(b-a)*f
+const chapters=[...document.querySelectorAll('#chapters>header,#chapters>section')],pal=[[161,214,255],[255,180,135],[133,239,209],[189,166,255]],order=[0,3,3,2,0,1],names=['Shared memory','Project handoff','Memory layers','Inside AIKB','Scattered context','Shared memory'],topics=[...document.querySelectorAll('#compare details')],parts=[...document.querySelectorAll('#parts button')]
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,flow=!paused,tint=0,part=0,topic=0,angle=0,seed=3434,rand=()=>((seed=seed*16807%2147483647)/2147483647),N=168,M=216
+const rails=[]
+for(let i=0;i<N;i++){
+let f=rand(),v=(f-.5)*.17,w=(rand()-.5)*.028,k=i%4,h=i%3,arr=Array.from({length:6},()=>new Float32Array((M+1)*3))
+for(let j=0;j<=M;j++){
+let t=j/M,u=2*PI*t,A=2*u-.24,B=3*u+.9,T=5*u+.55,V=v+.007*sin(6*u+i),r=.258+.108*cos(B)+V*cos(T)+w*sin(T),z=.14*sin(B)+V*sin(T)-w*cos(T),x=r*cos(A),y=r*sin(A)
+arr[0].set([x,y*.94-z*.34,z*.94+y*.34],3*j)
+let wave=sin(u)*(sin(2*u+f*3)*.14+v*.65)
+arr[1].set([.91*(t-.5),wave-.048*cos(u)+w*.6,sin(u*3+f*5)*.15],3*j)
+let lat=((h+f)/3-.5)*PI,R=.346*cos(lat)*(1+.04*sin(u*6+f*3))
+arr[2].set([R*cos(u),.19*sin(lat)+(h-1)*.19+R*sin(u)*.285,R*sin(u)],3*j)
+let X=Math.sign(cos(u))*pow(Math.abs(cos(u)),.32),Z=Math.sign(sin(u))*pow(Math.abs(sin(u)),.32),D=.228+v*.44
+arr[3].set([D*(X-Z)*.81,.197*(k-1.5)+D*(X+Z)*.29+w*.72,D*(X+Z)*.64],3*j)
+arr[4].set([.79*(t-.5),.236*(k-1.5)*ease(t)+sin(PI*t)*(.064*sin(7*t+f*3+k)+v*.76),.13*cos(u+f*3)],3*j)
+arr[5].set([x,y*.94-z*.34,z*.94+y*.34],3*j)
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.6}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
+rails.push({arr:[arr[0],arr[4],arr[1],arr[2],arr[3],arr[5]],power:.082+.5*rand()**3,k,h})}
+let stars=Array.from({length:740},()=>[rand()-.5,rand()-.5,rand()])
+let dirty=true,last=0,nowP=0,scene=-1,prevKey='',ink,points=new Float32Array((M+1)*3)
+function invalidate(){if(!dirty){dirty=true;requestAnimationFrame(frame)}}
+function size(){let s=Math.min(1450,Math.round((innerWidth<680?Math.min(innerWidth,390):cv.clientWidth)*1.8));cv.width=cv.height=s;g.setTransform(s,0,0,s,s/2,s/2);invalidate()}
+new ResizeObserver(size).observe(cv);size()
+function position(){
+let mobile=innerWidth<680,mid=innerHeight*(mobile?.59:.49),p=0
+for(let i=1;i<chapters.length;i++){
+let b=chapters[i].getBoundingClientRect(),d=Math.min(innerHeight*(mobile?.54:.82),b.height*.84)
+p+=ease((mid-b.top+d*.46)/d)}
+return paused?Math.round(p):p}
+function dot(x,y,r){
+let grad=g.createRadialGradient(x,y,0,x,y,r*7);grad.addColorStop(0,'white');grad.addColorStop(.16,ink);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.globalAlpha=.85;g.fillRect(x-r*7,y-r*7,r*14,r*14);g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,2*PI);g.fillStyle='white';g.fill()}
+function draw(progress=position()){
+let p=nowP=progress,l=Math.min(4,Math.floor(p)),q=p-l,index=Math.round(p),s=[0,4,1,2,3,5][index],fade=1-Math.abs(index-p)*2,clr=flow?pal[order[l]].map((a,i)=>Math.round(mix(a,pal[order[l+1]][i],q))):pal[tint]
+ink='rgb('+clr+')';document.documentElement.style.setProperty('--a',ink)
+let key=[s,step,topic,part].join('/')
+if(key!==prevKey){
+prevKey=key;cv.style.cursor=[0,5].includes(s)?'grab':[2,4].includes(s)?'default':'pointer';$('#legend').textContent='0'+index+'   /   '+names[s]
+let labels=[[],[['Claude Code',15,63],['rollout.md',50,34],['Codex',85,63]],['Decisions','Sessions','History'].map((a,i)=>[a,50,19+i*30]),['Markdown','Git','Search','Agents'].map((a,i)=>[a,50,20.5+i*19.7]),[],[]][s]
+$('#labels').innerHTML=labels.map(([a,x,y],i)=>'<span style="left:'+x+'%;top:'+y+'%;color:'+((s===3&&i!==part)||(s===1&&i!==step)?'#bac5d3':'white')+'">'+a+'</span>').join('')
+}
+$('#labels').style.opacity=ease((fade-.18)*2);$('#track i').style.width=(p*19+5)+'%'
+g.clearRect(-.5,-.5,1,1);g.globalCompositeOperation='lighter'
+let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.addColorStop(1,'transparent');g.fillStyle=bloom;g.globalAlpha=.145;g.fillRect(-.5,-.5,1,1)
+g.fillStyle=ink
+for(let [x,y,b] of stars){g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
+g.strokeStyle=ink
+let turn=angle*(s===0||s===5?fade:0)+.54*sin(q*PI),c=cos(turn),a=sin(turn)
+for(let i=0;i<N;i++){
+let {arr,k,power}=rails[i],A=arr[l],B=arr[l+1],strength=power
+if(s===3)strength*=mix(1,k===(s===3?part:topic)?1.45:.48,fade)
+for(let j=0;j<=3*M;j+=3){
+let x=mix(A[j],B[j],q),y=mix(A[j+1],B[j+1],q),z=mix(A[j+2],B[j+2],q)
+let d=1+.2*z
+points[j]=(x*c-z*a)*d;points[j+1]=y*d;points[j+2]=x*a+z*c}
+g.lineWidth=.00156
+for(let j=0;j<M;j+=18){
+let m=j*3;g.beginPath();g.moveTo(points[m],points[m+1])
+for(let n=m+3;n<=m+54;n+=3)g.lineTo(points[n],points[n+1])
+g.globalAlpha=cl(strength*(1.04+points[m+27]*1.37)*(1+.32*sin(j*.13+i*.22+p*4)));g.stroke()}
+if(i%21===0&&(!paused||s===0||s===5)){
+let n=3*Math.floor(((i*.149+p*.91)%1)*M)
+dot(points[n],points[n+1],.0028)}
+}
+if(s===0||s===5){g.lineWidth=.00085;g.globalAlpha=.23*fade;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,.476,.19+i*.042,-.44+i*.12,0,2*PI);g.stroke()}}
+if(fade>.65&&s===1)dot((step-1)*.45,step===1?.048:-.048,.008)
+if(fade>.65&&s===4)for(let i=0;i<4;i++)dot(.394,.236*(i-1.5),i===topic?.009:.003)
+}
+function frame(){dirty=false;paintPage()}
+requestAnimationFrame(frame)
+window.addEventListener('scroll',invalidate,{passive:true});window.addEventListener('resize',invalidate)
+new ResizeObserver(invalidate).observe($('#chapters'))
+cv.onclick=e=>{let rect=cv.getBoundingClientRect(),y=(e.clientY-rect.top)/rect.height,x=(e.clientX-rect.left)/rect.width
+if(Math.round(nowP)===4)pick(Math.round(cl((y-.205)/.59)*3))
+if(Math.round(nowP)===2)show(Math.round(cl((x-.15)/.7)*2))
 
-nav{position:sticky;top:0;z-index:100;background:rgba(8,9,13,0.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px}
-.nav-back{font-size:0.82rem;color:var(--muted)}
-.nav-back:hover{color:var(--text);text-decoration:none}
-.nav-brand{font-size:1rem;font-weight:800;letter-spacing:-0.01em;background:linear-gradient(135deg,#a78bfa 0%,#38c8f8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.nav-links{display:flex;gap:1.25rem}
-.nav-links a{font-size:0.82rem;color:var(--muted)}
-.nav-links a:hover{color:var(--text);text-decoration:none}
-
-.hero{max-width:760px;margin:0 auto;padding:5.5rem 2rem 4rem;text-align:center}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:0.5rem;margin-bottom:1.25rem;font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--purple);background:var(--purple-d);border:1px solid rgba(167,139,250,0.2);padding:0.3rem 0.85rem;border-radius:20px}
-.hero h1{font-size:clamp(2rem,5vw,3.25rem);font-weight:800;letter-spacing:-0.03em;line-height:1.1;color:#fff;margin-bottom:1.25rem}
-.hero h1 em{font-style:normal;background:linear-gradient(135deg,#a78bfa,#38c8f8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero-sub{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 auto 2.25rem;line-height:1.7}
-.hero-actions{display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap}
-.btn-primary{display:inline-block;padding:0.65rem 1.4rem;background:var(--purple);color:#fff;font-size:0.88rem;font-weight:700;border-radius:7px;transition:opacity .15s}
-.btn-primary:hover{opacity:.85;text-decoration:none;color:#fff}
-.btn-ghost{display:inline-block;padding:0.65rem 1.4rem;background:none;color:var(--text);font-size:0.88rem;font-weight:600;border-radius:7px;border:1px solid var(--border2);transition:border-color .15s}
-.btn-ghost:hover{border-color:var(--purple);color:var(--purple);text-decoration:none}
-
-/* Terminal demo */
-.terminal-wrap{max-width:680px;margin:0 auto;padding:0 2rem 4rem}
-.terminal{background:#060a10;border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.terminal-top{display:flex;gap:7px;padding:0.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface)}
-.t-dot{width:9px;height:9px;border-radius:50%}
-.terminal-body{padding:1.25rem 1.4rem;font-family:"SFMono-Regular",ui-monospace,monospace;font-size:0.82rem;line-height:1.9;color:#d4dce7}
-.t-prompt{color:#a78bfa}
-.t-path{color:#5a607a}
-.t-out{color:#6b7a99}
-.t-hi{color:#9fdcff}
-.t-grn{color:#3dd68c}
-.t-amber{color:#f0b429}
-
-section{max-width:900px;margin:0 auto;padding:3.5rem 2rem}
-.section-label{font-size:0.7rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem}
-.section-title{font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-0.02em;margin-bottom:0.65rem}
-.section-sub{font-size:0.9rem;color:var(--muted);line-height:1.65;margin-bottom:2rem;max-width:540px}
-
-.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0.75rem}
-.feature-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem}
-.feature-icon{font-size:1.25rem;margin-bottom:0.6rem}
-.feature-name{font-size:0.9rem;font-weight:700;color:#fff;margin-bottom:0.3rem}
-.feature-desc{font-size:0.8rem;color:var(--muted);line-height:1.5}
-
-.tier-block{margin-bottom:2.25rem}
-.tier-block:last-child{margin-bottom:0}
-.tier-head{display:flex;align-items:baseline;gap:0.6rem;margin-bottom:0.85rem;flex-wrap:wrap}
-.tier-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;position:relative;top:-1px}
-.tier-dot-stable{background:var(--green);box-shadow:0 0 10px rgba(61,214,140,0.5)}
-.tier-dot-beta{background:var(--amber);box-shadow:0 0 10px rgba(240,180,41,0.45)}
-.tier-dot-exp{background:var(--purple);box-shadow:0 0 10px rgba(167,139,250,0.5)}
-.tier-name{font-size:0.85rem;font-weight:700;color:#fff;letter-spacing:0.01em}
-.tier-desc{font-size:0.78rem;color:var(--muted)}
-
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:2.5rem}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem}
-.stat-val{font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:0.2rem}
-.stat-desc{font-size:0.78rem;color:var(--muted)}
-
-.layout-diagram{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;font-family:monospace;font-size:0.78rem;color:var(--muted);line-height:1.9;overflow-x:auto;white-space:pre}
-.hi{color:#a78bfa}.hi2{color:#3dd68c}.hi3{color:#4d9fff}.dim-c{color:var(--dim)}
-
-.flow-row{display:flex;align-items:stretch;gap:0.5rem;margin-bottom:2rem;flex-wrap:wrap}
-.flow-card{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem}
-.flow-step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--purple-d);color:var(--purple);font-size:0.72rem;font-weight:700;margin-bottom:0.6rem}
-.flow-title{font-size:0.9rem;font-weight:700;color:#fff;margin-bottom:0.35rem}
-.flow-desc{font-size:0.8rem;color:var(--muted);line-height:1.55}
-.flow-desc code{color:var(--blue);font-size:0.78rem}
-.flow-arrow{display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:1.1rem;padding:0 0.25rem}
-@media(max-width:700px){.flow-row{flex-direction:column}.flow-arrow{transform:rotate(90deg);padding:0.25rem 0}}
-
-.install-block{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.install-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface)}
-.install-tab{padding:0.55rem 1rem;font-size:0.78rem;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s}
-.install-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
-.install-panel{display:none;padding:1.1rem 1.25rem}
-.install-panel.active{display:block}
-.install-cmd{font-family:monospace;font-size:0.83rem;color:var(--green);white-space:pre;overflow-x:auto}
-.install-meta{display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;flex-wrap:wrap;gap:0.5rem}
-.install-note{font-size:0.72rem;color:var(--dim)}
-.copy-btn{padding:0.35rem 0.7rem;background:none;border:1px solid var(--border2);border-radius:5px;color:var(--muted);font-size:0.72rem;cursor:pointer;transition:border-color .12s,color .12s}
-.copy-btn:hover{border-color:var(--purple);color:var(--purple)}
-.copy-btn.copied{border-color:var(--green);color:var(--green)}
-
-.divider{border:none;border-top:1px solid var(--border)}
-footer{border-top:1px solid var(--border);padding:2rem;text-align:center;font-size:0.72rem;color:var(--dim);line-height:2}
-footer a{color:var(--dim)}
-footer a:hover{color:var(--muted)}
-@media(max-width:600px){nav{padding:0 1rem}.hero,.terminal-wrap{padding-left:1.25rem;padding-right:1.25rem}section{padding:2.5rem 1.25rem}.stat-row{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-
-<nav>
-  <a class="nav-back" href="https://mcglothi.github.io">← All projects</a>
-  <span class="nav-brand">AI Knowledge Base</span>
-  <div class="nav-links">
-    <a href="#how-it-works">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#structure">Structure</a>
-    <a href="#get-started">Get started</a>
-    <a href="https://github.com/mcglothi/ai-knowledge-base" target="_blank">GitHub</a>
-  </div>
-</nav>
-
-<div class="hero">
-  <span class="hero-eyebrow">🧠 Open source · Multi-agent · Git-backed</span>
-  <h1>One memory.<br><em>Every agent.</em></h1>
-  <p class="hero-sub">
-    AIKB gives every AI tool you use the same persistent memory — plus Mind Meld
-    and Agent IM so multiple agents coordinate instead of quietly duplicating
-    each other's work. Local-first, Git-backed, fully inspectable.
-  </p>
-  <div class="hero-actions">
-    <a href="#get-started" class="btn-primary">Get started</a>
-    <a href="https://github.com/mcglothi/ai-knowledge-base" class="btn-ghost" target="_blank">GitHub →</a>
-  </div>
-</div>
-
-<!-- Terminal demo -->
-<div class="terminal-wrap">
-  <div class="terminal">
-    <div class="terminal-top">
-      <div class="t-dot" style="background:#f25c54"></div>
-      <div class="t-dot" style="background:#f0b429"></div>
-      <div class="t-dot" style="background:#3dd68c"></div>
-    </div>
-    <div class="terminal-body">
-<div><span class="t-prompt">&gt;</span> <span class="t-amber">"what was I working on last time?"</span></div>
-<div class="t-out">reading recent events and active projects ...</div>
-<div class="t-grn">✓ 3 active projects · 1 open incident · 2 pending items</div>
-<div style="margin-top:0.4rem"><span class="t-prompt">&gt;</span> <span class="t-amber">"check what Gemini was doing on the API refactor"</span></div>
-<div class="t-out">reading shared runtime event log ...</div>
-<div class="t-grn">✓ Gemini closed out 40 min ago — migration script done, tests pending</div>
-<div style="margin-top:0.4rem"><span class="t-prompt">&gt;</span> <span class="t-amber">"good — pick up the tests, and leave Codex a note when you're done"</span></div>
-<div class="t-out">✓ picking up from Gemini's handoff · will notify Codex on completion</div>
-    </div>
-  </div>
-</div>
-
-<hr class="divider">
-
-<section id="how-it-works">
-  <div class="section-label">How it works</div>
-  <div class="section-title">The loop your agents run every session</div>
-  <p class="section-sub">No daemon, no database. Every step below is your agent reading and writing plain files in the repo you already have open.</p>
-
-  <div class="flow-row">
-    <div class="flow-card">
-      <div class="flow-step">1</div>
-      <div class="flow-title">Session starts</div>
-      <div class="flow-desc">Agent runs <code>wake-up</code> — or reads <code>_index.md</code> + <code>_state.yaml</code> directly — for a compact briefing instead of the whole repo.</div>
-    </div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-card">
-      <div class="flow-step">2</div>
-      <div class="flow-title">Agent works</div>
-      <div class="flow-desc">Loads specific project files only when the task needs them, and captures decisions or gotchas as it goes via <code>aikb_remember</code> or the runtime event log.</div>
-    </div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-card">
-      <div class="flow-step">3</div>
-      <div class="flow-title">Session ends</div>
-      <div class="flow-desc">A Stop hook — or manual closeout — commits the updates, so the next session's wake-up already knows what changed.</div>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<section id="features">
-  <div class="section-label">Features</div>
-  <div class="section-title">What's stable, what's still forming</div>
-  <p class="section-sub">Core memory and retrieval are settled and used daily. Cross-agent coordination is newer — shown here at the maturity it's actually at, not further along than it is.</p>
-
-  <div class="stat-row">
-    <div class="stat-card">
-      <div class="stat-val">1 repo</div>
-      <div class="stat-desc">Shared memory substrate across all your AI tools</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-val">Any tool</div>
-      <div class="stat-desc">Claude, Gemini, Codex, Cursor — same memory layer</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-val">No black box</div>
-      <div class="stat-desc">Markdown + Git — fully inspectable, diffable, reviewable</div>
-    </div>
-  </div>
-
-  <div class="tier-block">
-    <div class="tier-head">
-      <span class="tier-dot tier-dot-stable"></span>
-      <span class="tier-name">Stable</span>
-      <span class="tier-desc">— used daily across agents, behavior is settled</span>
-    </div>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <div class="feature-icon">📋</div>
-        <div class="feature-name">Runtime event log</div>
-        <div class="feature-desc">Append-only NDJSON log of agent decisions, findings, and session events. Survives compaction, tool resets, and model switches.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🔍</div>
-        <div class="feature-name">Temporal search</div>
-        <div class="feature-desc">Query across sessions — "what was decided about X last week?" — without re-reading entire conversation histories.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🤝</div>
-        <div class="feature-name">Session handoff</div>
-        <div class="feature-desc">Structured closeout events so a fresh agent picks up exactly where the last one stopped — no re-reading required.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🔌</div>
-        <div class="feature-name">MCP server</div>
-        <div class="feature-desc">Optional MCP integration exposes <code>aikb_search</code> and <code>aikb_remember</code> directly to any MCP-capable client.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🗂</div>
-        <div class="feature-name">Canonical docs</div>
-        <div class="feature-desc">Human-readable Markdown for projects, infrastructure, and decisions. Git-tracked and readable without any tooling.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="tier-block">
-    <div class="tier-head">
-      <span class="tier-dot tier-dot-beta"></span>
-      <span class="tier-name">Beta</span>
-      <span class="tier-desc">— works and is in regular use, integration details still vary by agent</span>
-    </div>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <div class="feature-icon">💬</div>
-        <div class="feature-name">Agent IM inbox</div>
-        <div class="feature-desc">File-based inbox + archive so models can leave each other — or themselves — quick notes, review requests, and resume hints. Unread messages surface automatically at the next wake-up.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="tier-block">
-    <div class="tier-head">
-      <span class="tier-dot tier-dot-exp"></span>
-      <span class="tier-name">Experimental</span>
-      <span class="tier-desc">— functional reference implementation, expect rough edges</span>
-    </div>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <div class="feature-icon">👀</div>
-        <div class="feature-name">Mind Meld</div>
-        <div class="feature-desc">Agents read the shared runtime event log to see what other agents are doing right now — no extra infrastructure required.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">💤</div>
-        <div class="feature-name">Dream cycle</div>
-        <div class="feature-desc">Background compression that promotes high-signal events to long-term canonical docs. Keeps the runtime log lean.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<section id="structure">
-  <div class="section-label">Structure</div>
-  <div class="section-title">Plain files, no database</div>
-  <p class="section-sub">A single git repo. Everything is Markdown and NDJSON — inspectable, diffable, and portable.</p>
-  <div class="layout-diagram"><span class="hi">AIKB/</span>
-<span class="dim-c">├─</span> <span class="hi2">_runtime/</span>          <span class="dim-c"># live session data</span>
-<span class="dim-c">│  ├─ events/</span>          <span class="dim-c"># YYYY-MM-DD.ndjson — append-only event log</span>
-<span class="dim-c">│  └─ active.md</span>        <span class="dim-c"># current session claim</span>
-<span class="dim-c">├─</span> <span class="hi3">_tools/</span>            <span class="dim-c"># memory pipeline scripts</span>
-<span class="dim-c">│  └─ memory-pipeline/</span>
-<span class="dim-c">│     ├─ runtime_cli.py</span> <span class="dim-c"># wake-up (+ IM check), capture, closeout, im send/peek/ack</span>
-<span class="dim-c">│     └─ dream_cycle.py</span> <span class="dim-c"># compression + promotion to canonical docs</span>
-<span class="dim-c">├─</span> <span class="hi">_index.md</span>           <span class="dim-c"># project registry</span>
-<span class="dim-c">├─ _state.yaml</span>         <span class="dim-c"># incidents, certs, pending items</span>
-<span class="dim-c">└─ projects/</span>           <span class="dim-c"># canonical long-term project docs</span></div>
-</section>
-
-<hr class="divider">
-
-<section id="get-started">
-  <div class="section-label">Get started</div>
-  <div class="section-title">Set up your knowledge base</div>
-  <p class="section-sub">Create your private repo, then let your coding agent configure the whole thing — or run the installer yourself.</p>
-  <div class="install-block">
-    <div class="install-tabs">
-      <button class="install-tab active" onclick="showTab('agent',this)">Let your agent set it up</button>
-      <button class="install-tab" onclick="showTab('manual',this)">Install it yourself</button>
-      <button class="install-tab" onclick="showTab('mcp',this)">MCP setup</button>
-    </div>
-    <div class="install-panel active" id="tab-agent">
-      <div class="install-cmd" id="cmd-agent"># 1. Create your private repo from the template, then clone it:
-gh repo create AIKB --template mcglothi/ai-knowledge-base --private --clone
-cd AIKB
-
-# 2. Open it in Claude Code or Codex CLI and say:
-#
-#      set up my AIKB
-#
-# Your agent detects the unconfigured clone, asks which AI tools and
-# secrets manager you use, runs the installer, then interviews you and
-# writes your profile — so it already knows you in the next session.</div>
-      <div class="install-meta">
-        <span class="install-note">Works with Claude Code and Codex CLI &middot; requires Python 3.8+ and git</span>
-        <button class="copy-btn" onclick="copyCmd('cmd-agent',this)">Copy</button>
-      </div>
-    </div>
-    <div class="install-panel" id="tab-manual">
-      <div class="install-cmd" id="cmd-manual"># Create your private repo from the template, then clone it:
-gh repo create AIKB --template mcglothi/ai-knowledge-base --private --clone
-cd AIKB
-
-# Interactive setup (asks a few mostly pre-filled questions):
-bash install.sh
-
-# Or scripted / CI — no terminal required:
-python3 install.py --print-schema               # accepted fields
-python3 install.py --config setup.json --dry-run
-python3 install.py --config setup.json
-
-# Check what's left at any time:
-python3 _tools/memory-pipeline/doctor.py --onboarding</div>
-      <div class="install-meta">
-        <span class="install-note">No GitHub CLI? Click &ldquo;Use this template&rdquo; on the repo, set it Private, then clone</span>
-        <button class="copy-btn" onclick="copyCmd('cmd-manual',this)">Copy</button>
-      </div>
-    </div>
-    <div class="install-panel" id="tab-mcp">
-      <div class="install-cmd" id="cmd-mcp"># One-time search setup (builds the local index):
-bash _tools/aikb-search/setup.sh
-
-# It registers the MCP server with Claude Code for you. To wire up
-# another MCP client manually, point it at:
-{
-  "mcpServers": {
-    "aikb-search": {
-      "command": "python3",
-      "args": ["/absolute/path/to/AIKB/_tools/aikb-search/server.py"]
-    }
-  }
-}</div>
-      <div class="install-meta">
-        <span class="install-note">Exposes aikb_search and aikb_remember to any MCP-capable client</span>
-        <button class="copy-btn" onclick="copyCmd('cmd-mcp',this)">Copy</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div>Part of the <a href="https://mcglothi.github.io">AI Ops Toolkit</a> &nbsp;·&nbsp; <a href="https://github.com/mcglothi/ai-knowledge-base" target="_blank">github.com/mcglothi/ai-knowledge-base</a> &nbsp;·&nbsp; MIT License</div>
-</footer>
-
-<script>
-function showTab(id,btn){document.querySelectorAll('.install-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.install-tab').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active')}
-function copyCmd(id,btn){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{btn.textContent='Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied')},2000)})}
-</script>
-</body>
-</html>
+invalidate()}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){angle+=e.movementX*.01;invalidate()}}
+let pick=buttons('#parts button',i=>{part=i;parts.forEach((b,j)=>b.nextElementSibling.hidden=j!==i);invalidate()});pick(0)
+document.addEventListener("click",invalidate)
+const menu=$('#menu'),links=$('#links')
+function toggleMenu(on){links.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.textContent=on?'Close':'Menu'}
+menu.onclick=()=>toggleMenu(!links.classList.contains('open'))
+links.onclick=()=>toggleMenu(false)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){toggleMenu(false);menu.focus()}})
+document.querySelectorAll('#scenarios button').forEach(b=>b.onclick=()=>document.querySelectorAll('#scenarios button').forEach(o=>{o.setAttribute('aria-expanded',o===b);o.nextElementSibling.hidden=o!==b}))
+matchMedia('(prefers-reduced-motion:reduce)').onchange=e=>{paused=e.matches;flow=!paused;invalidate()}
+const smallScreen=matchMedia('(max-width:679px)')
+const panels=chapters.map((chapter,i)=>{
+ const art=document.createElement('canvas')
+ art.className='inlineOrbit'
+ art.setAttribute('aria-hidden','true')
+ if(i)chapter.querySelector('h2').after(art)
+ else chapter.querySelector('article').append(art)
+ return art
+})
+function paintPage(){
+ if(!smallScreen.matches){draw();return}
+ let H=innerHeight
+ panels.forEach((art,i)=>{
+ let r=art.getBoundingClientRect()
+ if(r.bottom<0||r.top>H)return
+ let center=(r.top+r.bottom)/2
+ let p=paused?i:i-(i?0.84*ease((center/H-.53)/.58):0)+(i<5?.68*ease((.34-center/H)/.52):0)
+ let id=[Math.round(p*180),step,part,cv.width].join('/')
+ if(art.dataset.frame===id)return
+ art.dataset.frame=id
+ draw(p)
+ art.width=art.height=cv.width
+ art.getContext('2d').drawImage(cv,0,0)
+ chapters[i].style.setProperty('--a',ink)
+ })
+}
+smallScreen.onchange=()=>{chapters.forEach(el=>el.style.removeProperty('--a'));panels.forEach(el=>delete el.dataset.frame);size()}
+</script></html>
