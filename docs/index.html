@@ -135,8 +135,8 @@ function scatter(amount,exit){
   if(!t)continue
   const px=mix(ox+rail.xy[n]*rect.width,(x*1.22-.11)*fieldWidth,t)
   const py=mix(oy+rail.xy[n+1]*rect.height,(y*1.22-.11)*fieldHeight,t)
-  const swirl=sin(t*PI)*rect.width*.14
-  sky.globalAlpha=(1-ease((exit-.74)/.26))*t*(.38+size*60)*(1-.46*t)
+  const swirl=sin(t*PI)*rect.width*(.14+.68*opening)
+  sky.globalAlpha=(1-ease((exit-.74)/.26))*t*(1+opening*.35)*(.38+size*60)*(1-.46*t)
   const w=size*Math.min(600,rect.width)*(compact?1.2:1)
   sky.fillRect(px+swirl*(y-.5),py-swirl*(x-.5),w,w)
  }
@@ -145,6 +145,15 @@ for(const rail of rails)rail.xy=new Float32Array((M+1)*3)
 if(compact){
  const active=rails.filter((r,i)=>(i+Math.floor(i/12))%3===0)
  dust.forEach((d,i)=>{d.rail=active[Math.floor(i/2)%active.length];d.n-=d.n%9})
+}
+// One entrance per fresh visit. Anchor links, restored scroll positions
+// and reduced motion go straight to the ordinary scroll-driven scene.
+let opening=paused||location.hash||scrollY>0?0:1
+let startedAt=null,finishAt=null,finishFrom=0
+function settleOpening(){
+ if(!opening||finishAt!==null)return
+ finishAt=performance.now()
+ finishFrom=opening
 }
 let dirty=true,nowP=0,prevKey='',ink
 function invalidate(){if(!dirty){dirty=true;requestAnimationFrame(frame)}}
@@ -181,7 +190,7 @@ ink='rgb('+clr+')'
 // surfaces start at that same cap, then drop with a slight settling motion.
 const forming=l===2
 const phase=forming?cl(q/.53):q
-const dissolve=paused?0:Math.max(ease(sin(PI*phase)),ease(exit/.85))
+const dissolve=paused?0:Math.max(ease(sin(PI*phase)),ease(exit/.85),opening)
 const middle=forming?ease((q-.50)/.31):1
 const bottom=forming?ease((q-.61)/.38):1
 if(!smallScreen.matches){
@@ -201,7 +210,7 @@ if(s===2){
   items[i+1].style.top=(19+30*(i+1)*v)+'%'
  })
 }
-$('#legend').style.opacity=visibility;$('#track').style.opacity=1-exit;$('#track i').style.width=(p*19+5)+'%'
+$('#legend').style.opacity=visibility;$('#track').style.opacity=(1-opening)*(1-exit);$('#track i').style.width=(p*19+5)+'%'
 }
 g.globalCompositeOperation='lighter'
 let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.addColorStop(1,'transparent');g.fillStyle=bloom;g.globalAlpha=.145*(1-dissolve);g.fillRect(-.5,-.5,1,1)
@@ -214,7 +223,7 @@ function renderStrands(l,q,phase,dissolve,s,middle,bottom,exit){
  const entry=l===2
  const blend=entry?ease(phase):q
  const twist=sin(PI*blend)
- const turn=angle*(l===0?1-blend:l===4?blend:0)+.48*twist
+ const turn=.86*opening*opening+angle*(l===0?1-blend:l===4?blend:0)+.48*twist
  const c=cos(turn),a=sin(turn)
  g.strokeStyle=ink
  g.lineWidth=compact ? .00235:.0016
@@ -230,7 +239,7 @@ function renderStrands(l,q,phase,dissolve,s,middle,bottom,exit){
   const arch=l===3?q:l===4?1-q:0
   const weight=mix(1,k===part?1.45:.48,arch)
   const emergence=entry&&h!==0?1-blend*(1-ease(drop*3)):1
-  const strength=(1-ease(exit/.85))*power*(compact?1.95:1)*weight*emergence*(1-.94*dissolve)
+  const strength=(1-opening**3)*(1-ease(exit/.85))*power*(compact?1.95:1)*weight*emergence*(1-.94*dissolve)
   for(let j=0;j<=3*M;j+=compact?9:3){
    const x=mix(A[j],mix(cap[j],B[j],drop),blend)
    const y=mix(A[j+1],mix(cap[j+1],B[j+1],spring),blend)
@@ -253,7 +262,23 @@ function renderStrands(l,q,phase,dissolve,s,middle,bottom,exit){
  if(s===1)dot((step-1)*.45,step===1?.048:-.048,.008*accent)
  if(s===4)for(let i=0;i<4;i++)dot(.394,.236*(i-1.5),.003*accent)
 }
-function frame(){dirty=false;paintPage()}
+function frame(now){
+ dirty=false
+ if(opening){
+  if(startedAt===null){
+   startedAt=now
+   if(scrollY>0)opening=0
+  }
+  if(paused||document.hidden||scrollY>innerHeight*.42)opening=0
+  if(opening){
+   opening=finishAt===null?1-ease((now-startedAt)/2350):finishFrom*(1-ease((now-finishAt)/190))
+  }
+ }
+ paintPage()
+ if(opening)invalidate()
+}
+window.addEventListener('scroll',settleOpening,{passive:true,once:true})
+window.addEventListener('pointerdown',settleOpening,{passive:true,once:true})
 requestAnimationFrame(frame)
 window.addEventListener('scroll',invalidate,{passive:true});window.addEventListener('resize',invalidate)
 new ResizeObserver(invalidate).observe($('#chapters'))
@@ -304,14 +329,14 @@ function coverMotion(){
  space.style.transform='translate3d(0,'+(dy+follow)+'px,0) scale('+scale+')'
  space.style.opacity=1-.12*depth
  const exit=exitProgress()
- const id=[exit,Math.round(dy),Math.round(p*210),step,part,paused].join('/')
+ const id=[opening,exit,Math.round(dy),Math.round(p*210),step,part,paused].join('/')
  if(id===lastPaint)return
  lastPaint=id
  draw(p,exit)
 }
 function paintPage(){
  if(smallScreen.matches){coverMotion();return}
- let p=position(),exit=exitProgress(),id=[exit,p,angle,step,part,paused].join('/')
+ let p=position(),exit=exitProgress(),id=[opening,exit,p,angle,step,part,paused].join('/')
  if(id===lastPaint)return
  lastPaint=id
  draw(p,exit)
