@@ -16,7 +16,7 @@ Show a decision saved on Friday and picked up on Monday. Use the reader’s own 
 
 ## Wordmark and artwork
 
-Use [the AIKB wordmark](aikb-wordmark.svg) on a dark background. Keep the open letterforms and the ice-to-lilac gradient intact. The site uses the same SVG geometry in its header, comparison illustration and footer. Keep the home link accessible as “AIKB home”.
+Use [the AIKB wordmark](aikb-wordmark.svg) on a dark background. Keep the open letterforms and the ice-to-lilac gradient intact. Use a stroke width of 2.65 on the 100-unit canvas for the header, footer and README banner. Keep the website’s comparison illustration at 1.85. Keep the home link accessible as “AIKB home”.
 
 The constellation brings loose points into focus around the wordmark. Let strands fade into the background. Use ice for the opening, lilac for the handoff, teal for shared context and warm copper for the closing scene. Keep supporting labels quieter than the main text.
 
