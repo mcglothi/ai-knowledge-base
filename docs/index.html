@@ -20,12 +20,12 @@ header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-h
 @media(max-width:679px){
  main{isolation:isolate;position:relative;--orbit-gap:clamp(205px,33svh,320px)}
  #scene{display:grid;place-items:center;position:sticky;top:0;height:100svh;margin:0 -6vw -100svh;padding:0;overflow:clip;z-index:0;background:none}
- #space{width:min(100vw,66svh);will-change:transform}
+ #space{width:min(100vw,66svh);will-change:transform,opacity}
  #space canvas{pointer-events:none;touch-action:auto}
  #legend,#track,#labels{display:none}
  #chapters{position:relative;z-index:1;display:flow-root}
  #chapters>section,header{position:relative;border:0;isolation:isolate;padding:20px 0;margin-bottom:var(--orbit-gap)}
- #chapters>section:before,header:before{content:'';position:absolute;z-index:-1;inset:-52px -6vw;pointer-events:none;background:linear-gradient(transparent,#05080edb 58px,#05080eea calc(100% - 58px),transparent)}
+ #chapters>section:before,header:before{content:'';position:absolute;z-index:-1;inset:-52px -6vw;pointer-events:none;background:linear-gradient(transparent,#05080eb5 58px,#05080ec2 calc(100% - 58px),transparent)}
  header{padding:clamp(36px,6svh,72px) 0 24px;margin-bottom:clamp(280px,42svh,410px)}
  #chapters h2{margin-bottom:20px}
  #chapters>section{scroll-margin-top:24px}
@@ -106,8 +106,6 @@ let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.
 g.fillStyle=ink
 for(let j=0;j<stars.length;j+=moving?5:1){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
 g.strokeStyle=ink
-// Bow the middle of the strands toward the margin while copy crosses the artwork.
-const bow=smallScreen.matches&&!paused ? .14*sin(PI*p):0
 let turn=angle*(s===0||s===5?fade:0)+.54*sin(q*PI),c=cos(turn),a=sin(turn)
 // During touch scrolling sample every third strand. The step is coprime
 // to the four architecture layers so all layers stay visible.
@@ -118,7 +116,7 @@ if(s===3)strength*=mix(1,k===(s===3?part:topic)?1.45:.48,fade)
 for(let j=0;j<=3*M;j+=moving?6:3){
 let x=mix(A[j],B[j],q),y=mix(A[j+1],B[j+1],q),z=mix(A[j+2],B[j+2],q)
 let d=1+.2*z
-points[j]=(x*c-z*a)*d+bow*cl(1-6*y*y)*cl(1-5*x*x);points[j+1]=y*d;points[j+2]=x*a+z*c}
+points[j]=(x*c-z*a)*d;points[j+1]=y*d;points[j+2]=x*a+z*c}
 const span=moving?54:18
 for(let j=0;j<M;j+=span){
 let m=j*3;g.beginPath();g.moveTo(points[m],points[m+1])
@@ -163,7 +161,7 @@ const smallScreen=matchMedia('(max-width:679px)')
 const space=$('#space'),stage=$('#scene')
 // Follow the space between chapters while the text moves freely above the orbit.
 function coverMotion(){
- const h=stage.clientHeight, w=space.clientWidth
+ const h=stage.clientHeight
  const boxes=chapters.map(el=>el.getBoundingClientRect())
  const anchors=boxes.map((r,i)=>(r.bottom+(boxes[i+1]?.top??$('#chapters').getBoundingClientRect().bottom))/2)
  const center=h*.51
@@ -171,10 +169,13 @@ function coverMotion(){
  for(let i=1;i<anchors.length;i++)p+=ease((center-anchors[i-1])/(anchors[i]-anchors[i-1]))
  if(paused)p=Math.round(p)
  const offset=anchors[Math.round(p)]-center
- const drift=paused?0:sin(PI*p)
- const dy=Math.max(-h*.24,Math.min(h*.24,offset))*(1-drift*drift)
- const dx=drift*w*.225
- space.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+(paused ? .78:.85+.25*drift*drift)+')'
+ // Keep the object on axis. It recedes behind the copy midway between
+ // two openings and comes forward as the next opening reaches center.
+ const depth=paused?0:sin(PI*p)**2
+ const dy=Math.max(-h*.24,Math.min(h*.24,offset))*(1-depth)
+ const scale=paused ? .78 : .86-.46*depth
+ space.style.transform='translate3d(0,'+dy+'px,0) scale('+scale+')'
+ space.style.opacity=1-.47*depth
  const fast=moving&&!paused
  const id=[Math.round(p*210),step,part,cv.width,paused,fast].join('/')
  if(id===lastPaint)return
@@ -191,6 +192,7 @@ function paintPage(){
 function adaptLayout(){
  lastPaint=''
  space.style.removeProperty('transform')
+ space.style.removeProperty('opacity')
  chapters.forEach((el,i)=>el.style.setProperty('--a',smallScreen.matches?'rgb('+pal[order[i]]+')':''))
  size()
  invalidate()
