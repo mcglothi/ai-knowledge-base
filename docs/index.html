@@ -33,6 +33,8 @@ header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-h
  #chapters>section:last-child{margin-bottom:calc(var(--orbit-gap) + 38px)}
  #library{z-index:1}
 }
+/* The static field scrolls with the document, without another animation loop. */
+body,#library{background-image:var(--sky);background-size:540px 540px}
 </style><nav><a class=logo href="#"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(-42 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(78 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(18 24 24)"/></svg>AIKB</a><div class=row id=links><a href="#story">Demo</a><a href="#inside">How it works</a><a href="#tools">Integrations</a><a href="#compare">Compare</a><a href="#guides">Docs</a></div><button id=menu aria-controls=links aria-expanded=false>Menu</button><a class=outline href="https://github.com/mcglothi/ai-knowledge-base">GitHub ↗</a></nav><main><div id=scene aria-hidden=true><div id=space><canvas></canvas><div id=labels></div></div><div id=legend></div><div id=track><i></i></div></div><div id=chapters><header><article><small><b></b> AI Knowledge Base</small><h1>Switch tools.<br><em>Keep your place.</em></h1><p>Give your AI tools a shared memory. Keep decisions in files you control and pick up where you left off.</p><div class=row><a class=btn href="#start">Get started &nbsp; ↗</a><a href="#story"><span>▶</span> See a handoff</a></div></article>
 </header><section id=problem><small>01 / Starting over</small><h2>“Wait, didn’t we <em>decide this?”</em></h2><p>Friday’s chat has the answer. Monday’s assistant has a blank window. You remember agreeing to a pilot, but was it two weeks or a month?</p><p>AIKB gives your assistants a common place to look. Save the decision once in your project files, then ask for it from another connected tool.</p><a href="#story">Follow the decision ↓</a></section><section id=story><small>02 / Interactive example</small><h2>One decision. <em>Two sessions.</em></h2><p>Step through the handoff. The conversation is illustrative. The Git output comes from a sample repository.</p>
 <div id=steps>
@@ -80,23 +82,42 @@ const dust=Array.from({length:1440},(_,i)=>{
  const theta=rand()*2*PI,r=.47*Math.sqrt(rand())
  return {rail:rails[i%N],n:3*Math.floor(rand()*M),x:r*cos(theta),y:r*sin(theta),delay:rand()*.38,size:.002+rand()**3*.004}
 })
-function scatter(l,q,amount){
+// Seed a dim, reusable background texture independently of the moving dust.
+function seedSky(){
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=1080
+ const ctx=tile.getContext('2d')
+ ctx.fillStyle='#abd6ff'
+ for(let i=0;i<455;i++){
+  const r=rand()**4
+  ctx.globalAlpha=.09+.26*r
+  ctx.beginPath()
+  ctx.arc(rand()*1080,rand()*1080,.64+1.1*r,0,PI*2)
+  ctx.fill()
+ }
+ document.documentElement.style.setProperty('--sky','url('+tile.toDataURL()+')')
+}
+seedSky()
+// Use the projected coordinates of the finished drawing on both sides of
+// a transition. Switch sources only while every particle is fully dispersed.
+function scatter(q,amount){
  g.fillStyle=ink
  const phase=(q-.5)*.68,c=cos(phase),a=sin(phase)
- for(let i=0;i<dust.length;i++){
-  const {rail,n,x,y,delay,size}=dust[i]
+ for(const {rail,n,x,y,delay,size} of dust){
   const t=ease((amount-delay)/(1-delay))
   if(t===0)continue
-  const A=rail.arr[l],B=rail.arr[l+1],d=1+.2*mix(A[n+2],B[n+2],q)
-  const px=mix(d*mix(A[n],B[n],q),x*c-y*a,t),py=mix(d*mix(A[n+1],B[n+1],q),x*a+y*c,t)
-  g.globalAlpha=t*(.54+size*70)
+  const px=mix(rail.xy[n],x*c-y*a,t),py=mix(rail.xy[n+1],x*a+y*c,t)
+  g.globalAlpha=t*(.48+size*65)*(1-.55*ease((amount-.76)/.24))
   g.fillRect(px,py,size,size)
  }
 }
-let dirty=true,last=0,nowP=0,scene=-1,prevKey='',ink,points=new Float32Array((M+1)*3)
+const shape=document.createElement('canvas'),pen=shape.getContext('2d')
+let shapeKey=''
+for(const rail of rails)rail.xy=new Float32Array((M+1)*3)
+let dirty=true,nowP=0,prevKey='',ink
 function invalidate(){if(!dirty){dirty=true;requestAnimationFrame(frame)}}
-let moving=false,settleTimer,lastPaint=''
-const touch=matchMedia('(pointer:coarse)')
+let lastPaint=''
+
 function size(){let s=Math.min(1450,Math.round((innerWidth<680?Math.min(innerWidth,390):cv.clientWidth)*1.8));if(cv.width===s)return;lastPaint="";cv.width=cv.height=s;g.setTransform(s,0,0,s,s/2,s/2);invalidate()}
 new ResizeObserver(size).observe(cv);size()
 function position(){
@@ -107,9 +128,10 @@ p+=ease((mid-b.top+d*.46)/d)}
 return paused?Math.round(p):p}
 function dot(x,y,r){
 let grad=g.createRadialGradient(x,y,0,x,y,r*7);grad.addColorStop(0,'white');grad.addColorStop(.16,ink);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.globalAlpha=.85;g.fillRect(x-r*7,y-r*7,r*14,r*14);g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,2*PI);g.fillStyle='white';g.fill()}
-function draw(progress=position(),moving=false){
+function draw(progress=position()){
 let p=nowP=progress,l=Math.min(4,Math.floor(p)),q=p-l,index=Math.round(p),s=[0,4,1,2,3,5][index],fade=1-Math.abs(index-p)*2,clr=flow?pal[order[l]].map((a,i)=>Math.round(mix(a,pal[order[l+1]][i],q))):pal[tint]
 ink='rgb('+clr+')'
+const dissolve=paused?0:ease((sin(PI*q)-.04)/.84)
 if(!smallScreen.matches){
 document.documentElement.style.setProperty('--a',ink)
 let key=[s,step,topic,part].join('/')
@@ -118,51 +140,64 @@ prevKey=key;cv.style.cursor=[0,5].includes(s)?'grab':[2,4].includes(s)?'default'
 let labels=[[],[['Claude Code',15,63],['rollout.md',50,34],['Codex',85,63]],['Decisions','Sessions','History'].map((a,i)=>[a,50,19+i*30]),['Markdown','Git','Search','Agents'].map((a,i)=>[a,50,20.5+i*19.7]),[],[]][s]
 $('#labels').innerHTML=labels.map(([a,x,y],i)=>'<span style="left:'+x+'%;top:'+y+'%;color:'+((s===3&&i!==part)||(s===1&&i!==step)?'#bac5d3':'white')+'">'+a+'</span>').join('')
 }
-$('#labels').style.opacity=ease((fade-.18)*2);$('#track i').style.width=(p*19+5)+'%'
+$('#labels').style.opacity=1-dissolve;$('#legend').style.opacity=1-dissolve;$('#track i').style.width=(p*19+5)+'%'
 }
 g.clearRect(-.5,-.5,1,1);g.globalCompositeOperation='lighter'
 let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.addColorStop(1,'transparent');g.fillStyle=bloom;g.globalAlpha=.145;g.fillRect(-.5,-.5,1,1)
 g.fillStyle=ink
-for(let j=0;j<stars.length;j+=moving?5:1){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
-g.strokeStyle=ink
-const dissolve=smallScreen.matches&&!paused?ease((sin(PI*q)-.04)/.84):0
-if(dissolve>0)scatter(l,q,dissolve)
-if(dissolve>=1)return
-let turn=angle*(s===0||s===5?fade:0)+.54*sin(q*PI),c=cos(turn),a=sin(turn)
-// During touch scrolling sample every third strand. The step is coprime
-// to the four architecture layers so all layers stay visible.
-g.lineWidth=moving ? .0027 : .00156
-for(let i=0;i<N;i+=moving?3:1){
-let {arr,k,power}=rails[i],A=arr[l],B=arr[l+1],strength=(1-dissolve)*power*(moving?1.7:1)
-if(s===3)strength*=mix(1,k===(s===3?part:topic)?1.45:.48,fade)
-for(let j=0;j<=3*M;j+=moving?6:3){
-let x=mix(A[j],B[j],q),y=mix(A[j+1],B[j+1],q),z=mix(A[j+2],B[j+2],q)
-let d=1+.2*z
-points[j]=(x*c-z*a)*d;points[j+1]=y*d;points[j+2]=x*a+z*c}
-const span=moving?54:18
-for(let j=0;j<M;j+=span){
-let m=j*3;g.beginPath();g.moveTo(points[m],points[m+1])
-for(let n=m+(moving?6:3);n<=m+span*3;n+=moving?6:3)g.lineTo(points[n],points[n+1])
-g.globalAlpha=cl(strength*(1.04+points[m+(moving?80:27)]*1.37)*(1+.32*sin(j*.13+i*.22+p*4)));g.stroke()}
-if(dissolve<.38&&i%21===0&&(!paused||s===0||s===5)){
-let stride=moving?2:1,n=3*stride*Math.floor(((i*.149+p*.91)%1)*M/stride)
-dot(points[n],points[n+1],.0028)}
+for(let j=0;j<stars.length;j+=3){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
+// Full-detail geometry is rasterized only when the chapter or its inputs
+// change. Scrolling composites that same layer until it disappears.
+const key=[index,cv.width,step,part,angle,paused].join('/')
+if(key!==shapeKey){
+ shapeKey=key
+ if(shape.width!==cv.width)shape.width=shape.height=cv.width
+ pen.setTransform(shape.width,0,0,shape.width,shape.width/2,shape.height/2)
+ pen.clearRect(-.5,-.5,1,1)
+ pen.globalCompositeOperation='lighter'
+ const screen=g,frameInk=ink
+ g=pen
+ ink='rgb('+pal[flow?order[index]:tint]+')'
+ renderShape(index,s)
+ g=screen
+ ink=frameInk
 }
-if(s===0||s===5){g.lineWidth=.00085;g.globalAlpha=.23*fade;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,.476,.19+i*.042,-.44+i*.12,0,2*PI);g.stroke()}}
-if(fade>.65&&s===1)dot((step-1)*.45,step===1?.048:-.048,.008)
-if(fade>.65&&s===4)for(let i=0;i<4;i++)dot(.394,.236*(i-1.5),i===topic?.009:.003)
+if(dissolve<1){
+ g.globalAlpha=1-dissolve
+ g.drawImage(shape,-.5,-.5,1,1)
+}
+if(dissolve>0)scatter(q,dissolve)
+}
+function renderShape(index,s){
+ const turn=(s===0||s===5)?angle:0,c=cos(turn),a=sin(turn)
+ g.strokeStyle=ink
+ g.lineWidth=.00156
+ for(let i=0;i<N;i++){
+  const {arr,k,power,xy}=rails[i],A=arr[index]
+  const strength=power*(s===3?(k===part?1.45:.48):1)
+  for(let j=0;j<=3*M;j+=3){
+   const x=A[j],y=A[j+1],z=A[j+2],d=1+.2*z
+   xy[j]=(x*c-z*a)*d;xy[j+1]=y*d;xy[j+2]=x*a+z*c
+  }
+  for(let j=0;j<M;j+=18){
+   const m=j*3
+   g.beginPath();g.moveTo(xy[m],xy[m+1])
+   for(let n=m+3;n<=m+54;n+=3)g.lineTo(xy[n],xy[n+1])
+   g.globalAlpha=cl(strength*(1.04+xy[m+27]*1.37)*(1+.32*sin(j*.13+i*.22+index*4)))
+   g.stroke()
+  }
+  if(i%21===0&&(!paused||s===0||s===5)){
+   const n=3*Math.floor(((i*.149+index*.91)%1)*M)
+   dot(xy[n],xy[n+1],.0028)
+  }
+ }
+ if(s===0||s===5){g.lineWidth=.00085;g.globalAlpha=.23;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,.476,.19+i*.042,-.44+i*.12,0,2*PI);g.stroke()}}
+ if(s===1)dot((step-1)*.45,step===1?.048:-.048,.008)
+ if(s===4)for(let i=0;i<4;i++)dot(.394,.236*(i-1.5),.003)
 }
 function frame(){dirty=false;paintPage()}
 requestAnimationFrame(frame)
-function onScroll(){
- if(!paused&&(touch.matches||innerWidth<=900)){
-  moving=true
-  clearTimeout(settleTimer)
-  settleTimer=setTimeout(()=>{moving=false;invalidate()},145)
- }
- invalidate()
-}
-window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',invalidate)
+window.addEventListener('scroll',invalidate,{passive:true});window.addEventListener('resize',invalidate)
 new ResizeObserver(invalidate).observe($('#chapters'))
 cv.onclick=e=>{let rect=cv.getBoundingClientRect(),y=(e.clientY-rect.top)/rect.height,x=(e.clientX-rect.left)/rect.width
 if(Math.round(nowP)===4)pick(Math.round(cl((y-.205)/.59)*3))
@@ -203,18 +238,17 @@ function coverMotion(){
  const scale=paused ? .78 : .86+.18*depth
  space.style.transform='translate3d(0,'+dy+'px,0) scale('+scale+')'
  space.style.opacity=1-.12*depth
- const fast=moving&&!paused&&!Number.isInteger(p)
- const id=[Math.round(p*210),step,part,cv.width,paused,fast].join('/')
+ const id=[Math.round(p*210),step,part,cv.width,paused].join('/')
  if(id===lastPaint)return
  lastPaint=id
- draw(p,fast)
+ draw(p)
 }
 function paintPage(){
  if(smallScreen.matches){coverMotion();return}
- let p=position(),fast=moving&&!Number.isInteger(p),id=[p,angle,step,part,paused,fast,cv.width].join('/')
+ let p=position(),id=[p,angle,step,part,paused,cv.width].join('/')
  if(id===lastPaint)return
  lastPaint=id
- draw(p,fast)
+ draw(p)
 }
 function adaptLayout(){
  lastPaint=''
