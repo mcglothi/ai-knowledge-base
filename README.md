@@ -2,9 +2,28 @@
 
 # AIKB · AI Knowledge Base
 
-**Shared memory for your AI tools, in files you control.** Save project decisions, open questions and next steps in a Git repository. Connect another assistant and ask it to pick up where you left off.
+**Give your AI tools a shared memory.** Keep decisions, open questions and next steps in files you control. When you change assistants or come back after a break, pick up where you left off.
 
-[Website](https://mcglothi.github.io/ai-knowledge-base/) · [Quick start](#quick-start) · [Try a handoff](#try-a-handoff) · [Supported tools](#ai-tool-compatibility) · [Feature status](#feature-status) · [Documentation](#documentation)
+AIKB is an open-source template for a private Git repository. You can ask a connected assistant to save a decision in plain language, read the note yourself and see how it changes over time.
+
+[Website](https://mcglothi.github.io/ai-knowledge-base/) · [Try a handoff](#try-a-handoff) · [Quick start](#quick-start) · [Supported tools](#ai-tool-compatibility) · [Feature status](#feature-status) · [Documentation](#documentation)
+
+## Try a handoff
+
+**One decision. Two sessions.** On Friday you agree on a pilot. On Monday you open a different assistant. Was the pilot two weeks or a month?
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="_branding/handoff-still.png">
+  <img src="_branding/handoff.gif" width="900" alt="Illustrative handoff. Claude Code saves a 30-day pilot plan on Friday. On Monday, Codex finds the plan and the reminder to review client feedback before expanding.">
+</picture>
+
+1. **Friday · Save.** Ask Claude Code, “Please save our decision to run the pilot for 30 days and review feedback before we expand.”
+2. **Project note · Review.** Read the saved plan and correct anything that’s missing. If you’re switching machines, sync the project first.
+3. **Monday · Recall.** Ask Codex, “How long did we agree to run the pilot? Show me the note.” Check the answer against Friday’s plan.
+
+[Try the interactive example](https://mcglothi.github.io/ai-knowledge-base/#story) · [View the still image](_branding/handoff-still.png)
+
+You can also try this with one assistant in two separate sessions. Each assistant needs access to the same project.
 
 ## Quick start
 
@@ -29,22 +48,13 @@ cd AIKB && chmod +x install.sh && ./install.sh
 
 Follow the [setup guide](docs/getting-started.md) to finish connecting your first tool. You can also [create a private copy on GitHub](https://github.com/mcglothi/ai-knowledge-base/generate) and clone it yourself.
 
-## Try a handoff
+## Where AIKB fits
 
-On Friday you agree on a pilot with Claude Code. On Monday you open Codex. Was the pilot two weeks or a month?
+A client extends the pilot from 30 to 60 days. Save the new deadline and the reason once. A teammate using another connected assistant can now draft the next update with the revised date, your usual format and the questions still open.
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="_branding/handoff-still.png">
-  <img src="_branding/handoff.gif" width="900" alt="Example handoff. Claude Code saves a 30-day pilot plan in rollout.md. Codex reads the same note and cites it on Monday.">
-</picture>
+AIKB brings those pieces together in readable Markdown notes. Git keeps the history of committed changes. Search helps you find the decision again, and a session briefing gives your next assistant a place to start.
 
-1. **Save the decision.** Ask Claude Code to write “Run the pilot for 30 days and review feedback before expanding” in `rollout.md`. Say “Let’s wrap up.”
-2. **Check the source.** Open the file yourself. If you switch machines, commit and sync the change first.
-3. **Test recall.** In a new Codex session connected to the same project, ask “How long is the pilot? Show me the source.” Check the answer against the note.
-
-[Open the animation](_branding/handoff.gif) · [View the still frame](_branding/handoff-still.png)
-
-This example uses two assistants. You can also try it with one assistant in two separate sessions.
+[Explore how AIKB fits alongside other memory tools](https://mcglothi.github.io/ai-knowledge-base/#compare)
 
 ## How it works
 
