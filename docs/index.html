@@ -29,7 +29,7 @@ header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-h
  header{padding:clamp(36px,6svh,72px) 0 24px;margin-bottom:clamp(280px,42svh,410px)}
  #chapters h2{margin-bottom:20px}
  #chapters>section{scroll-margin-top:24px}
- #chapters>#features{margin-bottom:calc(min(100vw,66svh) * .78 + 88px)}
+ #chapters>#features,#chapters>#inside{margin-bottom:calc(min(100vw,66svh) * .78 + 88px)}
  #chapters>section:last-child{margin-bottom:calc(var(--orbit-gap) + 38px)}
  #library{z-index:1}
 }
@@ -37,7 +37,7 @@ header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-h
 body,#library{background-image:var(--sky);background-size:540px 540px}
 #mist{position:absolute;inset:0 auto auto 0;height:100%;pointer-events:none;z-index:-1}
 @media(min-width:680px){#chapters{position:relative;z-index:1}}
-@media(max-width:679px){#chapters>#features{margin-bottom:calc(min(100vw,66svh) * .8 + 106px)}}
+@media(max-width:679px){#chapters>#features,#chapters>#inside{margin-bottom:calc(min(100vw,66svh) * .8 + 106px)}}
 .currents{position:absolute;inset:0;pointer-events:none}
 .currents i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:white;box-shadow:0 0 4px 1px currentColor,0 0 11px 3px currentColor}
 @media(prefers-reduced-motion:reduce){.currents{display:none}}
@@ -189,13 +189,14 @@ function draw(progress=position(),exit=0){
 
 let p=nowP=progress,l=Math.min(4,Math.floor(p)),q=p-l,index=Math.round(p),s=[0,4,1,2,3,5][index],fade=1-Math.abs(index-p)*2,clr=flow?pal[order[l]].map((a,i)=>Math.round(mix(a,pal[order[l+1]][i],q))):pal[tint]
 ink='rgb('+clr+')'
-// The handoff first curls into the Decisions cap. The other two
-// surfaces start at that same cap, then drop with a slight settling motion.
-const forming=l===2
+// Both layered illustrations assemble at the top, then open downwards.
+const forming=l===2||l===3
 const phase=forming?cl(q/.53):q
 const dissolve=paused?0:Math.max(ease(sin(PI*phase)),ease(exit/.85),opening)
-const middle=forming?ease((q-.50)/.31):1
-const bottom=forming?ease((q-.61)/.38):1
+const drops=l===3
+ ? [1,ease((q-.53)/.22),ease((q-.61)/.26),ease((q-.69)/.30)]
+ : [1,ease((q-.50)/.31),ease((q-.61)/.38)]
+const heights=drops.map(v=>v+.095*sin(PI*v)*sin(PI*v*2-PI))
 if(!smallScreen.matches){
 stage.style.setProperty('--a',ink)
 let key=[s,step,topic,part].join('/')
@@ -205,13 +206,15 @@ let labels=[[],[['Claude Code',15,63],['rollout.md',50,34],['Codex',85,63]],['De
 $('#labels').innerHTML=labels.map(([a,x,y],i)=>'<span style="left:'+x+'%;top:'+y+'%;color:'+((s===3&&i!==part)||(s===1&&i!==step)?'#bac5d3':'white')+'">'+a+'</span>').join('')
 }
 const visibility=(1-ease(1-fade))*(1-dissolve)
-$('#labels').style.opacity=forming&&index===3?ease((q-.5)/.08):visibility
-if(s===2){
+const assembling=forming&&index===l+1
+$('#labels').style.opacity=assembling?ease((q-.5)/.08):visibility
+if(s===2||s===3){
  const items=$('#labels').children
- ;[middle,bottom].forEach((v,i)=>{
-  items[i+1].style.opacity=ease((v-.36)/.57)
-  items[i+1].style.top=(19+30*(i+1)*v)+'%'
- })
+ for(let i=1;i<items.length;i++){
+  const v=assembling?heights[i]:1
+  items[i].style.opacity=ease((v-.38)/.55)
+  items[i].style.top=((s===2?19:20.5)+(s===2?30:19.7)*i*v)+'%'
+ }
 }
 $('#legend').style.opacity=visibility;$('#track').style.opacity=(1-opening)*(1-exit);$('#track i').style.width=(p*19+5)+'%'
 }
@@ -219,11 +222,11 @@ g.globalCompositeOperation='lighter'
 let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.addColorStop(1,'transparent');g.fillStyle=bloom;g.globalAlpha=.145*(1-dissolve);g.fillRect(-.5,-.5,1,1)
 g.fillStyle=ink
 for(let j=0;j<stars.length;j+=3){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b*(1-exit);g.fillRect(x,y,.0017,.0017)}
-renderStrands(l,q,phase,dissolve,s,middle,bottom,exit)
+renderStrands(l,q,phase,dissolve,s,drops,heights,exit)
 scatter(dissolve,exit)
 }
-function renderStrands(l,q,phase,dissolve,s,middle,bottom,exit){
- const entry=l===2
+function renderStrands(l,q,phase,dissolve,s,drops,heights,exit){
+ const entry=l===2||l===3
  const blend=entry?ease(phase):q
  const twist=sin(PI*blend)
  const turn=.86*opening*opening+angle*(l===0?1-blend:l===4?blend:0)+.48*twist
@@ -235,13 +238,13 @@ function renderStrands(l,q,phase,dissolve,s,middle,bottom,exit){
   // Keep representatives of every layer and branch at all zoom levels.
   if(compact && (i+Math.floor(i/12))%3!==0)continue
   const {arr,k,h,power,xy}=rails[i],A=arr[l],B=arr[l+1]
-  const fall=h===1?middle:bottom
-  const drop=entry&&h!==0?fall:1
-  const cap=entry&&h!==0?rails[i-h].arr[3]:B
-  const spring=drop+.095*sin(PI*drop)*sin(PI*drop*2-PI)
+  const layer=l===3?k:h
+  const drop=entry?drops[layer]:1
+  const cap=entry?rails[i-layer].arr[l+1]:B
+  const spring=entry?heights[layer]:1
   const arch=l===3?q:l===4?1-q:0
   const weight=mix(1,k===part?1.45:.48,arch)
-  const emergence=entry&&h!==0?1-blend*(1-ease(drop*3)):1
+  const emergence=entry&&layer!==0?1-blend*(1-ease(drop*3)):1
   const strength=(1-opening**3)*(1-ease(exit/.85))*power*(compact?1.95:1)*weight*emergence*(1-.94*dissolve)
   for(let j=0;j<=3*M;j+=compact?9:3){
    const x=mix(A[j],mix(cap[j],B[j],drop),blend)
@@ -312,22 +315,23 @@ function coverMotion(){
  let p=0
  // Measure a full-shape interval separately from each text transition.
  // The capabilities section gets a longer hold for its three-layer sphere.
- const hold=anchors.map((_,i)=>h*(chapters[i].id==='features' ? .215 : .115))
+ const hold=anchors.map((_,i)=>h*(i===3||i===4 ? .215 : .115))
  for(let i=1;i<anchors.length;i++){
   const start=anchors[i-1]+hold[i-1],end=anchors[i]-hold[i]
   p+=ease((center-start)/Math.max(1,end-start))
  }
  if(paused)p=Math.round(p)
- // Time the two drops to the opening below the capabilities copy.
- if(!paused&&p>2&&p<3){
-  const start=anchors[2]+hold[2],end=anchors[3]-hold[3]
+ // Reserve the end of each layered transition for the staggered reveal.
+ const from=Math.floor(p),layered=from===2||from===3
+ if(!paused&&layered){
+  const start=anchors[from]+hold[from],end=anchors[from+1]-hold[from+1]
   const cap=end-Math.min(h*.32,(end-start)*.45)
-  p=2+(center<cap ? .53*ease((center-start)/(cap-start)):.53+.47*cl((center-cap)/(end-cap)))
+  p=from+(center<cap ? .53*ease((center-start)/(cap-start)):.53+.47*cl((center-cap)/(end-cap)))
  }
- const offset=anchors[p>=2&&p<3?(p<2.265?2:3):Math.round(p)]-center
- // Spread the particles behind the text before the next shape assembles.
- const depth=paused?0:sin(PI*(p>=2&&p<3?cl((p-2)/.53):p))**2
- const dy=Math.max(-h*.24,Math.min(h*(p>2.265&&p<3 ? .48:.24),offset))*(1-depth)
+ const phase=layered?cl((p-from)/.53):p-from
+ const offset=anchors[from+Math.round(phase)]-center
+ const depth=paused?0:sin(PI*phase)**2
+ const dy=Math.max(-h*.24,Math.min(h*(layered&&phase>.5 ? .48:.24),offset))*(1-depth)
  const scale=paused ? .78 : .86+.18*depth
  const follow=p>4.5?-stage.getBoundingClientRect().top*(1-depth):0
  space.style.transform='translate3d(0,'+(dy+follow)+'px,0) scale('+scale+')'
@@ -369,7 +373,7 @@ function stopCurrents(){
  if(currents.childElementCount)currents.replaceChildren()
 }
 function startCurrents(){
- if(!budget||paused||opening||document.hidden||editing||exitProgress()>0||Math.abs(nowP-Math.round(nowP))>.13)return
+ if((nowP>2&&nowP<4&&nowP%1>.8)||!budget||paused||opening||document.hidden||editing||exitProgress()>0||Math.abs(nowP-Math.round(nowP))>.13)return
  if(!currents.animate||!projection||currents.childElementCount)return
  const w=space.clientWidth
  if(!w||stage.getBoundingClientRect().bottom<0)return
