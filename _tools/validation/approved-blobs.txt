@@ -23,3 +23,6 @@ d8e1f8e6e3b6f4fbfe809fa000fb3f63059dfab3  _index.md  (empty starter, reviewed 20
 55d2b7ebba90d14a72fe23704cd2d3e6841f30f7  _branding/handoff-still.png
 03419426ffe414f3460129c78b8712100d0227c1  _branding/handoff.gif
 34074393bca8e59fc759d115a93174e5cd6dab84  _branding/orbit-ice.png
+8c73706d6ebeab9982b8a90fa4ba6bdc33752aae  _branding/handoff-still.png
+6ffba31cd5cbda91d8a1f5e1f4356105565aca79  _branding/handoff.gif
+190270d41dd1b4fbe7bcd099ee144e2589b57844  _branding/orbit-ice.png
