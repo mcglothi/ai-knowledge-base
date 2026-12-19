@@ -122,7 +122,7 @@ function layoutSky(){
  lastPaint=''
  invalidate()
 }
-function scatter(amount){
+function scatter(amount,exit){
  sky.setTransform(ratio,0,0,ratio,0,0)
  sky.globalCompositeOperation="source-over"
  if(!amount)return
@@ -136,7 +136,7 @@ function scatter(amount){
   const px=mix(ox+rail.xy[n]*rect.width,(x*1.22-.11)*fieldWidth,t)
   const py=mix(oy+rail.xy[n+1]*rect.height,(y*1.22-.11)*fieldHeight,t)
   const swirl=sin(t*PI)*rect.width*.14
-  sky.globalAlpha=t*(.38+size*60)*(1-.46*t)
+  sky.globalAlpha=(1-ease((exit-.74)/.26))*t*(.38+size*60)*(1-.46*t)
   const w=size*Math.min(600,rect.width)*(compact?1.2:1)
   sky.fillRect(px+swirl*(y-.5),py-swirl*(x-.5),w,w)
  }
@@ -159,7 +159,14 @@ return paused?Math.round(p):p}
 function dot(x,y,r){
 let grad=g.createRadialGradient(x,y,0,x,y,r*7);grad.addColorStop(0,'white');grad.addColorStop(.16,ink);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.globalAlpha=.85;g.fillRect(x-r*7,y-r*7,r*14,r*14);g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,2*PI);g.fillStyle='white';g.fill()}
 let projection
-function draw(progress=position()){
+// The last orbit has no successor. Release its points into the page
+// as the documentation comes into view, leaving the quiet sky behind.
+function exitProgress(){
+ if(paused)return 0
+ const edge=$('#library').getBoundingClientRect().top/stage.clientHeight
+ return cl(((smallScreen.matches ? .69:.98)-edge)/(smallScreen.matches ? .43:.55))
+}
+function draw(progress=position(),exit=0){
  projection={rect:cv.getBoundingClientRect(),field:mist.getBoundingClientRect()}
  const {rect,field}=projection
 
@@ -174,7 +181,7 @@ ink='rgb('+clr+')'
 // surfaces start at that same cap, then drop with a slight settling motion.
 const forming=l===2
 const phase=forming?cl(q/.53):q
-const dissolve=paused?0:ease(sin(PI*phase))
+const dissolve=paused?0:Math.max(ease(sin(PI*phase)),ease(exit/.85))
 const middle=forming?ease((q-.50)/.31):1
 const bottom=forming?ease((q-.61)/.38):1
 if(!smallScreen.matches){
@@ -185,7 +192,7 @@ prevKey=key;cv.style.cursor=[0,5].includes(s)?'grab':[2,4].includes(s)?'default'
 let labels=[[],[['Claude Code',15,63],['rollout.md',50,34],['Codex',85,63]],['Decisions','Sessions','History'].map((a,i)=>[a,50,19+i*30]),['Markdown','Git','Search','Agents'].map((a,i)=>[a,50,20.5+i*19.7]),[],[]][s]
 $('#labels').innerHTML=labels.map(([a,x,y],i)=>'<span style="left:'+x+'%;top:'+y+'%;color:'+((s===3&&i!==part)||(s===1&&i!==step)?'#bac5d3':'white')+'">'+a+'</span>').join('')
 }
-const visibility=1-ease(1-fade)
+const visibility=(1-ease(1-fade))*(1-dissolve)
 $('#labels').style.opacity=forming&&index===3?ease((q-.5)/.08):visibility
 if(s===2){
  const items=$('#labels').children
@@ -194,16 +201,16 @@ if(s===2){
   items[i+1].style.top=(19+30*(i+1)*v)+'%'
  })
 }
-$('#legend').style.opacity=visibility;$('#track i').style.width=(p*19+5)+'%'
+$('#legend').style.opacity=visibility;$('#track').style.opacity=1-exit;$('#track i').style.width=(p*19+5)+'%'
 }
 g.globalCompositeOperation='lighter'
 let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.addColorStop(1,'transparent');g.fillStyle=bloom;g.globalAlpha=.145*(1-dissolve);g.fillRect(-.5,-.5,1,1)
 g.fillStyle=ink
-for(let j=0;j<stars.length;j+=3){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
-renderStrands(l,q,phase,dissolve,s,middle,bottom)
-scatter(dissolve)
+for(let j=0;j<stars.length;j+=3){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b*(1-exit);g.fillRect(x,y,.0017,.0017)}
+renderStrands(l,q,phase,dissolve,s,middle,bottom,exit)
+scatter(dissolve,exit)
 }
-function renderStrands(l,q,phase,dissolve,s,middle,bottom){
+function renderStrands(l,q,phase,dissolve,s,middle,bottom,exit){
  const entry=l===2
  const blend=entry?ease(phase):q
  const twist=sin(PI*blend)
@@ -223,7 +230,7 @@ function renderStrands(l,q,phase,dissolve,s,middle,bottom){
   const arch=l===3?q:l===4?1-q:0
   const weight=mix(1,k===part?1.45:.48,arch)
   const emergence=entry&&h!==0?1-blend*(1-ease(drop*3)):1
-  const strength=power*(compact?1.95:1)*weight*emergence*(1-.94*dissolve)
+  const strength=(1-ease(exit/.85))*power*(compact?1.95:1)*weight*emergence*(1-.94*dissolve)
   for(let j=0;j<=3*M;j+=compact?9:3){
    const x=mix(A[j],mix(cap[j],B[j],drop),blend)
    const y=mix(A[j+1],mix(cap[j+1],B[j+1],spring),blend)
@@ -240,7 +247,7 @@ function renderStrands(l,q,phase,dissolve,s,middle,bottom){
    g.stroke()
   }
  }
- const accent=1-ease(Math.min(q,1-q)*3)
+ const accent=(1-ease(Math.min(q,1-q)*3))*(1-dissolve)
  if(!accent)return
  if(s===0||s===5){g.lineWidth=.00085;g.globalAlpha=.23*accent;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,.476,.19+i*.042,-.44+i*.12,0,2*PI);g.stroke()}}
  if(s===1)dot((step-1)*.45,step===1?.048:-.048,.008*accent)
@@ -293,19 +300,21 @@ function coverMotion(){
  const depth=paused?0:sin(PI*(p>=2&&p<3?cl((p-2)/.53):p))**2
  const dy=Math.max(-h*.24,Math.min(h*(p>2.265&&p<3 ? .48:.24),offset))*(1-depth)
  const scale=paused ? .78 : .86+.18*depth
- space.style.transform='translate3d(0,'+dy+'px,0) scale('+scale+')'
+ const follow=p>4.5?-stage.getBoundingClientRect().top*(1-depth):0
+ space.style.transform='translate3d(0,'+(dy+follow)+'px,0) scale('+scale+')'
  space.style.opacity=1-.12*depth
- const id=[Math.round(dy),Math.round(p*210),step,part,paused].join('/')
+ const exit=exitProgress()
+ const id=[exit,Math.round(dy),Math.round(p*210),step,part,paused].join('/')
  if(id===lastPaint)return
  lastPaint=id
- draw(p)
+ draw(p,exit)
 }
 function paintPage(){
  if(smallScreen.matches){coverMotion();return}
- let p=position(),id=[p,angle,step,part,paused].join('/')
+ let p=position(),exit=exitProgress(),id=[exit,p,angle,step,part,paused].join('/')
  if(id===lastPaint)return
  lastPaint=id
- draw(p)
+ draw(p,exit)
 }
 function adaptLayout(){
  lastPaint=''
