@@ -18,7 +18,7 @@ header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-h
 @media(min-width:901px){#scene{height:96svh;top:2svh}}
 
 @media(max-width:679px){
- main{isolation:isolate;position:relative;--orbit-gap:clamp(205px,33svh,320px)}
+ main{isolation:isolate;position:relative;--orbit-gap:clamp(226px,36svh,350px)}
  #scene{display:grid;place-items:center;position:sticky;top:0;height:100svh;margin:0 -6vw -100svh;padding:0;overflow:clip;z-index:0;background:none}
  #space{width:min(100vw,66svh);will-change:transform,opacity}
  #space canvas{pointer-events:none;touch-action:auto}
@@ -29,6 +29,7 @@ header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-h
  header{padding:clamp(36px,6svh,72px) 0 24px;margin-bottom:clamp(280px,42svh,410px)}
  #chapters h2{margin-bottom:20px}
  #chapters>section{scroll-margin-top:24px}
+ #chapters>#features{margin-bottom:calc(min(100vw,66svh) * .78 + 88px)}
  #chapters>section:last-child{margin-bottom:calc(var(--orbit-gap) + 38px)}
  #library{z-index:1}
 }
@@ -74,6 +75,24 @@ arr[5].set([x,y*.94-z*.34,z*.94+y*.34],3*j)
 }
 rails.push({arr:[arr[0],arr[4],arr[1],arr[2],arr[3],arr[5]],power:.082+.5*rand()**3,k,h})}
 let stars=Array.from({length:740},()=>[rand()-.5,rand()-.5,rand()])
+// Stable strand samples make the scatter reversible, even on fast swipes.
+const dust=Array.from({length:1440},(_,i)=>{
+ const theta=rand()*2*PI,r=.47*Math.sqrt(rand())
+ return {rail:rails[i%N],n:3*Math.floor(rand()*M),x:r*cos(theta),y:r*sin(theta),delay:rand()*.38,size:.002+rand()**3*.004}
+})
+function scatter(l,q,amount){
+ g.fillStyle=ink
+ const phase=(q-.5)*.68,c=cos(phase),a=sin(phase)
+ for(let i=0;i<dust.length;i++){
+  const {rail,n,x,y,delay,size}=dust[i]
+  const t=ease((amount-delay)/(1-delay))
+  if(t===0)continue
+  const A=rail.arr[l],B=rail.arr[l+1],d=1+.2*mix(A[n+2],B[n+2],q)
+  const px=mix(d*mix(A[n],B[n],q),x*c-y*a,t),py=mix(d*mix(A[n+1],B[n+1],q),x*a+y*c,t)
+  g.globalAlpha=t*(.54+size*70)
+  g.fillRect(px,py,size,size)
+ }
+}
 let dirty=true,last=0,nowP=0,scene=-1,prevKey='',ink,points=new Float32Array((M+1)*3)
 function invalidate(){if(!dirty){dirty=true;requestAnimationFrame(frame)}}
 let moving=false,settleTimer,lastPaint=''
@@ -106,12 +125,15 @@ let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.
 g.fillStyle=ink
 for(let j=0;j<stars.length;j+=moving?5:1){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
 g.strokeStyle=ink
+const dissolve=smallScreen.matches&&!paused?ease((sin(PI*q)-.04)/.84):0
+if(dissolve>0)scatter(l,q,dissolve)
+if(dissolve>=1)return
 let turn=angle*(s===0||s===5?fade:0)+.54*sin(q*PI),c=cos(turn),a=sin(turn)
 // During touch scrolling sample every third strand. The step is coprime
 // to the four architecture layers so all layers stay visible.
 g.lineWidth=moving ? .0027 : .00156
 for(let i=0;i<N;i+=moving?3:1){
-let {arr,k,power}=rails[i],A=arr[l],B=arr[l+1],strength=power*(moving?1.7:1)
+let {arr,k,power}=rails[i],A=arr[l],B=arr[l+1],strength=(1-dissolve)*power*(moving?1.7:1)
 if(s===3)strength*=mix(1,k===(s===3?part:topic)?1.45:.48,fade)
 for(let j=0;j<=3*M;j+=moving?6:3){
 let x=mix(A[j],B[j],q),y=mix(A[j+1],B[j+1],q),z=mix(A[j+2],B[j+2],q)
@@ -122,7 +144,7 @@ for(let j=0;j<M;j+=span){
 let m=j*3;g.beginPath();g.moveTo(points[m],points[m+1])
 for(let n=m+(moving?6:3);n<=m+span*3;n+=moving?6:3)g.lineTo(points[n],points[n+1])
 g.globalAlpha=cl(strength*(1.04+points[m+(moving?80:27)]*1.37)*(1+.32*sin(j*.13+i*.22+p*4)));g.stroke()}
-if(i%21===0&&(!paused||s===0||s===5)){
+if(dissolve<.38&&i%21===0&&(!paused||s===0||s===5)){
 let stride=moving?2:1,n=3*stride*Math.floor(((i*.149+p*.91)%1)*M/stride)
 dot(points[n],points[n+1],.0028)}
 }
@@ -166,17 +188,22 @@ function coverMotion(){
  const anchors=boxes.map((r,i)=>(r.bottom+(boxes[i+1]?.top??$('#chapters').getBoundingClientRect().bottom))/2)
  const center=h*.51
  let p=0
- for(let i=1;i<anchors.length;i++)p+=ease((center-anchors[i-1])/(anchors[i]-anchors[i-1]))
+ // Measure a full-shape interval separately from each text transition.
+ // The capabilities section gets a longer hold for its three-layer sphere.
+ const hold=anchors.map((_,i)=>h*(chapters[i].id==='features' ? .215 : .115))
+ for(let i=1;i<anchors.length;i++){
+  const start=anchors[i-1]+hold[i-1],end=anchors[i]-hold[i]
+  p+=ease((center-start)/Math.max(1,end-start))
+ }
  if(paused)p=Math.round(p)
  const offset=anchors[Math.round(p)]-center
- // Keep the object on axis. It recedes behind the copy midway between
- // two openings and comes forward as the next opening reaches center.
+ // Spread the particles behind the text before the next shape assembles.
  const depth=paused?0:sin(PI*p)**2
  const dy=Math.max(-h*.24,Math.min(h*.24,offset))*(1-depth)
- const scale=paused ? .78 : .86-.46*depth
+ const scale=paused ? .78 : .86+.18*depth
  space.style.transform='translate3d(0,'+dy+'px,0) scale('+scale+')'
- space.style.opacity=1-.47*depth
- const fast=moving&&!paused
+ space.style.opacity=1-.12*depth
+ const fast=moving&&!paused&&!Number.isInteger(p)
  const id=[Math.round(p*210),step,part,cv.width,paused,fast].join('/')
  if(id===lastPaint)return
  lastPaint=id
