@@ -38,7 +38,7 @@ cd AIKB</pre><button id=copy>Copy commands</button><h3>2. Connect your first too
 <section id="faq"><div><small>10 / FAQ</small><h2>Before <em>you start.</em></h2><p>Practical answers for your first project.</p></div><div><details><summary>Is AIKB free?</summary><p>Yes. The template is available under the <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/LICENSE">MIT license</a>. Your assistant, model or hosting provider may charge separately.</p></details><details><summary>Do I need GitHub?</summary><p>The guided setup uses a private GitHub repository. Local work uses files and Git. If you choose another remote, check any GitHub-dependent integrations and update workflows.</p></details><details><summary>Does my information leave my computer?</summary><p>It can. Pushing commits sends them to the remote you choose. Connected AI tools may also send context to their model providers. Check both before adding sensitive material.</p></details><details><summary>Can I use my existing notes?</summary><p>Start with a copy of one non-sensitive Markdown file in a project folder. Ask your tool to locate it and quote the relevant passage before migrating more.</p></details><details><summary>How is this different from built-in memory?</summary><p>Built-in memory is convenient inside one assistant. AIKB gives multiple configured tools a shared project record that you can inspect outside any chat.</p></details><details><summary>Can a team use it?</summary><p>Yes, with a shared repository and agreed permissions. Start with a single project, assign a reviewer and test the handoff from another authorized account.</p></details><details><summary>What happens if I switch providers?</summary><p>Your saved files stay in your repository. Connect the new assistant and test recall. Chat history you never saved will not appear automatically.</p></details><details><summary>What do I need to maintain?</summary><p>Review proposed changes, sync machines and check that sessions are saving correctly. Optional indexing and automatic closeout add setup. See the <a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/operator-loop.md">daily workflow</a>.</p></details></div></section><section id="guides"><div><small>11 / Documentation</small><h2>Keep <em>exploring.</em></h2><p>Bringing AIKB to your organization? Try one shared project with sample data before expanding access.</p></div><div class=guides><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Installation <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/windows-wsl.md">Windows & WSL <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/operator-loop.md">Daily workflow <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/search-setup.md">Search <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/mcp-setup.md">MCP configuration <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/agent-im.md">Agent handoffs <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/stop-hook-setup.md">Automatic closeout <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/secrets-management.md">Secrets management <span>↗</span></a></div></section></div><footer><a class=logo href="#"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(-42 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(78 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(18 24 24)"/></svg>AIKB</a><a href="https://github.com/mcglothi/ai-knowledge-base">Source ↗</a><a href="https://github.com/mcglothi/ai-knowledge-base/issues">Issues & feedback ↗</a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/LICENSE">MIT license ↗</a><a href="#">Back to top ↑</a></footer><script>const $=s=>document.querySelector(s),buttons=(s,f)=>{let all=[...document.querySelectorAll(s)];let select=i=>{all.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));f(i)};all.forEach((b,i)=>b.onclick=()=>select(i));return select}
 let step=0,show=buttons('#steps button',i=>{step=i;let [a,b,c]=[['Friday · Claude Code','You  /  Remember that we agreed on a 30-day pilot. Review feedback before expanding.','Ask Claude Code to save the decision in rollout.md before wrapping up.'],['Your repository · Git','$ git grep -n pilot\nrollout.md:1:Use a 30-day pilot. Review feedback before expanding.\n\n$ git log --format=%s -- rollout.md\nRecord pilot decision','The decision is now in a file you can read, edit and share.'],['Monday · Codex','You  /  How long was the pilot?\n\nCodex  /  30 days. Review feedback before expanding. See rollout.md.','Codex has access to the same note. You can check the answer without finding the original chat.']][i];$('#stage').textContent=a;$('#screen').textContent=b;$('#caption').textContent=c;$('#next').textContent=i===2?'Replay ↺':'Next step →'});show(0);$('#next').onclick=()=>show((step+1)%3)
 $('#copy').onclick=async function(){try{await navigator.clipboard.writeText($('#start pre').textContent);this.textContent='Copied ✓'}catch{let r=document.createRange();r.selectNodeContents($('#start pre'));getSelection().removeAllRanges();getSelection().addRange(r);this.textContent='Selected · use your copy shortcut'}setTimeout(()=>this.textContent='Copy commands',2600)}
-const cv=$('canvas'),g=cv.getContext('2d'),{PI,sin,cos,pow}=Math,cl=x=>Math.min(1,Math.max(x,0)),ease=x=>cl(x)**2*(3-2*cl(x)),mix=(a,b,f)=>a+(b-a)*f
+const cv=$('canvas');let g=cv.getContext('2d');const {PI,sin,cos,pow}=Math,cl=x=>Math.min(1,Math.max(x,0)),ease=x=>cl(x)**2*(3-2*cl(x)),mix=(a,b,f)=>a+(b-a)*f
 const chapters=[...document.querySelectorAll('#chapters>header,#chapters>section')],pal=[[161,214,255],[255,180,135],[133,239,209],[189,166,255]],order=[0,3,3,2,0,1],names=['Shared memory','Project handoff','Memory layers','Inside AIKB','Scattered context','Shared memory'],topics=[...document.querySelectorAll('#compare details')],parts=[...document.querySelectorAll('#parts button')]
 let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,flow=!paused,tint=0,part=0,topic=0,angle=0,seed=3434,rand=()=>((seed=seed*16807%2147483647)/2147483647),N=168,M=216
 const rails=[]
@@ -60,7 +60,9 @@ rails.push({arr:[arr[0],arr[4],arr[1],arr[2],arr[3],arr[5]],power:.082+.5*rand()
 let stars=Array.from({length:740},()=>[rand()-.5,rand()-.5,rand()])
 let dirty=true,last=0,nowP=0,scene=-1,prevKey='',ink,points=new Float32Array((M+1)*3)
 function invalidate(){if(!dirty){dirty=true;requestAnimationFrame(frame)}}
-function size(){let s=Math.min(1450,Math.round((innerWidth<680?Math.min(innerWidth,390):cv.clientWidth)*1.8));cv.width=cv.height=s;g.setTransform(s,0,0,s,s/2,s/2);invalidate()}
+let moving=false,settleTimer,lastPaint=''
+const touch=matchMedia('(pointer:coarse)')
+function size(){let s=Math.min(1450,Math.round((innerWidth<680?Math.min(innerWidth,390):cv.clientWidth)*1.8));if(cv.width===s)return;lastPaint="";cv.width=cv.height=s;g.setTransform(s,0,0,s,s/2,s/2);invalidate()}
 new ResizeObserver(size).observe(cv);size()
 function position(){
 let mobile=innerWidth<680,mid=innerHeight*(mobile?.59:.49),p=0
@@ -70,9 +72,11 @@ p+=ease((mid-b.top+d*.46)/d)}
 return paused?Math.round(p):p}
 function dot(x,y,r){
 let grad=g.createRadialGradient(x,y,0,x,y,r*7);grad.addColorStop(0,'white');grad.addColorStop(.16,ink);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.globalAlpha=.85;g.fillRect(x-r*7,y-r*7,r*14,r*14);g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,2*PI);g.fillStyle='white';g.fill()}
-function draw(progress=position()){
+function draw(progress=position(),moving=false){
 let p=nowP=progress,l=Math.min(4,Math.floor(p)),q=p-l,index=Math.round(p),s=[0,4,1,2,3,5][index],fade=1-Math.abs(index-p)*2,clr=flow?pal[order[l]].map((a,i)=>Math.round(mix(a,pal[order[l+1]][i],q))):pal[tint]
-ink='rgb('+clr+')';document.documentElement.style.setProperty('--a',ink)
+ink='rgb('+clr+')'
+if(!smallScreen.matches){
+document.documentElement.style.setProperty('--a',ink)
 let key=[s,step,topic,part].join('/')
 if(key!==prevKey){
 prevKey=key;cv.style.cursor=[0,5].includes(s)?'grab':[2,4].includes(s)?'default':'pointer';$('#legend').textContent='0'+index+'   /   '+names[s]
@@ -80,26 +84,30 @@ let labels=[[],[['Claude Code',15,63],['rollout.md',50,34],['Codex',85,63]],['De
 $('#labels').innerHTML=labels.map(([a,x,y],i)=>'<span style="left:'+x+'%;top:'+y+'%;color:'+((s===3&&i!==part)||(s===1&&i!==step)?'#bac5d3':'white')+'">'+a+'</span>').join('')
 }
 $('#labels').style.opacity=ease((fade-.18)*2);$('#track i').style.width=(p*19+5)+'%'
+}
 g.clearRect(-.5,-.5,1,1);g.globalCompositeOperation='lighter'
 let bloom=g.createRadialGradient(0,0,0,0,0,.49);bloom.addColorStop(0,ink);bloom.addColorStop(1,'transparent');g.fillStyle=bloom;g.globalAlpha=.145;g.fillRect(-.5,-.5,1,1)
 g.fillStyle=ink
-for(let [x,y,b] of stars){g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
+for(let j=0;j<stars.length;j+=moving?5:1){let [x,y,b]=stars[j];g.globalAlpha=cl(1-2*Math.hypot(x,y))*b;g.fillRect(x,y,.0017,.0017)}
 g.strokeStyle=ink
 let turn=angle*(s===0||s===5?fade:0)+.54*sin(q*PI),c=cos(turn),a=sin(turn)
-for(let i=0;i<N;i++){
-let {arr,k,power}=rails[i],A=arr[l],B=arr[l+1],strength=power
+// During touch scrolling sample every third strand. The step is coprime
+// to the four architecture layers so all layers stay visible.
+g.lineWidth=moving ? .0027 : .00156
+for(let i=0;i<N;i+=moving?3:1){
+let {arr,k,power}=rails[i],A=arr[l],B=arr[l+1],strength=power*(moving?1.7:1)
 if(s===3)strength*=mix(1,k===(s===3?part:topic)?1.45:.48,fade)
-for(let j=0;j<=3*M;j+=3){
+for(let j=0;j<=3*M;j+=moving?6:3){
 let x=mix(A[j],B[j],q),y=mix(A[j+1],B[j+1],q),z=mix(A[j+2],B[j+2],q)
 let d=1+.2*z
 points[j]=(x*c-z*a)*d;points[j+1]=y*d;points[j+2]=x*a+z*c}
-g.lineWidth=.00156
-for(let j=0;j<M;j+=18){
+const span=moving?54:18
+for(let j=0;j<M;j+=span){
 let m=j*3;g.beginPath();g.moveTo(points[m],points[m+1])
-for(let n=m+3;n<=m+54;n+=3)g.lineTo(points[n],points[n+1])
-g.globalAlpha=cl(strength*(1.04+points[m+27]*1.37)*(1+.32*sin(j*.13+i*.22+p*4)));g.stroke()}
+for(let n=m+(moving?6:3);n<=m+span*3;n+=moving?6:3)g.lineTo(points[n],points[n+1])
+g.globalAlpha=cl(strength*(1.04+points[m+(moving?80:27)]*1.37)*(1+.32*sin(j*.13+i*.22+p*4)));g.stroke()}
 if(i%21===0&&(!paused||s===0||s===5)){
-let n=3*Math.floor(((i*.149+p*.91)%1)*M)
+let stride=moving?2:1,n=3*stride*Math.floor(((i*.149+p*.91)%1)*M/stride)
 dot(points[n],points[n+1],.0028)}
 }
 if(s===0||s===5){g.lineWidth=.00085;g.globalAlpha=.23*fade;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,.476,.19+i*.042,-.44+i*.12,0,2*PI);g.stroke()}}
@@ -108,7 +116,15 @@ if(fade>.65&&s===4)for(let i=0;i<4;i++)dot(.394,.236*(i-1.5),i===topic?.009:.003
 }
 function frame(){dirty=false;paintPage()}
 requestAnimationFrame(frame)
-window.addEventListener('scroll',invalidate,{passive:true});window.addEventListener('resize',invalidate)
+function onScroll(){
+ if(!paused&&(touch.matches||innerWidth<=900)){
+  moving=true
+  clearTimeout(settleTimer)
+  settleTimer=setTimeout(()=>{moving=false;invalidate()},145)
+ }
+ invalidate()
+}
+window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',invalidate)
 new ResizeObserver(invalidate).observe($('#chapters'))
 cv.onclick=e=>{let rect=cv.getBoundingClientRect(),y=(e.clientY-rect.top)/rect.height,x=(e.clientX-rect.left)/rect.width
 if(Math.round(nowP)===4)pick(Math.round(cl((y-.205)/.59)*3))
@@ -135,21 +151,31 @@ const panels=chapters.map((chapter,i)=>{
  return art
 })
 function paintPage(){
- if(!smallScreen.matches){draw();return}
- let H=innerHeight
+ if(!smallScreen.matches){
+  let p=position(),fast=moving&&!Number.isInteger(p),id=[p,angle,step,part,paused,fast,cv.width].join('/')
+  if(id===lastPaint)return
+  lastPaint=id
+  g=cv.getContext('2d')
+  draw(p,fast)
+  return
+ }
+ let H=innerHeight,rects=panels.map(el=>el.getBoundingClientRect())
  panels.forEach((art,i)=>{
- let r=art.getBoundingClientRect()
- if(r.bottom<0||r.top>H)return
- let center=(r.top+r.bottom)/2
- let p=paused?i:i-(i?0.84*ease((center/H-.53)/.58):0)+(i<5?.68*ease((.34-center/H)/.52):0)
- let id=[Math.round(p*180),step,part,cv.width].join('/')
- if(art.dataset.frame===id)return
- art.dataset.frame=id
- draw(p)
- art.width=art.height=cv.width
- art.getContext('2d').drawImage(cv,0,0)
- chapters[i].style.setProperty('--a',ink)
+  let r=rects[i]
+  if(r.bottom<0||r.top>H)return
+  let center=(r.top+r.bottom)/2
+  let p=paused?i:i-(i?0.84*ease((center/H-.53)/.58):0)+(i<5?.68*ease((.34-center/H)/.52):0)
+  let fast=moving&&!Number.isInteger(p)
+  let id=[Math.round(p*180),step,part,cv.width,paused,fast].join('/')
+  if(art.dataset.frame===id)return
+  art.dataset.frame=id
+  // Keep each visible canvas allocated and paint directly into it.
+  if(art.width!==cv.width||art.height!==cv.width)art.width=art.height=cv.width
+  g=art.getContext('2d')
+  g.setTransform(art.width,0,0,art.width,art.width/2,art.width/2)
+  draw(p,fast)
+  chapters[i].style.setProperty('--a',ink)
  })
 }
-smallScreen.onchange=()=>{chapters.forEach(el=>el.style.removeProperty('--a'));panels.forEach(el=>delete el.dataset.frame);size()}
+smallScreen.onchange=()=>{lastPaint="";invalidate();chapters.forEach(el=>el.style.removeProperty('--a'));panels.forEach(el=>delete el.dataset.frame);size()}
 </script></html>
