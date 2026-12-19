@@ -38,6 +38,9 @@ body,#library{background-image:var(--sky);background-size:540px 540px}
 #mist{position:absolute;inset:0 auto auto 0;height:100%;pointer-events:none;z-index:-1}
 @media(min-width:680px){#chapters{position:relative;z-index:1}}
 @media(max-width:679px){#chapters>#features{margin-bottom:calc(min(100vw,66svh) * .8 + 106px)}}
+.currents{position:absolute;inset:0;pointer-events:none}
+.currents i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:white;box-shadow:0 0 4px 1px currentColor,0 0 11px 3px currentColor}
+@media(prefers-reduced-motion:reduce){.currents{display:none}}
 </style><nav><a class=logo href="#"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(-42 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(78 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(18 24 24)"/></svg>AIKB</a><div class=row id=links><a href="#story">Demo</a><a href="#inside">How it works</a><a href="#tools">Integrations</a><a href="#compare">Compare</a><a href="#guides">Docs</a></div><button id=menu aria-controls=links aria-expanded=false>Menu</button><a class=outline href="https://github.com/mcglothi/ai-knowledge-base">GitHub ↗</a></nav><main><div id=scene aria-hidden=true><div id=space><div id=surface></div><div id=labels></div></div><div id=legend></div><div id=track><i></i></div></div><div id=chapters><header><article><small><b></b> AI Knowledge Base</small><h1>Switch tools.<br><em>Keep your place.</em></h1><p>Give your AI tools a shared memory. Keep decisions in files you control and pick up where you left off.</p><div class=row><a class=btn href="#start">Get started &nbsp; ↗</a><a href="#story"><span>▶</span> See a handoff</a></div></article>
 </header><section id=problem><small>01 / Starting over</small><h2>“Wait, didn’t we <em>decide this?”</em></h2><p>Friday’s chat has the answer. Monday’s assistant has a blank window. You remember agreeing to a pilot, but was it two weeks or a month?</p><p>AIKB gives your assistants a common place to look. Save the decision once in your project files, then ask for it from another connected tool.</p><a href="#story">Follow the decision ↓</a></section><section id=story><small>02 / Interactive example</small><h2>One decision. <em>Two sessions.</em></h2><p>Step through the handoff. The conversation is illustrative. The Git output comes from a sample repository.</p>
 <div id=steps>
@@ -275,6 +278,7 @@ function frame(now){
   }
  }
  paintPage()
+ queueCurrents()
  if(opening)invalidate()
 }
 window.addEventListener('scroll',settleOpening,{passive:true,once:true})
@@ -352,4 +356,64 @@ new ResizeObserver(layoutSky).observe(stage)
 window.addEventListener('resize',layoutSky)
 smallScreen.onchange=adaptLayout
 adaptLayout()
+// Animate a few small layers along the projected paths. Never repaint the
+// full illustration on an idle timer. Scrolling owns the renderer.
+const currents=document.createElement('div')
+currents.className='currents'
+space.prepend(currents)
+let budget=compact?2:5
+let pulseTimer,editing=false,probe=0,checked=false
+function stopCurrents(){
+ clearTimeout(pulseTimer)
+ cancelAnimationFrame(probe)
+ if(currents.childElementCount)currents.replaceChildren()
+}
+function startCurrents(){
+ if(!budget||paused||opening||document.hidden||editing||exitProgress()>0||Math.abs(nowP-Math.round(nowP))>.13)return
+ if(!currents.animate||!projection||currents.childElementCount)return
+ const w=space.clientWidth
+ if(!w||stage.getBoundingClientRect().bottom<0)return
+ const base=Math.round(nowP)
+ const total=navigator.connection?.saveData?1:budget
+ const paths=rails.filter((_,i)=>!compact||(i+Math.floor(i/12))%3===0)
+ for(let i=0;i<total;i++){
+  const {xy}=paths[(i*17+5)%paths.length]
+  const frames=[]
+  for(let j=0;j<=M;j+=3){
+   const n=j*3,t=j/M
+   const alpha=Math.min(1,t*9,(1-t)*9)*(.72+.27*cos(t*PI*4+i))
+   frames.push({transform:'translate3d('+xy[n]*w+'px,'+xy[n+1]*w+'px,0) scale('+(.8+.42*alpha)+')',opacity:alpha})
+  }
+  const light=document.createElement('i')
+  light.style.color=ink
+  currents.append(light)
+  const duration=base===0||base===5?13500+i*610:7600+i*750
+  light.animate(frames,{duration,iterations:Infinity,delay:-duration*(.14+i/total)})
+ }
+ // Sample only the first uninterrupted second of idle motion.
+ // A struggling device gets a single light or a static illustration.
+ if(!checked){
+  let start=0,last=0,slow=0
+  function sample(t){
+   if(!start)start=t
+   if(last&&t-last>25)slow++
+   last=t
+   if(t-start<1000){probe=requestAnimationFrame(sample);return}
+   checked=true
+   if(slow>=5){
+    budget=slow>=12?0:1
+    while(currents.childElementCount>budget)currents.lastChild.remove()
+   }
+  }
+  probe=requestAnimationFrame(sample)
+ }
+}
+function queueCurrents(){
+ stopCurrents()
+ if(!paused&&!opening&&!document.hidden&&!editing)
+  pulseTimer=setTimeout(startCurrents,280)
+}
+document.addEventListener('visibilitychange',queueCurrents)
+cv.addEventListener('pointerdown',()=>{editing=true;stopCurrents()})
+cv.addEventListener('lostpointercapture',()=>{editing=false;queueCurrents()})
 </script></html>
