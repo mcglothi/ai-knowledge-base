@@ -8,16 +8,26 @@
 
 ## Quick start
 
-Create a **private** copy using the [GitHub template](https://github.com/mcglothi/ai-knowledge-base/generate), then clone it. If you already use the GitHub CLI, these commands do both.
+Choose one setup path. On Windows, start with the [WSL guide](docs/windows-wsl.md).
+
+### Set up with an agent
+
+Paste this into Claude Code, Codex CLI or another agent with GitHub and terminal access. Review the settings it proposes.
+
+```text
+Read https://github.com/mcglothi/ai-knowledge-base#readme and help me set up AIKB. Check for an existing setup first. If I’m starting fresh, create a private AIKB repo from the template and clone it. Follow the onboarding guide in my copy, ask which tools I use and show me the configuration before applying it. Then help me test recall.
+```
+
+### Install manually
+
+With Git and an authenticated GitHub CLI, run these commands and follow the installer prompts.
 
 ```bash
 gh repo create AIKB --template mcglothi/ai-knowledge-base --private --clone
-cd AIKB
+cd AIKB && chmod +x install.sh && ./install.sh
 ```
 
-Open the private clone in Claude Code or Codex CLI and say **“Set up my AIKB.”** Check the repository and review the proposed configuration before adding personal information.
-
-For other tools or manual setup, follow the [installation guide](docs/getting-started.md). On Windows, start with [WSL setup](docs/windows-wsl.md).
+Follow the [setup guide](docs/getting-started.md) to finish connecting your first tool. You can also [create a private copy on GitHub](https://github.com/mcglothi/ai-knowledge-base/generate) and clone it yourself.
 
 ## Try a handoff
 
