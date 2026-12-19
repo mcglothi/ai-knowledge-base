@@ -14,7 +14,7 @@ body{padding-bottom:0}nav{position:relative;z-index:6}#menu{display:none}#scene{
 @media(min-width:680px) and (max-width:900px){
 main{display:grid;grid-template-columns:51% 49%}#chapters{width:100%;grid-area:1/1}#scene{grid-area:1/2;width:103%;margin:0 0 0 3%;align-self:start;height:100svh;top:0;padding:0;background:none;overflow:visible;float:none;z-index:0}#space{width:min(100%,78svh)}#legend{display:block}#labels{display:block}header{min-height:calc(100svh - 70px);width:110%;padding:45px 0}h1{font-size:6.3vw}h2{font-size:5.4vw}#chapters>section{min-height:90svh;padding:70px 0}#steps button{font-size:13px}.row{gap:14px}#steps small{letter-spacing:0}html{scroll-padding-top:5vh}#library section{scroll-margin-top:0}}
 @media(max-width:679px){
-#scene{display:none}.inlineOrbit{display:block;position:static;width:min(100%,330px);height:auto;aspect-ratio:1;margin:2px auto 18px;pointer-events:none}header .inlineOrbit{margin:24px auto 0;width:min(100%,360px)}header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-height:0;scroll-margin:0;display:block}#library section{scroll-margin:0}html{scroll-padding-top:0}#chapters h2{margin:14px 0 8px}#chapters .caps h3{margin-top:28px}#chapters h1{font-size:min(12vw,72px)}#chapters>section p{max-width:none}article{width:100%}}
+#scene{display:none}.inlineOrbit{display:block;contain:strict;position:static;width:min(100%,330px);height:auto;aspect-ratio:1;margin:2px auto 18px;pointer-events:none}header .inlineOrbit{margin:24px auto 0;width:min(100%,360px)}header{min-height:0;padding:clamp(35px,6svh,62px) 0 25px}#chapters>section{min-height:0;scroll-margin:0;display:block}#library section{scroll-margin:0}html{scroll-padding-top:0}#chapters h2{margin:14px 0 8px}#chapters .caps h3{margin-top:28px}#chapters h1{font-size:min(12vw,72px)}#chapters>section p{max-width:none}article{width:100%}}
 @media(min-width:901px){#scene{height:96svh;top:2svh}}
 </style><nav><a class=logo href="#"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(-42 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(78 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(18 24 24)"/></svg>AIKB</a><div class=row id=links><a href="#story">Demo</a><a href="#inside">How it works</a><a href="#tools">Integrations</a><a href="#compare">Compare</a><a href="#guides">Docs</a></div><button id=menu aria-controls=links aria-expanded=false>Menu</button><a class=outline href="https://github.com/mcglothi/ai-knowledge-base">GitHub ↗</a></nav><main><div id=scene aria-hidden=true><div id=space><canvas></canvas><div id=labels></div></div><div id=legend></div><div id=track><i></i></div></div><div id=chapters><header><article><small><b></b> AI Knowledge Base</small><h1>Switch tools.<br><em>Keep your place.</em></h1><p>Give your AI tools a shared memory. Keep decisions in files you control and pick up where you left off.</p><div class=row><a class=btn href="#start">Get started &nbsp; ↗</a><a href="#story"><span>▶</span> See a handoff</a></div></article>
 </header><section id=problem><small>01 / Starting over</small><h2>“Wait, didn’t we <em>decide this?”</em></h2><p>Friday’s chat has the answer. Monday’s assistant has a blank window. You remember agreeing to a pilot, but was it two weeks or a month?</p><p>AIKB gives your assistants a common place to look. Save the decision once in your project files, then ask for it from another connected tool.</p><a href="#story">Follow the decision ↓</a></section><section id=story><small>02 / Interactive example</small><h2>One decision. <em>Two sessions.</em></h2><p>Step through the handoff. The conversation is illustrative. The Git output comes from a sample repository.</p>
@@ -150,6 +150,22 @@ const panels=chapters.map((chapter,i)=>{
  else chapter.querySelector('article').append(art)
  return art
 })
+// Prepare each inline canvas shortly before it reaches the cover display.
+// Keep text colors stable while the artwork blends between chapters.
+function coverMotion(art,i,r,H){
+ if(r.bottom < -140 || r.top > H+140)return
+ const center=(r.top+r.bottom)/2
+ const p=paused?i:i-(i?0.84*ease((center/H-.53)/.58):0)+(i<5?.68*ease((.34-center/H)/.52):0)
+ const fast=moving&&!paused
+ const id=[Math.round(p*180),step,part,cv.width,paused,fast].join('/')
+ if(art.dataset.frame===id)return
+ art.dataset.frame=id
+ if(art.width!==cv.width||art.height!==cv.width)art.width=art.height=cv.width
+ g=art.getContext('2d')
+ g.setTransform(art.width,0,0,art.width,art.width/2,art.width/2)
+ draw(p,fast)
+ chapters[i].style.setProperty('--a','rgb('+pal[flow?order[i]:tint]+')')
+}
 function paintPage(){
  if(!smallScreen.matches){
   let p=position(),fast=moving&&!Number.isInteger(p),id=[p,angle,step,part,paused,fast,cv.width].join('/')
@@ -159,23 +175,8 @@ function paintPage(){
   draw(p,fast)
   return
  }
- let H=innerHeight,rects=panels.map(el=>el.getBoundingClientRect())
- panels.forEach((art,i)=>{
-  let r=rects[i]
-  if(r.bottom<0||r.top>H)return
-  let center=(r.top+r.bottom)/2
-  let p=paused?i:i-(i?0.84*ease((center/H-.53)/.58):0)+(i<5?.68*ease((.34-center/H)/.52):0)
-  let fast=moving&&!Number.isInteger(p)
-  let id=[Math.round(p*180),step,part,cv.width,paused,fast].join('/')
-  if(art.dataset.frame===id)return
-  art.dataset.frame=id
-  // Keep each visible canvas allocated and paint directly into it.
-  if(art.width!==cv.width||art.height!==cv.width)art.width=art.height=cv.width
-  g=art.getContext('2d')
-  g.setTransform(art.width,0,0,art.width,art.width/2,art.width/2)
-  draw(p,fast)
-  chapters[i].style.setProperty('--a',ink)
- })
+ const H=innerHeight,rects=panels.map(el=>el.getBoundingClientRect())
+ panels.forEach((art,i)=>coverMotion(art,i,rects[i],H))
 }
 smallScreen.onchange=()=>{lastPaint="";invalidate();chapters.forEach(el=>el.style.removeProperty('--a'));panels.forEach(el=>delete el.dataset.frame);size()}
 </script></html>
