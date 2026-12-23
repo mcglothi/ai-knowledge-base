@@ -8,4 +8,6 @@ updates:
     directory: /_tools/aikb-search
     schedule:
       interval: monthly
-    open-pull-requests-limit: 3
+    # requirements.txt lists minimum versions, so routine updates would only raise
+    # them and drop older Pythons. 0 stops those; security updates still arrive.
+    open-pull-requests-limit: 0

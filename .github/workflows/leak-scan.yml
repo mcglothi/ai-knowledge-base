@@ -13,7 +13,8 @@ name: Leak scan
 # the log. It is passed to pushes and to pull requests from branches of this repo
 # (only maintainers can create those, so a PR cannot swap in a scanner that leaks
 # it). Fork PRs never receive secrets: they run the email, path and blob checks,
-# and the denylist runs again when the maintainer merges.
+# and the denylist runs again when the maintainer merges. GitHub also withholds
+# secrets from runs that Dependabot starts, so those are treated the same way.
 
 on:
   push:
@@ -27,7 +28,7 @@ jobs:
     if: github.repository == 'mcglothi/ai-knowledge-base' && github.event.deleted != true
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -36,7 +37,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
           PUBLIC_DENYLIST_B64: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.PUBLIC_DENYLIST_REGEX_B64 || '' }}
         run: |
           if [ "$SAME_REPO" = "true" ]; then
@@ -52,10 +53,12 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
           FORCED: ${{ github.event.forced }}
+          # Never relaxed on main.
+          NEED: ${{ (github.actor != 'dependabot[bot]' || github.ref == 'refs/heads/main') && '--require-denylist' || '' }}
         run: |
           # New branch, force-push or rewritten history: scan everything reachable.
           if [ "$FORCED" = "true" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            python3 _tools/validation/leak_scan.py --all "$AFTER" --require-denylist
+            python3 _tools/validation/leak_scan.py --all "$AFTER" $NEED
           else
-            python3 _tools/validation/leak_scan.py --range "$BEFORE..$AFTER" --require-denylist
+            python3 _tools/validation/leak_scan.py --range "$BEFORE..$AFTER" $NEED
           fi
