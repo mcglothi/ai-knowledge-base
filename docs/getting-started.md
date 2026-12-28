@@ -122,6 +122,13 @@ AIKB asks before it saves text that looks like a password or a key, because memo
 - **Your assistants' instructions:** If they still hold 1.x instructions that stopped working, **Assistants** says so at the top. **Use the suggested changes** takes them out, **Review the details** shows the exact lines first, and **Put the lines back** returns them.
 - **Where things are:** Your 1.x notes are under **Notes**. **Memories** starts empty and holds what you save from now on. Suggestions you never reviewed in 1.x are not shown, so review the ones you want first.
 - **How to go back:** Open **Sync and backup**, expand **Git setup and checks**, and select **Go back to AIKB 1.x**. AIKB previews the change and returns the repository to 1.x in one reversible commit so other computers can follow normally.
+- **If you can't use the app or the backup:** Your last 1.x version is still in your private repository. On GitHub, open **Commits**, find **Upgrade AIKB to 2.0** and open the commit just before it. To get a separate copy of that version, with nothing else changed:
+  ```bash
+  git clone YOUR_REPOSITORY_ADDRESS AIKB-1x
+  cd AIKB-1x
+  git switch -c aikb-1x "$(git log --grep='^Upgrade AIKB to 2.0$' -1 --format=%P)"
+  ```
+  This only holds what was saved in Git before the upgrade. Unsaved changes stay in your folder.
 
 ## 8. Updating and uninstalling
 
