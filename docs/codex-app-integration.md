@@ -1,5 +1,7 @@
 # Codex App AIKB Integration
 
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 **Status:** Optional local integration
 
 ## Source of Truth

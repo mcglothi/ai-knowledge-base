@@ -1,4 +1,7 @@
 # Agent IM (Inbox + Archive)
+
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 **Last Updated:** 2026-04-21
 File-based push channel for cross-agent coordination. Mind-meld pulls context; IM pushes it.
 Storage: `_runtime/im/` · Schema: `_runtime/schemas/im-message.schema.json`

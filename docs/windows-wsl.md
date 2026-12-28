@@ -1,5 +1,7 @@
 # AIKB on Windows — WSL Setup
 
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 AIKB uses standard Unix tooling (bash, git, python3). On Windows, these run inside
 WSL (Windows Subsystem for Linux) — a full Linux environment built into Windows 10/11.
 

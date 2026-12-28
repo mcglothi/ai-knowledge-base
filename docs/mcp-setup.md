@@ -1,4 +1,7 @@
 # MCP Server Setup
+
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 **Last Updated:** 2026-04-21
 GitHub MCP server gives agents direct repo access — useful without a local AIKB clone.
 

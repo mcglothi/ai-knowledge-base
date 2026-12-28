@@ -1,5 +1,7 @@
 # Search Setup
 
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 **Summary:** How to set up the `aikb-search` MCP server for natural language queries across your AIKB.
 
 ---
