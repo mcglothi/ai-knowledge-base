@@ -13,24 +13,12 @@ body:
       description: What did you want to do, and what did you see instead? "I didn't know what to click" counts too.
     validations:
       required: true
-  - type: dropdown
-    id: version
+  - type: input
+    id: setup
     attributes:
-      label: Which AIKB?
-      options:
-        - 2.0 beta (the app)
-        - 1.x (the template)
-    validations:
-      required: true
-  - type: dropdown
-    id: system
-    attributes:
-      label: Which computer?
-      options:
-        - Mac
-        - Windows
-        - Windows with WSL
-        - Linux
+      label: Which AIKB, and which computer?
+      description: The app fills this in when you start from Help and support.
+      placeholder: AIKB 2.0.0-rc.1 on a Mac
     validations:
       required: true
   - type: input
