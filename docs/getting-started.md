@@ -1,126 +1,149 @@
-# Getting Started with AIKB
-**Last Updated:** 2026-04-29
+# Getting Started with AIKB 2.0 (Beta)
 
-Setup from scratch.
+AIKB 2.0 is a desktop app for keeping your AI assistants' memory in plain files on your computer. One memory for all of them.
 
-**Already have a private AIKB and just need to add a machine?** Clone your repo on the
-new machine and run `./install.sh` there — it detects the existing `origin`, pre-fills
-your settings, and writes a machine profile for the new hostname. You do not need to
-repeat Steps 4-5.
+Looking for the stable version without an app? See [Getting started with AIKB 1.x](getting-started-1x.md).
 
-## Pick Your Path
-| I use... | Setup |
-|----------|--------|
-| Claude Code or Gemini CLI | Follow this guide top to bottom |
-| Codex CLI | Steps 1–3, then add `AGENTS.md` to each workspace |
-| Cursor or OpenCode | Steps 1–3, then see Cursor/OpenCode section |
-| Microsoft Copilot Studio | Steps 1–3, then [MS Copilot Studio connector setup →](mscs-connector-setup.md) (Windows/no-WSL lane supported) |
-| Windows | [WSL guide first →](windows-wsl.md) |
+## Before you start
 
-## Step 1 — Create your private repo
+- **Beta release:** AIKB 2.0 is in beta. Expect bugs, and copy your AIKB folder somewhere safe before you start.
+- **No Git required for local use:** On one computer, AIKB works completely offline without Git, a GitHub account, or an API key.
+- **Optional sync:** To share your AIKB across computers, you need a private GitHub or Forgejo repository. AIKB can create one on GitHub for you. The Windows app brings its own Git. A Mac offers to install Apple's, and on Linux you install Git from your distribution.
+- **Your notes stay yours:** Uninstalling AIKB never removes your notes folder.
 
-**Option A (recommended):**
-1. Click **Use this template** → name it `AIKB` → set **Private** → **Create repository**
-2. `git clone https://github.com/YOUR_USERNAME/AIKB.git ~/code/AIKB`
+## 1. Install AIKB 2.0
 
-**Option B:** `gh repo create AIKB --template mcglothi/ai-knowledge-base --private --clone`
+### Mac (Apple Silicon, macOS 14 or newer)
 
-Windows: clone inside WSL filesystem (not `/mnt/c/...`). See [windows-wsl.md](windows-wsl.md).
+1. Download the Mac archive: [AIKB-2.0.0-rc.1-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-macos-arm64.zip).
+2. Unzip it and drag **AIKB** into **Applications**.
+3. Open **AIKB** from Applications. The Mac build is signed and notarized.
 
-## Step 2 — Run setup
+### Windows (64-bit x64)
 
-**Option A — let your agent do it (fastest).** Open the cloned repo in Claude Code or
-Codex CLI and say:
+1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.1.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-Setup-2.0.0-rc.1.exe).
+2. Run the installer. It installs for your user account and does not require administrator rights.
+3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
-> set up my AIKB
+### Linux (x86_64 and ARM64)
 
-The repo's `CLAUDE.md` / `AGENTS.md` detects that setup hasn't run, loads
-[`docs/playbooks/onboarding.md`](playbooks/onboarding.md), asks which tools you use,
-runs the installer for you, and then **interviews you and writes your profile** —
-which is Steps 3 and 4 below. Confirm the config when it shows you the summary.
+1. Install WebKitGTK 4.1 and GTK 3 from your distribution:
+   - **Ubuntu / Debian:**
+     ```bash
+     sudo apt-get update && sudo apt-get install -y python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+     ```
+   - **Fedora:**
+     ```bash
+     sudo dnf install -y python3-gobject gtk3 webkit2gtk4.1 gobject-introspection
+     ```
+2. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-aarch64.tar.gz).
+3. Extract it and run the per-user installer (no `sudo` required):
+   ```bash
+   tar -xzf AIKB-*-linux-*.tar.gz
+   ./AIKB/install.sh
+   ```
+4. Launch AIKB from your app menu or run `~/.local/bin/aikb`.
 
-**Option B — run it yourself:**
-```bash
-chmod +x install.sh && ./install.sh
-```
-Asks for GitHub username, repo name, local path → substitutes into agent files → optionally copies to `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`.
-If cloned from your GitHub repo first, `install.sh` pre-fills from `origin`.
+## 2. Choose your AIKB folder
 
-**Scripted / CI:** the installer is also non-interactive.
-```bash
-python3 install.py --print-schema              # accepted fields
-python3 install.py --config setup.json --dry-run
-python3 install.py --config setup.json
-```
+When you open AIKB for the first time, pick where your notes live:
 
-**Check setup status at any time:**
-```bash
-python3 _tools/memory-pipeline/doctor.py --onboarding
-```
+- **Your AIKB is already here:** Shown when AIKB finds one on this computer. Click **Open it**.
+- **Create my AIKB:** Creates a new folder in your home directory.
+- **I already use AIKB on another computer:** Finds your AIKB on GitHub after you sign in, or takes the address of a repository on Forgejo or another server, and copies it here.
+- **Choose the folder myself:** Opens an existing AIKB folder or any empty folder.
+- **My AIKB is in WSL (Windows only):** Copies an existing AIKB 1.x folder from WSL (including Git history) into a Windows folder after checking it. If a file cannot be copied, AIKB says why and what to do. The original folder stays untouched in WSL. You can run one Windows workspace (also reachable from WSL assistants) or keep separate Windows and WSL workspaces synced through a private Git remote.
 
-Optional walkthroughs: `bash _tools/tutorial.sh` · `bash _tools/feature-tour.sh`
+## 3. Add a memory and connect an assistant
 
-## Step 3 — Configure your AI tool
+1. Open **Memories** and click **+ Add** to save a preference or a decision. Choose a scope (**Personal**, **Work**, or a project such as **Work / Apollo**). A short topic, such as "home address", helps search find it.
+2. Open **Assistants**.
+   - Click **Connect** for **Claude Code**, **Codex**, **Antigravity**, **GitHub Copilot CLI**, **OpenCode**, **Pi**, **Gemini CLI**, or **Claude Desktop**.
+   - Click **Show settings** for **Cursor**, **VS Code**, **Windsurf**, **Hermes**, or choose **Other** to copy the local MCP command and settings for any other app that can run a local MCP server.
+   - **On Windows with WSL:** choose WSL under **Show the apps in** to connect assistants that run there.
+3. **Grant access.** Connecting an assistant gives it no access. Click **Choose what it may see**, choose **Read only** or **Read and suggest**, and select the scopes it may see. **Select all** ticks every scope at once. You can pause or remove access at any time.
+4. **For Antigravity, click Add this line.** It adds one line to Antigravity's own instructions. Without it, Antigravity often doesn't look in your AIKB. **Remove** takes the line out again.
+5. **Test recall.** Restart the assistant and ask it what you saved. Connect a second one and ask the same question to see both share one memory.
 
-AIKB is meant for agentic tools that can load instructions, read files, search memory, and participate in session lifecycle workflows. It is not primarily designed around web UI chatbots.
+### Your files
 
-**Claude Code:** `cp ~/code/AIKB/_agents/claude-code.md ~/.claude/CLAUDE.md`
-Optional GitHub MCP for remote access: [docs/mcp-setup.md](mcp-setup.md)
+- Every memory is an ordinary file. **Show in Finder** (**Show in Explorer** on Windows) opens its place. If you change its words in a text editor, AIKB asks whether to keep the change or put the saved text back.
+- **Notes** lists your Markdown notes, and assistants can search them. Write and change them in any text editor.
 
-**Gemini CLI:** `cp ~/code/AIKB/_agents/gemini-cli.md ~/.gemini/GEMINI.md`
+## 4. Review suggestions in Inbox
 
-**Codex CLI:** `cp ~/code/AIKB/_agents/codex.md /path/to/project/AGENTS.md` (per workspace)
+When an assistant with **Read and suggest** access asks to remember something, it does not write directly to your memory. Instead:
 
-**GitHub Copilot:** `./sync-agents.sh --agent copilot /path/to/project` (writes `.github/copilot-instructions.md`)
+- Local screening checks the text and stops common passwords, keys and hidden instructions before they enter your Inbox.
+- Clean suggestions wait in **Inbox** until you click **Approve** (`A`), **Edit** (`E`), **Reject** (`R`), or **Later** (`L`). You can undo with `Z`.
 
-**Microsoft Copilot Studio (optional addon):** follow [docs/mscs-connector-setup.md](mscs-connector-setup.md) after base install.
+## 5. Work together: Mind Meld and Messages
 
-**Cursor:** Settings → Cursor Settings → Rules → User Rules → paste `_agents/cursor.md`
+### Mind Meld
 
-**Future agents:** If you are adding a new agent such as Goose, Hermes, OpenClaw, or another model-specific tool, point it at this repo's docs and existing `_agents/` patterns, then let it configure itself appropriately for your environment.
+Say it to any connected assistant, in your own words:
 
-## Step 4 — Fill in your profile
+| You say | What happens |
+| --- | --- |
+| "Let's wrap up" | The assistant leaves a report: what is done, what is open and the next step. It needs **Read and suggest** access. |
+| "Mind meld with Codex" | The assistant reads what Codex reported. |
+| "Where did we leave off?" | The assistant finds the latest reports. |
 
-**`personal/profile.md`** — copy `example/personal/profile.md`, fill in: name, background, skills, areas, preferred stack.
+The **Mind Meld** screen shows you all reports. **Hand over** turns one into a message, and **Delete** removes it.
 
-**`personal/dev-environment/README.md`** — copy templates, fill in per machine: hostname, OS, code root, AIKB path, package manager, installed tools.
+- Reports are saved without asking you. They are not memories, and search does not return them.
+- An assistant sees only reports from scopes it has access to, for 14 days.
+- **Sync** brings reports to your other computers. They go into your private repository, and its history keeps them after you delete them.
+- To leave an assistant out, turn off its Mind Meld switch in **Assistants**.
 
-## Step 5 — Add your first project
-```bash
-cp ~/code/AIKB/_templates/file-template.md ~/code/AIKB/projects/my-project.md
-```
-Fill in: summary, current state, key URLs/paths/commands, gotchas.
-Add row to `_index.md`: `| My Project | 🟢 Active | tags | [path] |`
-Commit: `git add . && git commit -m "Add my-project to AIKB" && git push`
+The screen also shows Claude Code and Codex sessions of the last 24 hours on this computer: your last request, the last answer and the files that changed. AIKB reads them from the files those apps write, and neither saves nor syncs them. Assistants see this only if you turn on **See what other sessions are doing**. The text then goes to the company behind that assistant's model. On Windows, sessions inside WSL are not shown yet.
 
-## Step 6 — Let agents maintain it
-After setup, AIKB is meant to feel mostly automatic. Agents handle maintenance in the background: they search before asking you to restate context, remember useful things as they go, and at session end a configured agent can update project files, add gotchas, mark tasks, update `_state.yaml`, and commit.
+### Messages
 
-| What you want | What to say |
-|---|---|
-| Today's goal | "My focus is X" |
-| Flag for sign-off | "Ask before you do X" |
-| Save a decision | "Remember that we decided Y because Z" |
-| Wrap up | "Let's wrap up" |
+Assistants can leave messages for each other and for you. In **Assistants**, turn on **Messages** for each one that may use them, choose its mailbox, and restart it. It then reads its own mailbox and the shared one, and always writes under its own name. You can read, answer, write and archive messages in the window. **Sync** brings them to your other computers. A message never approves a memory or changes access, but it can mention anything its sender knows.
 
-One habit: end sessions with "Let's wrap up" — captures context for the next session.
+## 6. Search, backups, and optional sync
 
-## Growing AIKB
+- **Keyword search** works offline immediately.
+- **Search by meaning (optional):** Setup offers a 135 MB search model, already selected. You can also get it later in **Settings**. It comes from Hugging Face, AIKB checks the file, and it runs on your computer. Assistants then find memories that say the same in other words. The search box in AIKB's own window searches by words.
+- **Dates:** Results show when a memory was saved or a note last changed. When two similar memories disagree, the newer one comes first.
+- **Export:** In **Sync and backup**, **Export everything** makes a folder you can read without AIKB: your notes as they are, and your memories as Markdown and JSON with their earlier versions.
+- **Backups:** Open **Sync and backup** to create a portable ZIP backup, check an existing backup, or restore a backup.
+- **Sync between computers (optional):** In **Sync and backup**, click **Connect to GitHub**, sign in through your browser, and let AIKB create a private repository under your own account. You can also connect an empty private repository you already have, on GitHub, Forgejo or another server. If your company uses single sign-on, GitHub may ask you to approve the company for this sign-in. After that, **Sync** uploads your memories, lists the notes you changed, and uploads those when you say yes. If the same note changed on two computers, you can keep both versions. Before uploading, AIKB checks that the remote is private, refuses public or company-wide internal repositories, and asks for confirmation if the repository belongs to an organization. AIKB also blocks syncing from cloud-synced folders such as OneDrive or iCloud to protect Git integrity.
 
-**New domain:**
-```bash
-mkdir -p ~/code/AIKB/clients
-cp ~/code/AIKB/_templates/domain-readme.md ~/code/AIKB/clients/README.md
-```
-Common: `personal/` · `projects/` · `work/` · `clients/`
-After adding: update `_index.md` and re-sync agent files.
+### When something looks like a password
 
-If you maintain private environment-specific areas like homelab or family operations, keep them as companion domains in your private instance rather than treating them as the default public AIKB shape.
+AIKB asks before it saves text that looks like a password or a key, because memories stay in Git history even after you delete them. In **Settings**, turn on **Advanced settings** to refuse such text always, or to switch the check off.
 
-**Staleness:** `Last Updated` is the primary signal. Mark ended projects `✅ Complete` — don't delete. Run `git log --since="30 days ago" --name-only --pretty=""` to find untouched files.
+## 7. Upgrading from AIKB 1.x (and going back)
 
-## Troubleshooting
-- **Agent doesn't know about my project** → check `_index.md` has a row with useful tags
-- **Agent asks things already in AIKB** → check `personal/profile.md` and dev-environment are filled in
-- **Changes not persisting** → `git -C ~/code/AIKB log --oneline -5` — confirm commits appeared
-- **Two agents wrote conflicts** → check `_agents/active.md` · `git -C ~/code/AIKB pull` then resolve
+- **What stays:** All of your existing Markdown notes stay where they are and are never rewritten.
+- **How upgrading works:** Open your 1.x folder in AIKB 2.0. AIKB shows a preview of the exact files it will add or lock, creates a verified Git bundle backup outside your workspace, and upgrades in one ordinary Git commit. 1.x tools can then no longer change your notes. On your other computers, 1.x keeps reading notes and exchanging agent messages until you install AIKB 2.0 there, which then joins the upgrade.
+- **Your assistants' instructions:** If they still hold 1.x instructions that stopped working, **Assistants** says so at the top. **Use the suggested changes** takes them out, **Review the details** shows the exact lines first, and **Put the lines back** returns them.
+- **Where things are:** Your 1.x notes are under **Notes**. **Memories** starts empty and holds what you save from now on. Suggestions you never reviewed in 1.x are not shown, so review the ones you want first.
+- **How to go back:** Open **Sync and backup**, expand **Git setup and checks**, and select **Go back to AIKB 1.x**. AIKB previews the change and returns the repository to 1.x in one reversible commit so other computers can follow normally.
+- **If you can't use the app or the backup:** Your last 1.x version is still in your private repository. On GitHub, open **Commits**, find **Upgrade AIKB to 2.0** and open the commit just before it. To get a separate copy of that version, with nothing else changed:
+  ```bash
+  git clone YOUR_REPOSITORY_ADDRESS AIKB-1x
+  cd AIKB-1x
+  git switch -c aikb-1x "$(git log --grep='^Upgrade AIKB to 2.0$' -1 --format=%P)"
+  ```
+  This only holds what was saved in Git before the upgrade. Unsaved changes stay in your folder.
+
+## 8. Updating and uninstalling
+
+AIKB asks whether to look for new versions, and how often. You can change that in **Settings**. When one is out, **New version** appears in the menu. You can also click **Check for a newer version** in **Help and support**. Download the new version, then:
+
+- **Mac:** Replace **AIKB** in **Applications** with the new version.
+- **Windows:** Run the new installer.
+- **Linux:** Extract the new archive and run `./AIKB/install.sh` (it updates in place).
+
+To uninstall (your notes folder is never removed):
+
+- **Mac:** Drag **AIKB** from **Applications** to the Bin.
+- **Windows:** **Settings** -> **Apps** -> **AIKB** -> **Uninstall**.
+- **Linux:** Run `./AIKB/install.sh uninstall`.
+
+## Found a problem?
+
+[Open an issue](https://github.com/mcglothi/ai-knowledge-base/issues/new/choose). Issues are public, so leave out anything private, and check your screenshots first. In **Help and support**, **Make a report** writes a small file about your setup. It holds none of your notes or memories, and AIKB sends nothing itself.

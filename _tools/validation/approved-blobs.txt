@@ -27,3 +27,10 @@ d8e1f8e6e3b6f4fbfe809fa000fb3f63059dfab3  _index.md  (empty starter, reviewed 20
 6ffba31cd5cbda91d8a1f5e1f4356105565aca79  _branding/handoff.gif
 190270d41dd1b4fbe7bcd099ee144e2589b57844  _branding/orbit-ice.png
 bc5e506fd133ef05998431f59f0914273b5dbb22  _branding/orbit-ice.png
+c4c96b9b7cc2c16f6600b890b6c84b097c853b6b  docs/img/access.webp
+aedc425241987cc8a362ffb1e56eb4bcbd1782ed  docs/img/disagree.webp
+9471064944346906a4c3d611bf0b531ef8ada205  docs/img/inbox.webp
+d464bec757de58565acbcbfacb3a0449bfe150b4  docs/img/meld.webp
+5e865d0c6c1e6c1677a8daf9d759c4031cc29388  docs/img/memories.webp
+33fd8ebbbcb52845963fc0ffdd6083be5c7cfc9a  docs/img/messages.webp
+3c2003093fd78c5c619a24aedae1add0c9d6b4d8  docs/img/upgrade.webp

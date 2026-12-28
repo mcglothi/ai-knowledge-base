@@ -1,4 +1,7 @@
 # Operator Loop
+
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 **Last Updated:** 2026-04-21
 No commands to remember — just talk to your agent.
 

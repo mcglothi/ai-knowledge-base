@@ -1,4 +1,7 @@
 # Microsoft Copilot Studio Connector Setup
+
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 **Last Updated:** 2026-04-29
 
 Use this guide after standard AIKB setup when you want to connect **Microsoft Copilot Studio (MSCS)** to AIKB memory/search.
@@ -15,7 +18,7 @@ This setup covers:
 This setup does **not** replace existing GitHub Copilot CLI support.
 
 ## Prerequisites
-1. AIKB installed normally (see `docs/getting-started.md`)
+1. AIKB installed normally (see `docs/getting-started-1x.md`)
 2. Access to a Microsoft tenant with Copilot Studio + connector permissions
 3. A reachable adapter endpoint URL (dev/staging/prod)
 4. Auth plan decided (API key for dev, OAuth/Entra for enterprise)
@@ -126,7 +129,7 @@ Keep this layer thin: map directly to AIKB core primitives.
 - **Security review blocks rollout** → start with dev tenant + mock auth path and staged controls
 
 ## Related Docs
-- `docs/getting-started.md`
+- `docs/getting-started-1x.md`
 - `docs/windows-wsl.md`
 - `docs/mcp-setup.md`
 - `docs/agent-im.md`

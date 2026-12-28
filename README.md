@@ -1,151 +1,177 @@
-![AIKB · AI Knowledge Base — Switch tools. Keep your place.](_branding/orbit-ice.png)
+![AIKB · AI Knowledge Base. Switch tools. Keep your place.](_branding/orbit-ice.png)
 
 # AIKB · AI Knowledge Base
 
-**Give your AI tools a shared memory.** Keep decisions, open questions and next steps in files you control. When you change assistants or come back after a break, pick up where you left off.
+**Switch tools. Keep your place.** AIKB is a free desktop app that gives your AI assistants one shared memory. Your decisions, preferences and project notes stay in plain files on your computer, and you choose what each assistant can see.
 
-AIKB is an open-source template for a private Git repository. You can ask a connected assistant to save a decision in plain language, read the note yourself and see how it changes over time.
+It works with Claude Code, Codex, Antigravity, GitHub Copilot CLI, Cursor and other apps that support MCP, on Mac, Windows and Linux.
 
-[Website](https://mcglothi.github.io/ai-knowledge-base/) · [Try a handoff](#try-a-handoff) · [Quick start](#quick-start) · [Supported tools](#ai-tool-compatibility) · [Feature status](#feature-status) · [Documentation](#documentation)
+[Website](https://mcglothi.github.io/ai-knowledge-base/) · [Download](#download) · [Features](#features) · [Supported apps](#supported-apps) · [Upgrade from 1.x](#upgrade-from-1x) · [AIKB 1.x](#aikb-1x-the-stable-version) · [Documentation](#documentation)
 
-## Try a handoff
+> [!IMPORTANT]
+> **AIKB 2.0 is in beta testing.** Expect bugs, and copy your AIKB folder somewhere safe before you install it. The stable version is still [AIKB 1.x](#aikb-1x-the-stable-version), a template with no app.
 
-**One decision. Two sessions.** On Friday you agree on a pilot. On Monday you open a different assistant. Was the pilot two weeks or a month?
+<img src="docs/img/memories.webp" width="900" alt="The Memories screen of AIKB, with invented personal and work memories.">
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="_branding/handoff-still.png">
-  <img src="_branding/handoff.gif" width="900" alt="Illustrative handoff. Claude Code saves a 30-day pilot plan on Friday. On Monday, Codex finds the plan and the reminder to review client feedback before expanding.">
-</picture>
+## One decision, two assistants
 
-1. **Friday · Save.** Ask Claude Code, “Please save our decision to run the pilot for 30 days and review feedback before we expand.”
-2. **Project note · Review.** Read the saved plan and correct anything that’s missing. If you’re switching machines, sync the project first.
-3. **Monday · Recall.** Ask Codex, “How long did we agree to run the pilot? Show me the note.” Check the answer against Friday’s plan.
+1. **Friday · Save.** You tell Claude Code: “Remember that we run the pilot for 30 days and review feedback before we expand.”
+2. **Inbox · Approve.** The suggestion waits in AIKB. You approve it, change it or reject it.
+3. **Monday · Recall.** You ask Codex: “How long did we agree to run the pilot?” It finds the memory and the day you saved it.
 
-[Try the interactive example](https://mcglothi.github.io/ai-knowledge-base/#story) · [View the still image](_branding/handoff-still.png)
+Both assistants need to be connected, with access to that project.
 
-You can also try this with one assistant in two separate sessions. Each assistant needs access to the same project.
+## Mind Meld
 
-## Quick start
+Your assistants can pick up each other's work. Say it in your own words:
 
-Choose one setup path. On Windows, start with the [WSL guide](docs/windows-wsl.md).
+- **“Let's wrap up.”** The assistant leaves a short report: what's done, what's open and the next step.
+- **“Mind meld with Codex.”** Claude Code reads what Codex reported.
+- **“Where did we leave off?”** Any connected assistant finds the latest reports.
 
-### Set up with an agent
+<img src="docs/img/meld.webp" width="900" alt="The Mind Meld screen, with invented work by Claude Code and Codex.">
 
-Paste this into Claude Code, Codex CLI or another agent with GitHub and terminal access. Review the settings it proposes.
+The Mind Meld screen shows you the same reports. It also shows recent Claude Code and Codex sessions on this computer: your last request, the last answer and the files that changed. Assistants see that live view only if you turn it on for them.
+
+Reports don't wait for your approval, and they aren't memories. An assistant sees only reports from projects it has access to. You can delete a report, or turn Mind Meld off for an assistant. If you use Sync, reports go to your private repository too, and its history keeps them after you delete them.
+
+## Download
+
+All files are on the [beta release page](https://github.com/mcglothi/ai-knowledge-base/releases/tag/v2.0.0-rc.1), with a guide for testers and checksums.
+
+| Computer | Download | Good to know |
+| --- | --- | --- |
+| Mac with an Apple chip, macOS 14 or newer | [Download for Mac](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-macos-arm64.zip) | Signed and notarized. Unzip it and drag AIKB into Applications. |
+| Windows 10 or 11, 64-bit (x64) | [Download for Windows](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-Setup-2.0.0-rc.1.exe) | No administrator rights needed. The app isn't signed, so Windows warns about an unknown publisher. Choose **More info**, then **Run anyway**. |
+| Linux, x86_64 or ARM64 | [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-x86_64.tar.gz) · [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-aarch64.tar.gz) | Needs GTK 3 and WebKitGTK 4.1. Unpack it and run `./AIKB/install.sh`. |
+
+Macs with an Intel chip aren't supported. Uninstalling AIKB never deletes your notes.
+
+### Your first five minutes
+
+1. Open AIKB and click **Create my AIKB**.
+2. Add something you often repeat, such as how you like answers written.
+3. In **Assistants**, connect one you use, then click **Choose what it may see**. It sees nothing until you do. **Select all** ticks every area at once.
+4. For Antigravity, also click **Add this line**. Without it, Antigravity often doesn't look in your AIKB.
+5. Restart that assistant and ask it a question that needs your memory.
+
+You don't need a terminal, Git, or an account to use AIKB on one computer. The [getting started guide](docs/getting-started.md) covers the rest.
+
+## Features
+
+### Memory you can check
+
+- **You approve the memories assistants suggest.** Each one waits in your Inbox with the name of the assistant that made it. You can undo your choice.
+- **Short memories and full notes.** Memories hold single facts. Your Markdown notes keep the whole story. Assistants search both.
+- **Plain files.** Read them without AIKB, or edit them in any text editor. If you change a memory's file by hand, AIKB notices and asks whether to keep the change.
+- **History.** See earlier versions of a memory, and undo a change.
+
+### Search that finds it again
+
+- **By words,** offline, with no setup.
+- **By meaning,** with an optional 135 MB model that runs on your computer. An assistant that asks “where do I get my teeth checked?” finds “My dentist is on Elm Street”.
+- **With dates.** Results show when a memory was saved or a note last changed. When two similar memories disagree, the newer one comes first.
+
+### You decide who sees what
+
+- **Access for each assistant.** Allow Personal, Work or a single project. Choose **Read only** or **Read and suggest**. Pause or remove access at any time.
+- **A check for passwords and keys.** AIKB asks before it saves text that looks like one, and refuses it from an assistant.
+- **No AIKB account and no usage tracking.**
+
+> [!NOTE]
+> Your files stay with you, but the model behind an assistant receives whatever that assistant looks up. Access settings apply to what assistants ask AIKB for. An assistant that can open files on your computer could still read the folder itself.
+
+### Messages between assistants
+
+- **Leave a message** for another assistant, or read what one left for you.
+- **Off until you turn it on** for an assistant. A message can mention anything its sender knows, so an assistant may learn things its own access leaves out.
+
+### More than one computer
+
+- **Private sync.** AIKB can create a private repository on GitHub for you, or use one you have on GitHub, Forgejo or another Git server. It checks that the repository is private before it uploads.
+- **Disagreements stay visible.** If the same memory changed on two computers, AIKB keeps both versions and asks you.
+- **Backups and export.** Create, check and restore backups, or export everything to a folder you can read without AIKB.
+
+## Supported apps
+
+| How you connect | Apps |
+| --- | --- |
+| With a button | Claude Code, Codex, Antigravity, GitHub Copilot CLI, OpenCode, Pi, Gemini CLI, Claude Desktop |
+| With settings to paste | Cursor, VS Code, Windsurf, Hermes, and other apps that can run a local MCP server |
+
+On Windows, AIKB also connects assistants that run inside WSL.
+
+## Upgrade from 1.x
+
+Open your 1.x folder in the app. AIKB shows what will change and makes a full backup before you upgrade. You keep the same folder, repository and history, and your notes aren't rewritten. You can go back to 1.x from inside the app.
+
+If you use 1.x on several computers, upgrade one first. The others can still read and search notes and pass agent messages, but they can't change notes until you install 2.0 there.
+
+<details>
+<summary>What changes for 1.x users</summary>
+
+| In 1.x | In 2.0 |
+| --- | --- |
+| Assistants write events, which become suggestions you review with a command | Assistants suggest memories, which wait in the **Inbox** |
+| Every connected tool can read the whole AIKB | You choose what each assistant can see |
+| Agent messages through commands | **Messages**, in the app |
+| Mind Meld reads one log that every agent can see | **Mind Meld**, with a screen of its own. Each assistant sees only the projects you allow |
+| A briefing at the start of a session | Assistants search AIKB when a task needs it |
+| “Let's wrap up” saves a session summary | Still works. The report appears in Mind Meld |
+| Session claims on files | Not in 2.0 |
+| Background cleanup and consolidation | Not in 2.0 |
+| `sync.sh` updates the framework | The app tells you when a new version is out |
+
+Suggestions you never reviewed in 1.x stay in the folder, but 2.0 doesn't show them. Review the ones you want before you upgrade.
+
+</details>
+
+## What isn't there yet
+
+- Imports from Obsidian and other memory tools.
+- Editing Markdown notes inside AIKB. Use any text editor.
+- A signed Windows app.
+- Search in notes larger than 2 MB, or saved as UTF-16.
+
+Company single sign-on and GitHub Desktop next to AIKB haven't been tested in real use.
+
+## AIKB 1.x, the stable version
+
+1.x is a private Git repository made from this template. It has no app: your assistants read and write the files, and you review their suggestions with a command. It runs on Mac and Linux, and on Windows inside WSL.
+
+**Set it up with an assistant.** Paste this into Claude Code, Codex CLI or another assistant with GitHub and terminal access:
 
 ```text
-Read https://github.com/mcglothi/ai-knowledge-base#readme and help me set up AIKB. Check for an existing setup first. If I’m starting fresh, create a private AIKB repo from the template and clone it. Follow the onboarding guide in my copy, ask which tools I use and show me the configuration before applying it. Then help me test recall.
+Read https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started-1x.md and help me set up AIKB 1.x. Check for an existing setup first. If I'm starting fresh, create a private AIKB repo from the template and clone it. Follow the onboarding guide in my copy, ask which tools I use and show me the configuration before applying it. Then help me test recall.
 ```
 
-### Install manually
-
-With Git and an authenticated GitHub CLI, run these commands and follow the installer prompts.
+**Or install it yourself,** with Git and a signed-in GitHub CLI:
 
 ```bash
 gh repo create AIKB --template mcglothi/ai-knowledge-base --private --clone
 cd AIKB && chmod +x install.sh && ./install.sh
 ```
 
-Follow the [setup guide](docs/getting-started.md) to finish connecting your first tool. You can also [create a private copy on GitHub](https://github.com/mcglothi/ai-knowledge-base/generate) and clone it yourself.
-
-## Where AIKB fits
-
-A client extends the pilot from 30 to 60 days. Save the new deadline and the reason once. A teammate using another connected assistant can now draft the next update with the revised date, your usual format and the questions still open.
-
-AIKB brings those pieces together in readable Markdown notes. Git keeps the history of committed changes. Search helps you find the decision again, and a session briefing gives your next assistant a place to start.
-
-[Explore how AIKB fits alongside other memory tools](https://mcglothi.github.io/ai-knowledge-base/#compare)
-
-## How it works
-
-| When you… | What AIKB does |
-| --- | --- |
-| Start a session | Gives a configured assistant a briefing on recent work and open decisions. |
-| Ask about earlier work | Searches saved notes by keyword or, when configured, by meaning. |
-| Record a decision | Lets the assistant save context and propose updates for review. |
-| Wrap up | Captures where you stopped. Automatic closeout depends on the tool and its hooks. |
+Run `./sync.sh --check` to look for 1.x updates.
 
 <details>
-<summary>Where decisions and session notes live</summary>
-
-- `_index.md` points to projects and `_state.yaml` tracks time-sensitive items.
-- `projects/` holds project notes. Keep personal context in `personal/` within your private copy.
-- `_runtime/events/` records session observations. Review proposed updates in `_runtime/candidates/` before adding them to project notes.
-- `_pending_approvals.md` lists decisions that need human review.
-
-See the [product boundaries](docs/product-boundaries.md) and [extension model](docs/extension-model.md) for optional components.
-
-</details>
-
-### Working with a team
-
-Start with one shared project. Decide who can read, edit and review the notes. Keep personal files in a separate repository and review changes before sharing them.
-
-Local storage alone does not keep information on your machine. Git remotes receive the commits you push, and connected assistants may send context to their providers. Keep credentials out of notes and review the [secrets guide](docs/secrets-management.md).
-
-## AI tool compatibility
-
-Start with Claude Code, Codex CLI or Gemini CLI. AIKB also has integrations for Copilot, Cursor, OpenCode, Codex App, Goose and Hermes. Configuration and automatic capture vary by tool.
-
-<details>
-<summary>Compare setup and access for all nine tools</summary>
-
-| Tool | Integration | AIKB Access Mode |
-|------|-------------|-----------------|
-| Claude Code | `~/.claude/CLAUDE.md` auto-loaded | Local clone or GitHub MCP |
-| Gemini CLI | `~/.gemini/GEMINI.md` auto-loaded | Local clone or GitHub MCP |
-| Codex CLI | `AGENTS.md` in project root | Local clone (or MCP if configured) |
-| GitHub Copilot | `.github/copilot-instructions.md` in project root | Local workspace context |
-| OpenCode | `instructions` array in `~/.config/opencode/opencode.json` | Local clone or GitHub MCP |
-| Cursor | User Rules (Settings UI) | Local clone |
-| Codex App | Personal plugin + skill (`_agents/codex-app.md`) | Local `aikb-search` MCP tools |
-| Goose | Overlay `_agents/v2/goose.overlay.md` (configure by hand) | Local `aikb-search` stdio extension |
-| Hermes | Overlay `_agents/v2/hermes.overlay.md` (configure by hand) | Local `aikb-search` stdio server |
-
-</details>
-
-## Feature status
-
-Session briefings, manual capture, review and search are stable. Agent messaging and template updates are in beta. Cross-agent activity awareness and background consolidation are experimental.
-
-<details>
-<summary>View the full feature and maturity table</summary>
-
-| Feature | Maturity | How it shows up in practice |
-|---------|----------|----------------------------|
-| Session start briefing + IM inbox check | ✅ Stable | Ask the agent to **wake up**, or just begin a normal session and let it orient itself |
-| Manual memory capture | ✅ Stable | Say **"remember that..."** when you make a durable decision or learn something important |
-| In-session memory writes (MCP) | ✅ Stable | The agent can save durable memories during work without you editing files directly |
-| Session HUD | ✅ Stable | Ask **"what's the current state?"** or **"what was I working on?"** |
-| Candidate pipeline | ✅ Stable | AIKB stages raw runtime signal and turns it into reviewable memory updates behind the scenes |
-| Interactive candidate review | ✅ Stable | Power-user or maintainer workflow for reviewing queued memory updates |
-| Session closeout capture | ✅ Stable | Say **"Let's wrap up"** before you end or clear a session |
-| Claude Code Stop hook | ✅ Stable | Closeout can happen automatically at the end of a Claude Code session once configured |
-| Gemini CLI Stop hook | 🧪 Beta | Closeout can happen automatically at the end of a Gemini CLI session once configured |
-| Codex closeout workaround | 🧪 Beta | Use the wrapper or say **"Let's wrap up"** before the session is cleared (Codex has no native stop hook) |
-| Keyword search | ✅ Stable | The agent can look up prior context instead of asking you to restate it |
-| Semantic / hybrid search | ✅ Stable | The agent can retrieve relevant context even when the wording changes |
-| MCP search tool | ✅ Stable | AIKB can answer questions like **"what did we decide about auth?"** from memory |
-| Retention policy enforcement | 🧪 Beta | Helps maintainers keep stale or low-value memory from piling up over time |
-| Operator intents / runbooks | 🧪 Beta | You can teach shorthand workflows once, then reuse them naturally in conversation |
-| Template sync / self-update | 🧪 Beta | Existing AIKB instances can pull framework improvements without overwriting personal content |
-| Nightly maintenance | 🧪 Beta | Optional background cleanup and housekeeping for mature AIKB instances |
-| Mind Meld (cross-agent awareness) | 🔬 Experimental | Agents can see what neighboring agents are doing and avoid duplicate work |
-| Agent IM (cross-agent + self-messaging) | 🧪 Beta | Agents can leave notes for each other — or for their future selves — across sessions |
-| Dream cycle consolidation | 🔬 Experimental (optional extension) | Optional background summarization and consolidation layer for power users |
-
-</details>
-
-## Staying up to date
-
-Check setup with `python3 _tools/memory-pipeline/doctor.py --onboarding`. After installation, use `./sync.sh --check` to look for framework updates. Review your working tree before running `./sync.sh`, which can update instructions and commit the changes.
-
-## Documentation
+<summary>Guides for 1.x</summary>
 
 | Get connected | Work with memory | Maintain your setup |
 | --- | --- | --- |
-| [Installation](docs/getting-started.md) | [Daily workflow](docs/operator-loop.md) | [Secrets](docs/secrets-management.md) |
+| [Installation](docs/getting-started-1x.md) | [Daily workflow](docs/operator-loop.md) | [Secrets](docs/secrets-management.md) |
 | [Codex App](docs/codex-app-integration.md) | [Search](docs/search-setup.md) | [Closeout hooks](docs/stop-hook-setup.md) |
-| [MCP tools](docs/mcp-setup.md) | [Agent messages](docs/agent-im.md) | [Windows & WSL](docs/windows-wsl.md) |
+| [MCP tools](docs/mcp-setup.md) | [Agent messages](docs/agent-im.md) | [Windows and WSL](docs/windows-wsl.md) |
+| [Copilot Studio](docs/mscs-connector-setup.md) | [Mind Meld](docs/mind-meld.md) | [Token use](docs/token-economy.md) |
 
-[MIT license](LICENSE) · [Report an issue](https://github.com/mcglothi/ai-knowledge-base/issues) · [Back to quick start ↑](#quick-start)
+</details>
+
+## Documentation
+
+- [Getting started with 2.0](docs/getting-started.md)
+- [Guide for beta testers](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/TESTER_GUIDE.md)
+- [Keeping secrets out of your notes](docs/secrets-management.md)
+- [How AIKB compares, and how I tested it](https://mcglothi.github.io/ai-knowledge-base/#compare)
+- [Report an issue](https://github.com/mcglothi/ai-knowledge-base/issues/new/choose). Issues are public, so leave out anything private.
+
+This repository holds AIKB 1.x, under the [MIT license](LICENSE). The source of the 2.0 app will be public too, once beta testing shows it's safe.

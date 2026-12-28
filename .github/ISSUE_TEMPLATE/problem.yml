@@ -1,0 +1,33 @@
+name: Report a problem
+description: Something in AIKB broke, looked wrong or confused you.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping. **Anyone can read this issue.** Leave out memories, notes, passwords, company names and anything else private, and check your screenshots first.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What did you want to do, and what did you see instead? "I didn't know what to click" counts too.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Which AIKB, and which computer?
+      description: The app fills this in when you start from Help and support.
+      placeholder: AIKB 2.0.0-rc.1 on a Mac
+    validations:
+      required: true
+  - type: input
+    id: assistant
+    attributes:
+      label: Which assistant, if any?
+      placeholder: Claude Code, Codex, Antigravity…
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from the app (optional)
+      description: In the 2.0 app, open Help and support and click Make a report. Read it before you paste it here.

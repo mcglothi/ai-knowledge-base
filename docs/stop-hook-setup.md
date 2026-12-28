@@ -1,4 +1,7 @@
 # Stop Hook Setup
+
+> This page covers **AIKB 1.x**. For the desktop app in beta, see [Getting started with AIKB 2.0](getting-started.md).
+
 All three patterns converge on:
 `bash {{LOCAL_PATH}}/_tools/memory-pipeline/aikb-session-stop.sh`
 (captures closeout event · runs build_candidates.py · releases active claim · auto-commits _runtime/)
