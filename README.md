@@ -37,14 +37,14 @@ Reports don't wait for your approval, and they aren't memories. An assistant see
 
 ## Download
 
-All files are on the [beta release page](https://github.com/mcglothi/ai-knowledge-base/releases/tag/v2.0.0-rc.1), with a guide for testers and checksums.
+All files are on the [beta release page](https://github.com/mcglothi/ai-knowledge-base/releases/tag/v2.0.0-rc.2), with a guide for testers and checksums.
 
 | Computer | Download | Good to know |
 | --- | --- | --- |
-| Mac with an Apple chip, macOS 14 or newer | [Download for Mac](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-macos-arm64.zip) | Signed and notarized. Unzip it and drag AIKB into Applications. |
-| Windows 10 or 11, 64-bit (x64) | [Download for Windows](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-Setup-2.0.0-rc.1.exe) | No administrator rights needed. The app isn't signed, so Windows warns about an unknown publisher. Choose **More info**, then **Run anyway**. |
-| Fedora on Intel or AMD | [Download for Fedora](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-fedora-x86_64.rpm) | Double-click the file and choose **Install**. Fedora adds anything AIKB needs. The package isn't signed, so you may see a warning. |
-| Other Linux, x86_64 or ARM64 | [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-x86_64.tar.gz) · [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-aarch64.tar.gz) | Needs GTK 3 and WebKitGTK 4.1. Unpack it and run `./AIKB/install.sh`. |
+| Mac with an Apple chip, macOS 14 or newer | [Download for Mac](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-macos-arm64.zip) | Signed and notarized. Unzip it and drag AIKB into Applications. |
+| Windows 10 or 11, 64-bit (x64) | [Download for Windows](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-Setup-2.0.0-rc.2.exe) | No administrator rights needed. The app isn't signed, so Windows warns about an unknown publisher. Choose **More info**, then **Run anyway**. |
+| Fedora on Intel or AMD | [Download for Fedora](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-fedora-x86_64.rpm) | Double-click the file and choose **Install**. Fedora adds anything AIKB needs. The package isn't signed, so you may see a warning. |
+| Other Linux, x86_64 or ARM64 | [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-linux-x86_64.tar.gz) · [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-linux-aarch64.tar.gz) | Unpack it and run `./AIKB/install.sh`. The installer offers to add GTK 3 and WebKitGTK 4.1 if they're missing. |
 
 Macs with an Intel chip aren't supported. Uninstalling AIKB never deletes your notes.
 
@@ -63,6 +63,8 @@ You don't need a terminal, Git, or an account to use AIKB on one computer. The [
 ### Memory you can check
 
 - **You approve the memories assistants suggest.** Each one waits in your Inbox with the name of the assistant that made it. You can undo your choice.
+- **Or let an assistant you trust save by itself.** This is off until you turn it on for that assistant. What it saved is listed in your Inbox, and repeats and memories that disagree still wait for you.
+- **Clear a full Inbox quickly.** Sort, select many and handle them at once, in Inbox, Memories and Messages.
 - **Short memories and full notes.** Memories hold single facts. Your Markdown notes keep the whole story. Assistants search both.
 - **Plain files.** Read them without AIKB, or edit them in any text editor. If you change a memory's file by hand, AIKB notices and asks whether to keep the change.
 - **History.** See earlier versions of a memory, and undo a change.
@@ -76,6 +78,7 @@ You don't need a terminal, Git, or an account to use AIKB on one computer. The [
 ### You decide who sees what
 
 - **Access for each assistant.** Allow Personal, Work or a single project. Choose **Read only** or **Read and suggest**. Pause or remove access at any time.
+- **See what each assistant is told.** One page shows what each one gets and when. Add your own instructions there once, for all of them.
 - **A check for passwords and keys.** AIKB asks before it saves text that looks like one, and refuses it from an assistant.
 - **No AIKB account and no usage tracking.**
 
@@ -170,9 +173,9 @@ Run `./sync.sh --check` to look for 1.x updates.
 ## Documentation
 
 - [Getting started with 2.0](docs/getting-started.md)
-- [Guide for beta testers](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/TESTER_GUIDE.md)
+- [Guide for beta testers](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/TESTER_GUIDE.md)
 - [Keeping secrets out of your notes](docs/secrets-management.md)
 - [How AIKB compares, and how I tested it](https://mcglothi.github.io/ai-knowledge-base/#compare)
-- [Report an issue](https://github.com/mcglothi/ai-knowledge-base/issues/new/choose). Issues are public, so leave out anything private.
+- [Report an issue](https://github.com/mcglothi/ai-knowledge-base/issues/new/choose), or use **Send feedback** under **Help and support** in the app. It opens the form with your AIKB version and kind of computer filled in, and nothing is posted until you submit it. Issues are public, so leave out anything private.
 
 This repository holds AIKB 1.x, under the [MIT license](LICENSE). The source of the 2.0 app will be public too, once beta testing shows it's safe.

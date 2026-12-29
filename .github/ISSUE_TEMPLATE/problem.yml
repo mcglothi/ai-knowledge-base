@@ -18,7 +18,7 @@ body:
     attributes:
       label: Which AIKB, and which computer?
       description: The app fills this in when you start from Help and support.
-      placeholder: AIKB 2.0.0-rc.1 on a Mac
+      placeholder: AIKB 2.0.0-rc.2 on a Mac
     validations:
       required: true
   - type: input
