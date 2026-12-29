@@ -1,0 +1,87 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AIKB 2.0 · Search test</title><meta name=description content="How well AIKB and five other memory tools found the right memory, how I tested it and what the test doesn’t show."><meta name=theme-color content="#05080e"><style>
+*{box-sizing:border-box}html{background:#05080e;color:#f3f7ff;--a:#a1d6ff}body{max-width:1180px;margin:0 auto;padding:0 6vw 90px;font:17px/1.65 Arial,sans-serif}
+a{color:var(--a);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:4px}nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid #ffffff21}nav a{text-decoration:none}nav svg{display:block;width:104px;height:32px}
+h1,h2{font:normal clamp(40px,6vw,76px)/1.04 Georgia;letter-spacing:-.055em;margin:70px 0 24px}h2{font-size:clamp(30px,3.6vw,46px);margin:84px 0 18px}h3{font:normal 22px Georgia;margin:26px 0 12px}em{color:var(--a)}p{color:#b7c2d1;max-width:72ch;margin:0 0 22px}.lead{font-size:20px}
+table{width:100%;border-collapse:collapse;margin:26px 0 14px}th,td{text-align:left;padding:15px 14px 15px 0;border-bottom:1px solid #ffffff1f;color:#b7c2d1;font-weight:normal;vertical-align:top}thead th{font-size:13px;color:#95a3b5;vertical-align:bottom}.small{font-size:14px;color:#95a3b5}.wide{overflow-x:auto}
+.measured>p{max-width:70ch}.comparison-table{overflow-x:auto}
+.measured table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4}
+.measured th,.measured td{text-align:left;font-weight:normal;padding:13px 18px 13px 0;border-bottom:1px solid #ffffff1f;vertical-align:top;color:#b7c2d1}
+.measured thead th{font:11px/1.5 monospace;letter-spacing:.6px;color:#95a3b5}
+.measured tbody th{color:#f3f7ff;min-width:150px}.measured .n{font-size:19px;color:#f3f7ff}
+.measured tbody tr:first-child th,.measured tbody tr:first-child td{color:var(--a)}
+.measured th small{display:block;letter-spacing:0;text-transform:none;font:13px Arial;color:#95a3b5}
+.measured td[data-label]:before{display:none}
+.measured .notes{display:grid;grid-template-columns:1fr 1fr;gap:0 9%;margin-top:44px}.measured .notes h3{font-size:20px}
+.measured li,#download li{color:#b7c2d1;margin-bottom:10px}.measured ul,.measured ol,#download ol{padding-left:20px;margin:0 0 26px}
+.measured details p{max-width:75ch}
+@media(max-width:679px){.measured thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.measured table,.measured tbody,.measured tr,.measured th,.measured td{display:block}.measured tr{padding:16px 0;border-bottom:1px solid #ffffff1f}.measured th,.measured td{border:0;padding:3px 0}.measured td{display:flex;justify-content:space-between;gap:20px}.measured td[data-label]:before{content:attr(data-label);display:block;font-size:13px;color:#95a3b5}.measured .n{font-size:16px}}
+.measured .notes{margin-top:20px}
+.measured .plain tbody tr:first-child th{color:#f3f7ff}.measured .plain tbody tr:first-child td{color:#b7c2d1}
+@media(max-width:900px){.measured .notes{display:block}}
+</style><nav><a href="./" aria-label="AIKB home"><svg viewBox="-50 -15 100 30" aria-hidden="true"><defs><linearGradient id="starlight" x2="1" y2=".35">
+      <stop stop-color="#8dafc9"/><stop offset=".48" stop-color="#d1dff0"/><stop offset="1" stop-color="#969abe"/>
+    </linearGradient><g id="aikb-mark" fill="none" stroke="url(#starlight)" stroke-width="var(--mark-weight,1.85)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-46 10 -35 -11 -24 10 M-39 4 H-28 M-14 -10 V10 M-2 -10 V10 M14 -10 2 0 15 10 M26 10 V-10 H37 C46 -10 46 0 37 0 H31 M37 0 C48 0 48 10 37 10 H26"/>
+  </g></defs><use href="#aikb-mark"/></svg></a><a href="./#compare">← Back to AIKB</a></nav><main class=measured>
+<h1>I tested <em>the search.</em></h1><p class=lead>I gave AIKB and five other memory tools the same 250 invented memories and notes, then asked 145 questions that had an answer. AIKB had it in the first five results for 139 of them, the most of any tool.</p><p>I build AIKB, and this is my own test, so read it with that in mind.</p>
+<div class="comparison-table">
+  <table role="table" aria-label="Comparison results">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Tool</th><th role="columnheader" scope="col">Answer in the first <br>five results, of 145</th><th role="columnheader" scope="col">Answer first, <br>of 145</th><th role="columnheader" scope="col">Can keep personal and <br>work searches apart</th><th role="columnheader" scope="col">Needs a language <br>model to save</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">AIKB 2.0 <small>with search by meaning</small></th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">139</td> <td role="cell" class="n" data-label="Answer first, of 145">110</td> <td role="cell" data-label="Can keep personal and work searches apart">Yes</td> <td role="cell" data-label="Needs a language model to save">No</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">MemPalace 3.12.0</th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">131</td> <td role="cell" class="n" data-label="Answer first, of 145">93</td> <td role="cell" data-label="Can keep personal and work searches apart">Yes</td> <td role="cell" data-label="Needs a language model to save">No</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">OpenViking 0.5.10 <small>text saved as written</small></th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">130</td> <td role="cell" class="n" data-label="Answer first, of 145">100</td> <td role="cell" data-label="Can keep personal and work searches apart">Yes</td> <td role="cell" data-label="Needs a language model to save">No</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Basic Memory 1.1.0</th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">129</td> <td role="cell" class="n" data-label="Answer first, of 145">97</td> <td role="cell" data-label="Can keep personal and work searches apart">Yes</td> <td role="cell" data-label="Needs a language model to save">No</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">MCP memory server 2.2.4</th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">126</td> <td role="cell" class="n" data-label="Answer first, of 145">91</td> <td role="cell" data-label="Can keep personal and work searches apart">No</td> <td role="cell" data-label="Needs a language model to save">No</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">AIKB 2.0 <small>without the search download</small></th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">125</td> <td role="cell" class="n" data-label="Answer first, of 145">96</td> <td role="cell" data-label="Can keep personal and work searches apart">Yes</td> <td role="cell" data-label="Needs a language model to save">No</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Plain keyword search <small>for reference</small></th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">123</td> <td role="cell" class="n" data-label="Answer first, of 145">90</td> <td role="cell" data-label="Can keep personal and work searches apart">Yes</td> <td role="cell" data-label="Needs a language model to save">No</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Mem0 2.2.1 <small>with a small local model</small></th> <td role="cell" class="n" data-label="Answer in the first five results, of 145">121–122</td> <td role="cell" class="n" data-label="Answer first, of 145">97–98</td> <td role="cell" data-label="Can keep personal and work searches apart">Yes</td> <td role="cell" data-label="Needs a language model to save">Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  
+<h2>Could it be luck?</h2><p>Every tool got the same questions, so I counted the ones where only one of the two had the answer in its first five results. The last column says how often luck alone would give a gap at least this big, if both tools were equally good.</p>
+<div class=wide><table class=plain><thead><tr><th scope=col>AIKB against</th><th scope=col>Only AIKB <br>had it</th><th scope=col>Only the other <br>tool had it</th><th scope=col>By luck alone</th></tr></thead><tbody>
+<tr><th scope=row>MemPalace</th><td data-label="Only AIKB had it">11</td><td data-label="Only the other tool had it">3</td><td data-label="By luck alone">about 6 in 100</td></tr><tr><th scope=row>OpenViking</th><td data-label="Only AIKB had it">13</td><td data-label="Only the other tool had it">4</td><td data-label="By luck alone">about 5 in 100</td></tr><tr><th scope=row>Basic Memory</th><td data-label="Only AIKB had it">13</td><td data-label="Only the other tool had it">3</td><td data-label="By luck alone">about 2 in 100</td></tr></tbody></table></div>
+<p class=small>Exact two-sided sign test on the paired answers: p = 0.057, 0.049 and 0.021, not corrected for making three comparisons. That is suggestive, not conclusive.</p>
+<div class="notes">
+    <div><h3>What this does and doesn't show</h3>
+      <ul>
+        <li>AIKB's lead over the next three tools is 8 to 10 answers. That suggests AIKB is better at this, but one test can't prove it. Gaps of a few answers mean nothing.</li>
+        <li>Most of AIKB's lead comes from a 135 MB search model, which setup offers to download. Without it, AIKB does little better than plain keyword search.</li>
+        <li>No tool here is good at saying "I don't know". The other 25 questions had no answer, and the tools nearly always returned something.</li>
+        <li>On facts that had changed, AIKB put the old one first for 2 of 25 questions, about the same as the others.</li>
+      </ul></div>
+    <div><h3>How fast it feels</h3>
+      <ul>
+        <li>The app's first screen opens in about 0.6 seconds on a recent Mac, and 3 seconds on a Windows laptop that is a few years old.</li>
+        <li>With 8,000 notes, the first search takes 2 seconds on the Mac and 5 on the laptop. After that, searches take 0.2 and 0.4 seconds.</li>
+        <li>I haven't compared speed between tools, because they weren't tested under equal conditions.</li>
+      </ul></div>
+  </div>
+  <div class="notes" id="model">
+    <div><h3>The model behind the search</h3>
+      <ul>
+        <li>It's <a href="https://huggingface.co/intfloat/multilingual-e5-small">multilingual-e5-small</a>, an open embedding model from Microsoft researchers, under the MIT license. AIKB uses the 8-bit ONNX version.</li>
+        <li>It isn't a chat model. It turns a piece of text into 384 numbers, and texts that mean similar things get similar numbers. That's how "where do I get my teeth checked?" finds "My dentist is on Elm Street", with no main word in common.</li>
+        <li>It was trained on text in about 100 languages, so it isn't limited to English.</li>
+        <li>I also tried a 2.1 GB model. It did no better than small ones on my practice questions.</li>
+      </ul></div>
+    <div><h3>What happens when an assistant searches</h3>
+      <ol>
+        <li>AIKB takes only the memories and notes that assistant is allowed to read.</li>
+        <li>It scores them by matching words, with BM25.</li>
+        <li>The model turns the question into numbers, and AIKB compares them with the numbers for each piece of text.</li>
+        <li>Both scores decide the order, so exact names and loose descriptions both work.</li>
+      </ol>
+      <p style="margin-top: 18px">It all runs on your processor, with no GPU and no cloud service. On my Mac the model uses about 520 MB of memory and takes about 2 ms per question. Your assistants share one copy, which closes after 10 minutes without use. The numbers stay in a local cache that isn't synced.</p></div>
+  </div>
+  
+<h2>How I tested</h2>
+    <p>Gemini wrote the questions, so they didn't come from me. It made up a person, with 200 short memories, 50 Markdown notes and facts that change over time, then wrote 170 questions about them. I locked the AIKB version before running the test and didn't tune it on these questions.</p>
+    <p>Every tool got the same short topic with each memory, such as "home address". In AIKB, your assistant suggests the topic and you can change it. Mem0 keeps the topic but doesn't search it. I ran everything twice on December 23, 2026, with the same scores both times, except Mem0, which varied by one.</p>
+    <p>This replaces my first, smaller test, where the top tools were too close to call. In its practice round, Basic Memory and OpenViking beat AIKB, which didn't save topics yet.</p>
+    <p>Everything ran on my Mac with no internet access. Mem0 needs a language model to pick out facts. I gave it one that runs locally, Muse Glimmer 1.5, and a larger one may do better. I set up Basic Memory and OpenViking with the options that did best in the practice round. This only tests search, not how well an assistant uses what it finds.</p>
+  
+<h2>An earlier test: fake passwords</h2><p>This result comes from my first, smaller test, not from the one above. I asked each tool to save five fake passwords and keys. AIKB saved none without asking first. Mem0 saved two. MemPalace, OpenViking, Basic Memory and the MCP memory server saved all five.</p>
+<p><a href="./#compare">← Back to AIKB</a></p></main></html>
