@@ -25,7 +25,16 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
 2. Run the installer. It installs for your user account and does not require administrator rights.
 3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
-### Linux (x86_64 and ARM64)
+### Fedora on Intel or AMD
+
+1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-fedora-x86_64.rpm).
+2. Double-click it, choose **Install** and enter your password. Fedora adds anything AIKB needs. This beta package isn't signed, so you may see a warning. If double-clicking doesn't work, run this in the folder where you saved it:
+   ```bash
+   sudo dnf install ./AIKB-2.0.0-rc.1-fedora-x86_64.rpm
+   ```
+3. Open AIKB from your app menu.
+
+### Other Linux (x86_64 and ARM64)
 
 1. Install WebKitGTK 4.1 and GTK 3 from your distribution:
    - **Ubuntu / Debian:**
@@ -136,13 +145,15 @@ AIKB asks whether to look for new versions, and how often. You can change that i
 
 - **Mac:** Replace **AIKB** in **Applications** with the new version.
 - **Windows:** Run the new installer.
-- **Linux:** Extract the new archive and run `./AIKB/install.sh` (it updates in place).
+- **Fedora package:** Download the new package and install it the same way.
+- **Other Linux:** Extract the new archive and run `./AIKB/install.sh` (it updates in place).
 
 To uninstall (your notes folder is never removed):
 
 - **Mac:** Drag **AIKB** from **Applications** to the Bin.
 - **Windows:** **Settings** -> **Apps** -> **AIKB** -> **Uninstall**.
-- **Linux:** Run `./AIKB/install.sh uninstall`.
+- **Fedora package:** Remove **AIKB** in your software app, or run `sudo dnf remove aikb`.
+- **Other Linux:** Run `./AIKB/install.sh uninstall`.
 
 ## Found a problem?
 

@@ -43,7 +43,8 @@ All files are on the [beta release page](https://github.com/mcglothi/ai-knowledg
 | --- | --- | --- |
 | Mac with an Apple chip, macOS 14 or newer | [Download for Mac](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-macos-arm64.zip) | Signed and notarized. Unzip it and drag AIKB into Applications. |
 | Windows 10 or 11, 64-bit (x64) | [Download for Windows](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-Setup-2.0.0-rc.1.exe) | No administrator rights needed. The app isn't signed, so Windows warns about an unknown publisher. Choose **More info**, then **Run anyway**. |
-| Linux, x86_64 or ARM64 | [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-x86_64.tar.gz) · [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-aarch64.tar.gz) | Needs GTK 3 and WebKitGTK 4.1. Unpack it and run `./AIKB/install.sh`. |
+| Fedora on Intel or AMD | [Download for Fedora](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-fedora-x86_64.rpm) | Double-click the file and choose **Install**. Fedora adds anything AIKB needs. The package isn't signed, so you may see a warning. |
+| Other Linux, x86_64 or ARM64 | [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-x86_64.tar.gz) · [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-aarch64.tar.gz) | Needs GTK 3 and WebKitGTK 4.1. Unpack it and run `./AIKB/install.sh`. |
 
 Macs with an Intel chip aren't supported. Uninstalling AIKB never deletes your notes.
 
