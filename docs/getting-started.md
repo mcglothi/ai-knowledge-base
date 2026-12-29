@@ -15,28 +15,34 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
 
 ### Mac (Apple Silicon, macOS 14 or newer)
 
-1. Download the Mac archive: [AIKB-2.0.0-rc.1-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-macos-arm64.zip).
+1. Download the Mac archive: [AIKB-2.0.0-rc.2-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-macos-arm64.zip).
 2. Unzip it and drag **AIKB** into **Applications**.
 3. Open **AIKB** from Applications. The Mac build is signed and notarized.
 
 ### Windows (64-bit x64)
 
-1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.1.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-Setup-2.0.0-rc.1.exe).
+1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.2.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-Setup-2.0.0-rc.2.exe).
 2. Run the installer. It installs for your user account and does not require administrator rights.
 3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
 ### Fedora on Intel or AMD
 
-1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-fedora-x86_64.rpm).
+1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-fedora-x86_64.rpm).
 2. Double-click it, choose **Install** and enter your password. Fedora adds anything AIKB needs. This beta package isn't signed, so you may see a warning. If double-clicking doesn't work, run this in the folder where you saved it:
    ```bash
-   sudo dnf install ./AIKB-2.0.0-rc.1-fedora-x86_64.rpm
+   sudo dnf install ./AIKB-2.0.0-rc.2-fedora-x86_64.rpm
    ```
 3. Open AIKB from your app menu.
 
 ### Other Linux (x86_64 and ARM64)
 
-1. Install WebKitGTK 4.1 and GTK 3 from your distribution:
+1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.2/AIKB-2.0.0-rc.2-linux-aarch64.tar.gz).
+2. Extract it and run the per-user installer (no `sudo` required):
+   ```bash
+   tar -xzf AIKB-*-linux-*.tar.gz
+   ./AIKB/install.sh
+   ```
+   If GTK 3 or WebKitGTK 4.1 is missing, the installer shows what it needs and offers to add it. To do that yourself first:
    - **Ubuntu / Debian:**
      ```bash
      sudo apt-get update && sudo apt-get install -y python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
@@ -45,13 +51,7 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
      ```bash
      sudo dnf install -y python3-gobject gtk3 webkit2gtk4.1 gobject-introspection
      ```
-2. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.1/AIKB-2.0.0-rc.1-linux-aarch64.tar.gz).
-3. Extract it and run the per-user installer (no `sudo` required):
-   ```bash
-   tar -xzf AIKB-*-linux-*.tar.gz
-   ./AIKB/install.sh
-   ```
-4. Launch AIKB from your app menu or run `~/.local/bin/aikb`.
+3. Launch AIKB from your app menu or run `~/.local/bin/aikb`.
 
 ## 2. Choose your AIKB folder
 
@@ -74,6 +74,10 @@ When you open AIKB for the first time, pick where your notes live:
 4. **For Antigravity, click Add this line.** It adds one line to Antigravity's own instructions. Without it, Antigravity often doesn't look in your AIKB. **Remove** takes the line out again.
 5. **Test recall.** Restart the assistant and ask it what you saved. Connect a second one and ask the same question to see both share one memory.
 
+### What your assistants are told
+
+In **Assistants**, open **What your assistants are told**. It shows what each one gets from AIKB, and when. You can add your own instructions there once, for all of them.
+
 ### Your files
 
 - Every memory is an ordinary file. **Show in Finder** (**Show in Explorer** on Windows) opens its place. If you change its words in a text editor, AIKB asks whether to keep the change or put the saved text back.
@@ -85,6 +89,9 @@ When an assistant with **Read and suggest** access asks to remember something, i
 
 - Local screening checks the text and stops common passwords, keys and hidden instructions before they enter your Inbox.
 - Clean suggestions wait in **Inbox** until you click **Approve** (`A`), **Edit** (`E`), **Reject** (`R`), or **Later** (`L`). You can undo with `Z`.
+- To handle many at once, sort the list and select the ones you want. **Memories** and **Messages** work the same way.
+
+**Save without asking (optional):** In an assistant's access settings, turn on **Save its memories without asking me**. The Inbox still lists what came in under **Saved without asking**. Repeats and memories that disagree with a saved one always wait for you. An assistant can save something wrong, or something planted in a web page it read, so turn this on only for one you trust.
 
 ## 5. Work together: Mind Meld and Messages
 
