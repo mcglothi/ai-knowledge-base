@@ -179,4 +179,4 @@ Run `./sync.sh --check` to look for 1.x updates.
 - [How AIKB compares, and how I tested it](https://mcglothi.github.io/ai-knowledge-base/#compare)
 - [Report an issue](https://github.com/mcglothi/ai-knowledge-base/issues/new/choose), or use **Send feedback** under **Help and support** in the app. It opens the form with your AIKB version and kind of computer filled in, and nothing is posted until you submit it. Issues are public, so leave out anything private.
 
-This repository holds AIKB 1.x, under the [MIT license](LICENSE). The source of the 2.0 app will be public too, once beta testing shows it's safe.
+The 2.0 app is open source: read the code, build it or check it yourself in [aikb-app](https://github.com/mcglothi/aikb-app). To report a security problem in private, see [its security page](https://github.com/mcglothi/aikb-app/blob/main/SECURITY.md). This repository holds AIKB 1.x. Both are under the [MIT license](LICENSE).
