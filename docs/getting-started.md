@@ -15,28 +15,28 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
 
 ### Mac (Apple Silicon, macOS 14 or newer)
 
-1. Download the Mac archive: [AIKB-2.0.0-rc.5-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-macos-arm64.zip).
+1. Download the Mac archive: [AIKB-2.0.0-rc.6-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.6/AIKB-2.0.0-rc.6-macos-arm64.zip).
 2. Unzip it and drag **AIKB** into **Applications**.
 3. Open **AIKB** from Applications. The Mac build is signed and notarized.
 
 ### Windows (64-bit x64)
 
-1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.5.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-Setup-2.0.0-rc.5.exe).
+1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.6.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.6/AIKB-Setup-2.0.0-rc.6.exe).
 2. Run the installer. It installs for your user account and does not require administrator rights.
 3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
 ### Fedora on Intel or AMD
 
-1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-fedora-x86_64.rpm).
+1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.6/AIKB-2.0.0-rc.6-fedora-x86_64.rpm).
 2. Double-click it, choose **Install** and enter your password. Fedora adds anything AIKB needs. This beta package isn't signed, so you may see a warning. If double-clicking doesn't work, run this in the folder where you saved it:
    ```bash
-   sudo dnf install ./AIKB-2.0.0-rc.5-fedora-x86_64.rpm
+   sudo dnf install ./AIKB-2.0.0-rc.6-fedora-x86_64.rpm
    ```
 3. Open AIKB from your app menu.
 
 ### Other Linux (x86_64 and ARM64)
 
-1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-linux-aarch64.tar.gz).
+1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.6/AIKB-2.0.0-rc.6-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.6/AIKB-2.0.0-rc.6-linux-aarch64.tar.gz).
 2. Extract it and run the per-user installer (no `sudo` required):
    ```bash
    tar -xzf AIKB-*-linux-*.tar.gz
@@ -169,7 +169,11 @@ AIKB asks before it saves text that looks like a password or a key, because memo
 
 ## 8. Updating and uninstalling
 
-AIKB asks whether to look for new versions, and how often. You can change that in **Settings**. When one is out, **New version** appears in the menu. You can also click **Check for a newer version** in **Help and support**. Download the new version, then:
+AIKB asks whether to look for new versions, and how often. You can change that in **Settings**. When one is out, **New version** appears in the menu. You can also click **Check for a newer version** in **Help and support**.
+
+**From 2.0.0-rc.6 on, click Update now.** AIKB downloads the new version, checks that it really comes from this project, installs it and opens again. If something goes wrong, the version you had stays in place. Then restart your assistants. With the Fedora package, AIKB opens the download page instead.
+
+**To install a new version by hand,** or if you still have rc.5 or older, close AIKB and your assistants, download the new version, then:
 
 - **Mac:** Replace **AIKB** in **Applications** with the new version.
 - **Windows:** Run the new installer.
