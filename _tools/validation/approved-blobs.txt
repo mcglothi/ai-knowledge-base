@@ -34,3 +34,9 @@ d464bec757de58565acbcbfacb3a0449bfe150b4  docs/img/meld.webp
 5e865d0c6c1e6c1677a8daf9d759c4031cc29388  docs/img/memories.webp
 33fd8ebbbcb52845963fc0ffdd6083be5c7cfc9a  docs/img/messages.webp
 3c2003093fd78c5c619a24aedae1add0c9d6b4d8  docs/img/upgrade.webp
+432559432aa21e87c9331abd28628bb6276e3234  docs/img/access.webp
+41e443031b128890a669561972e103b9f16fdde7  docs/img/disagree.webp
+0f2a7d43309e09dc54d45359d031db6aea950e13  docs/img/inbox.webp
+1fc268d72bf3267514b27ea5a9449eb4d3cbcdc6  docs/img/meld.webp
+154554e2729b028e6d75dda696c622d28155a900  docs/img/memories.webp
+389e29c05d4e436f5a099ab22535289594ea8d80  docs/img/messages.webp
