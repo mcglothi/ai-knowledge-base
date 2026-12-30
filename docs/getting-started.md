@@ -15,28 +15,28 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
 
 ### Mac (Apple Silicon, macOS 14 or newer)
 
-1. Download the Mac archive: [AIKB-2.0.0-rc.4-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-macos-arm64.zip).
+1. Download the Mac archive: [AIKB-2.0.0-rc.5-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-macos-arm64.zip).
 2. Unzip it and drag **AIKB** into **Applications**.
 3. Open **AIKB** from Applications. The Mac build is signed and notarized.
 
 ### Windows (64-bit x64)
 
-1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.4.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-Setup-2.0.0-rc.4.exe).
+1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.5.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-Setup-2.0.0-rc.5.exe).
 2. Run the installer. It installs for your user account and does not require administrator rights.
 3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
 ### Fedora on Intel or AMD
 
-1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-fedora-x86_64.rpm).
+1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-fedora-x86_64.rpm).
 2. Double-click it, choose **Install** and enter your password. Fedora adds anything AIKB needs. This beta package isn't signed, so you may see a warning. If double-clicking doesn't work, run this in the folder where you saved it:
    ```bash
-   sudo dnf install ./AIKB-2.0.0-rc.4-fedora-x86_64.rpm
+   sudo dnf install ./AIKB-2.0.0-rc.5-fedora-x86_64.rpm
    ```
 3. Open AIKB from your app menu.
 
 ### Other Linux (x86_64 and ARM64)
 
-1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-linux-aarch64.tar.gz).
+1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.5/AIKB-2.0.0-rc.5-linux-aarch64.tar.gz).
 2. Extract it and run the per-user installer (no `sudo` required):
    ```bash
    tar -xzf AIKB-*-linux-*.tar.gz
@@ -79,6 +79,14 @@ When you open AIKB for the first time, pick where your notes live:
 
 **Settings** shows where your AIKB folder is. You can open it, move it to another place on the same disk, or switch to another AIKB 2.0 folder. Then close AIKB and open it again, and restart your assistants.
 
+### Tags and scopes
+
+- **Scopes** decide who can read a memory. Click the plus next to **Scopes** in the menu to add your own. No assistant can read a new scope until you allow it.
+- **Tags** help you find a memory. They change nothing about who can read it.
+- To set either, right-click a memory and choose **Tags and scopes**. Select several memories first to change them together.
+- A memory in more than one scope can be read by any assistant that has access to one of them.
+- If you use AIKB on several computers, install the same version on all of them. Betas before rc.5 can't read a memory that has tags or several scopes.
+
 ### What your assistants are told
 
 In **Assistants**, open **What your assistants are told**. It shows what each one gets from AIKB, and when. You can add your own instructions there once, for all of them.
@@ -87,6 +95,14 @@ In **Assistants**, open **What your assistants are told**. It shows what each on
 
 - Every memory is an ordinary file. **Show in Finder** (**Show in Explorer** on Windows) opens its place. If you change its words in a text editor, AIKB asks whether to keep the change or put the saved text back.
 - **Notes** lists your Markdown notes, and assistants can search them. Write and change them in any text editor.
+
+### Turn notes into memories
+
+1. In **Notes**, right-click a note or a section and choose **Turn into memories**. You can also select several notes.
+2. Copy the request and paste it into an assistant that has **Read and suggest** access. The company behind its model sees the notes you chose, unless you use a local model.
+3. Click **Review next note**, change what you like, tick what is worth keeping, and click **Save the ticked ones**.
+
+Each memory links to the note it came from. The note itself doesn't change.
 
 ## 4. Review suggestions in Inbox
 
