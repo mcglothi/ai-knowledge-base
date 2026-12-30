@@ -37,14 +37,14 @@ Reports don't wait for your approval, and they aren't memories. An assistant see
 
 ## Download
 
-All files are on the [beta release page](https://github.com/mcglothi/ai-knowledge-base/releases/tag/v2.0.0-rc.3), with a guide for testers and checksums.
+All files are on the [beta release page](https://github.com/mcglothi/ai-knowledge-base/releases/tag/v2.0.0-rc.4), with a guide for testers and checksums.
 
 | Computer | Download | Good to know |
 | --- | --- | --- |
-| Mac with an Apple chip, macOS 14 or newer | [Download for Mac](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-macos-arm64.zip) | Signed and notarized. Unzip it and drag AIKB into Applications. |
-| Windows 10 or 11, 64-bit (x64) | [Download for Windows](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-Setup-2.0.0-rc.3.exe) | No administrator rights needed. The app isn't signed, so Windows warns about an unknown publisher. Choose **More info**, then **Run anyway**. |
-| Fedora on Intel or AMD | [Download for Fedora](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-fedora-x86_64.rpm) | Double-click the file and choose **Install**. Fedora adds anything AIKB needs. The package isn't signed, so you may see a warning. |
-| Other Linux, x86_64 or ARM64 | [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-linux-x86_64.tar.gz) · [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-linux-aarch64.tar.gz) | Unpack it and run `./AIKB/install.sh`. The installer offers to add GTK 3 and WebKitGTK 4.1 if they're missing. |
+| Mac with an Apple chip, macOS 14 or newer | [Download for Mac](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-macos-arm64.zip) | Signed and notarized. Unzip it and drag AIKB into Applications. |
+| Windows 10 or 11, 64-bit (x64) | [Download for Windows](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-Setup-2.0.0-rc.4.exe) | No administrator rights needed. The app isn't signed, so Windows warns about an unknown publisher. Choose **More info**, then **Run anyway**. |
+| Fedora on Intel or AMD | [Download for Fedora](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-fedora-x86_64.rpm) | Double-click the file and choose **Install**. Fedora adds anything AIKB needs. The package isn't signed, so you may see a warning. |
+| Other Linux, x86_64 or ARM64 | [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-linux-x86_64.tar.gz) · [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-linux-aarch64.tar.gz) | Unpack it and run `./AIKB/install.sh`. The installer offers to add GTK 3 and WebKitGTK 4.1 if they're missing. |
 
 Macs with an Intel chip aren't supported. Uninstalling AIKB never deletes your notes.
 
@@ -52,9 +52,8 @@ Macs with an Intel chip aren't supported. Uninstalling AIKB never deletes your n
 
 1. Open AIKB and click **Create my AIKB**.
 2. Add something you often repeat, such as how you like answers written.
-3. In **Assistants**, connect one you use, then click **Choose what it may see**. It sees nothing until you do. **Select all** ticks every area at once.
-4. For Antigravity, also click **Add this line**. Without it, Antigravity often doesn't look in your AIKB.
-5. Restart that assistant and ask it a question that needs your memory.
+3. In **Assistants**, click **Connect** next to one you use, tick what it may see, and click **Add**. **Select all** ticks every area at once. If you tick nothing, it sees nothing.
+4. Quit that assistant completely, open it again, and ask it a question that needs your memory.
 
 You don't need a terminal, Git, or an account to use AIKB on one computer. The [getting started guide](docs/getting-started.md) covers the rest.
 
@@ -173,7 +172,7 @@ Run `./sync.sh --check` to look for 1.x updates.
 ## Documentation
 
 - [Getting started with 2.0](docs/getting-started.md)
-- [Guide for beta testers](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/TESTER_GUIDE.md)
+- [Guide for beta testers](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/TESTER_GUIDE.md)
 - [Keeping secrets out of your notes](docs/secrets-management.md)
 - [How AIKB compares, and how I tested it](https://mcglothi.github.io/ai-knowledge-base/#compare)
 - [Report an issue](https://github.com/mcglothi/ai-knowledge-base/issues/new/choose), or use **Send feedback** under **Help and support** in the app. It opens the form with your AIKB version and kind of computer filled in, and nothing is posted until you submit it. Issues are public, so leave out anything private.

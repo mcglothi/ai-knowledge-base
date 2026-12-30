@@ -15,28 +15,28 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
 
 ### Mac (Apple Silicon, macOS 14 or newer)
 
-1. Download the Mac archive: [AIKB-2.0.0-rc.3-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-macos-arm64.zip).
+1. Download the Mac archive: [AIKB-2.0.0-rc.4-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-macos-arm64.zip).
 2. Unzip it and drag **AIKB** into **Applications**.
 3. Open **AIKB** from Applications. The Mac build is signed and notarized.
 
 ### Windows (64-bit x64)
 
-1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.3.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-Setup-2.0.0-rc.3.exe).
+1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.4.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-Setup-2.0.0-rc.4.exe).
 2. Run the installer. It installs for your user account and does not require administrator rights.
 3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
 ### Fedora on Intel or AMD
 
-1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-fedora-x86_64.rpm).
+1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-fedora-x86_64.rpm).
 2. Double-click it, choose **Install** and enter your password. Fedora adds anything AIKB needs. This beta package isn't signed, so you may see a warning. If double-clicking doesn't work, run this in the folder where you saved it:
    ```bash
-   sudo dnf install ./AIKB-2.0.0-rc.3-fedora-x86_64.rpm
+   sudo dnf install ./AIKB-2.0.0-rc.4-fedora-x86_64.rpm
    ```
 3. Open AIKB from your app menu.
 
 ### Other Linux (x86_64 and ARM64)
 
-1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.3/AIKB-2.0.0-rc.3-linux-aarch64.tar.gz).
+1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.4/AIKB-2.0.0-rc.4-linux-aarch64.tar.gz).
 2. Extract it and run the per-user installer (no `sudo` required):
    ```bash
    tar -xzf AIKB-*-linux-*.tar.gz
@@ -70,9 +70,14 @@ When you open AIKB for the first time, pick where your notes live:
    - Click **Connect** for **Claude Code**, **Codex**, **Antigravity**, **GitHub Copilot CLI**, **OpenCode**, **Pi**, **Gemini CLI**, or **Claude Desktop**.
    - Click **Show settings** for **Cursor**, **VS Code**, **Windsurf**, **Hermes**, or choose **Other** to copy the local MCP command and settings for any other app that can run a local MCP server.
    - **On Windows with WSL:** choose WSL under **Show the apps in** to connect assistants that run there.
-3. **Grant access.** Connecting an assistant gives it no access. Click **Choose what it may see**, choose **Read only** or **Read and suggest**, and select the scopes it may see. **Select all** ticks every scope at once. You can pause or remove access at any time.
-4. **For Antigravity, click Add this line.** It adds one line to Antigravity's own instructions. Without it, Antigravity often doesn't look in your AIKB. **Remove** takes the line out again.
-5. **Test recall.** Restart the assistant and ask it what you saved. Connect a second one and ask the same question to see both share one memory.
+   - **Fewer questions:** many assistants ask before each use of AIKB. For Claude Code, Codex, Antigravity's command line and Gemini CLI, a ticked box when you connect takes care of that. Apps you connected before have a **Stop asking for AIKB** button. It allows only AIKB's own tools, and **Ask again** takes it back. For the others, AIKB tells you which option to choose in the app.
+3. **Choose what it may see.** The same panel asks what the assistant may see. Choose **Read only** or **Read and suggest**, tick the scopes, and click **Add**. If you tick nothing, it gets no access. **Select all** ticks every scope at once. You can pause or remove access at any time.
+4. **For Antigravity, leave the box ticked that tells it to look in AIKB.** It adds one line to Antigravity's own instructions. Without it, Antigravity often doesn't look in your AIKB. **Remove** takes the line out again.
+5. **Restart the assistant and test recall.** Assistants load AIKB when they start, so quit yours completely and open it again. AIKB reminds you until it has. Then ask it what you saved. Connect a second one and ask the same question to see both share one memory.
+
+### Your AIKB folder
+
+**Settings** shows where your AIKB folder is. You can open it, move it to another place on the same disk, or switch to another AIKB 2.0 folder. Then close AIKB and open it again, and restart your assistants.
 
 ### What your assistants are told
 
