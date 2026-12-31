@@ -148,31 +148,155 @@ body,#library{background-image:var(--sky);background-size:540px 540px}
 .beta{font-size:15px;color:#b7c2d1}.tag2{display:inline-block;font:11px/1.5 monospace;letter-spacing:.8px;text-transform:uppercase;color:#060b13;background:var(--a);border-radius:20px;padding:4px 10px;margin-right:9px}
 .hero-shot{margin:34px 0 0;width:min(100%,620px)}.hero-shot figcaption{font-size:13px;color:#95a3b5;margin-top:10px}
 header h1{font-size:min(5.2vw,88px)}@media(max-width:679px){#chapters header h1{font-size:min(10.5vw,60px)}}
+
+/* Buttons and rows that look like what they do */
+.outline,.btn{border-radius:12px}
+.go{display:inline-block;background:#f3f7ff;color:#060b13;border-radius:12px;padding:13px 22px;font-weight:bold;font-size:15px;line-height:1.3}
+#library .go{color:#060b13;text-decoration:none}
+.go:hover{opacity:1;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 45%,transparent)}
+.quiet{color:#b7c2d1;padding:13px 8px;font-size:15px}
+.chev{width:18px;height:18px;flex:none;margin-left:auto;fill:none;stroke:var(--a);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+[aria-expanded=true]>.chev{transform:rotate(180deg)}
+#parts,#scenarios{width:100%;max-width:640px;border:1px solid #ffffff29;border-radius:16px;overflow:hidden;background:#080d15d9;margin-bottom:0}
+#parts button,#scenarios button{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;padding:17px 20px;font-size:18px;letter-spacing:-.02em;transition:background .2s}
+#parts>*+button,#scenarios>*+button{border-top:1px solid #ffffff1f}
+#parts button small{font-size:13px;width:14px;letter-spacing:0}
+#parts button:hover,#scenarios button:hover{opacity:1;background:#ffffff0d}
+#parts [aria-expanded=true],#scenarios [aria-expanded=true]{color:var(--a);background:color-mix(in srgb,var(--a) 8%,transparent)}
+#parts b,#scenarios b,.choices b{all:unset;display:block;font-weight:normal;line-height:1.35}
+#parts i,#scenarios i,.choices i{display:block;font:14px/1.4 Arial;letter-spacing:0;color:#a3b0c2;margin-top:3px}
+#parts>p,#scenarios>div{margin:0;padding:4px 20px 22px;background:color-mix(in srgb,var(--a) 8%,transparent);max-width:none}
+#parts>p{padding-left:50px;font-size:16px;color:#d0daea}
+#scenarios>div p{font-size:16px;margin:0 0 14px;color:#d0daea}
+#library details{padding:0}#library summary{padding:18px 0}#library summary:hover{color:var(--a)}
+#library summary:after{content:'';width:9px;height:9px;flex:none;margin:0 5px 4px 0;border:solid var(--a);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .25s}
+#library details[open] summary:after{content:'';transform:rotate(225deg);margin-bottom:-6px}
+#library details>p:last-child{padding-bottom:22px}
+/* Conversations */
+.talk p,#screen>p{max-width:86%;width:fit-content;margin:0 0 12px;padding:11px 15px;border-radius:14px 14px 14px 4px;background:#ffffff12;color:#f3f7ff;font-size:16px;line-height:1.5}
+#scenarios .talk p{margin:0 0 10px}
+.talk .me,#screen>.me{margin-left:auto!important;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--a) 20%,#0b111b)}
+.talk span,#screen>p span{display:block;font-size:12px;color:#a9b8cb;margin-bottom:2px}
+.report{margin:0;border:1px solid #ffffff29;border-radius:12px;padding:14px 16px;background:#05080e80;font-size:15px;line-height:1.45}
+.report dt{color:#a9b8cb;font-size:12px}.report dd{margin:1px 0 10px;color:#f3f7ff}.report dd:last-child{margin:1px 0 0}
+/* Drawings with a travelling light */
+.draw{position:relative;width:100%}.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wires path{fill:none;stroke:#8194ad;stroke-width:1.6;opacity:.42;transition:stroke .4s,opacity .4s}
+.wires .lit{stroke:var(--a);opacity:.95}
+.node{position:absolute;transform:translate(-50%,-50%);width:27%;text-align:center;border:1px solid #ffffff3d;border-radius:14px;background:#0a101b;padding:11px 8px;font-size:13px;line-height:1.35;color:#b7c2d1;transition:border-color .35s,box-shadow .35s,background .35s}
+.node strong{display:block;font-weight:normal;font-size:16px;color:#f3f7ff}.node span{display:block}.node span:empty,.node p:empty{display:none}
+.node p{margin:5px 0 0;font-size:13px;color:#d0daea;max-width:none}.node i{font-style:normal}
+.node.model{border-style:dashed}.node.you{border-radius:40px;width:18%}
+.node.on{border-color:var(--a);background:#101a29;box-shadow:0 0 0 1px var(--a),0 0 38px color-mix(in srgb,var(--a) 48%,transparent)}
+.node.mem{border-color:#85efd199}.node.mem.on{border-color:#85efd1;box-shadow:0 0 0 1px #85efd1,0 0 46px #85efd166}
+.mark{display:block;width:min(92px,80%);height:auto;margin:2px auto 5px;--mark-weight:2.2}
+#flow{position:absolute;inset:0;pointer-events:none}
+#flow .n-ai{width:32%}#flow.saved .n-ai{background:#0c1d1d}#flow.saved #held{color:#85efd1}
+.zone-line{position:absolute;left:0;right:0;top:26.5%;border-top:1px dashed #ffffff30;font:11px/1 monospace;letter-spacing:1px;color:#95a3b5}
+.zone-line span{position:absolute;left:50%;transform:translateX(-50%);bottom:9px;white-space:nowrap}.zone-line span+span{bottom:auto;top:9px}
+.say{position:absolute;left:0;right:0;top:94%;margin:0;text-align:center;max-width:none;color:var(--a);font-size:16px;min-height:1.6em}
+/* The example's window */
+.player{width:100%}
+#steps{list-style:none;padding:0;margin:0 0 18px;display:flex;align-items:flex-end;justify-content:flex-start;gap:6px;width:100%}
+#steps li{flex:1}#steps .day{flex:none;width:0;font:11px/1 monospace;letter-spacing:.5px;color:#95a3b5;white-space:nowrap;align-self:flex-start;margin-right:-6px}#steps .day:not(:first-child){margin-left:16px}#steps li:not(.day){padding-top:18px}
+#steps button{width:100%;opacity:1;font-size:14px;color:#a3b0c2;text-align:left;padding:8px 0 9px;border-bottom:3px solid #ffffff2b}
+#steps button:hover{color:#fff}#steps .past{border-color:color-mix(in srgb,var(--a) 50%,transparent)}
+#steps [aria-current]{color:#fff;border-color:var(--a)}
+.window{border:1px solid #ffffff2e;border-radius:16px;background:#080d15e6;overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #ffffff1f;background:#ffffff08;font-size:14px;color:#a3b0c2}.bar strong{font-weight:normal;color:#f3f7ff;font-size:15px}
+.window #screen{white-space:normal;color:#f3f7ff;margin:0;padding:20px 18px 10px;min-height:212px;font-size:16px}
+#screen [data-leg]{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}#screen .in{opacity:1;transform:none}
+.memo{border:1px solid #85efd166;border-left-width:3px;border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#85efd10d;font-size:17px;line-height:1.5}
+.memo small{display:block;color:#85efd1;letter-spacing:0;text-transform:none;font:13px/1.4 Arial;margin-bottom:5px}
+.acts{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:14px;color:#a3b0c2;min-height:44px}.done{color:#85efd1;font-weight:normal;font-size:16px}
+.acts .go{padding:10px 18px}
+#story h2{font-size:clamp(44px,4.4vw,68px)}#story>p{margin-bottom:22px}
+#caption{margin:16px 0 18px;font-size:16px;min-height:6.6em;max-width:56ch}#caption strong{color:#f3f7ff;font-weight:normal}
+.controls{display:flex;gap:14px;align-items:center}
+.eg{border-left:2px solid var(--a);padding-left:14px;font-size:15px!important;margin:0 0 14px;max-width:none!important;color:#d0daea}.eg strong{display:block;font:11px/1.6 monospace;letter-spacing:2px;text-transform:uppercase;color:var(--a)}
+/* Choices beside a drawing */
+.choices{display:grid;gap:8px;margin:0 0 18px}
+.choices button{text-align:left;border:1px solid #ffffff29;border-radius:12px;padding:13px 16px;font-size:17px;background:#0a101b;transition:background .2s,border-color .2s}
+.choices button:hover{opacity:1;background:#121b2a;border-color:#ffffff52}
+.choices [aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 13%,#0a101b);box-shadow:inset 3px 0 var(--a)}
+#library #fit{grid-template-areas:"intro map" "privacy map" "team team"}
+.team{grid-area:team;display:grid;grid-template-columns:39% minmax(0,1fr);column-gap:7%;align-items:center;margin-top:clamp(64px,7vw,110px)}
+#library .team h3{font:normal clamp(28px,2.6vw,42px)/1.12 Georgia;letter-spacing:-.045em}
+#team{aspect-ratio:640/440}#team .n-hub{width:33%}#team .node.you{width:18%}
+#team .n-hub p{min-height:3.2em}#team .n-hub p:empty{display:block}.n-hub small{display:block;text-transform:none;letter-spacing:0;font:12px/1.4 Arial;color:#85efd1}
+.team-say,.sync-say{min-height:4.6em}
+.fit-pick{margin-top:4px!important;color:var(--a)!important}
+.fit-app{transition:background .2s,border-color .2s}.fit-app:hover{border-color:#ffffff7a;background:#121b2a}
+.fit-lines .spark{stroke:#fff!important;stroke-width:3!important;stroke-linecap:round;stroke-dasharray:5 95;opacity:0!important;animation:none!important}
+.fit-map:has(#fit-cc:checked) .spark.fit-from-cc,.fit-map:has(#fit-cx:checked) .spark.fit-from-cx,.fit-map:has(#fit-he:checked) .spark.fit-from-he{opacity:.95!important}
+@media(prefers-reduced-motion:no-preference){.fit-map .fit-lines .spark{animation:spark 3.2s linear infinite!important}@keyframes spark{0%{stroke-dashoffset:5}50%{stroke-dashoffset:-100}100%{stroke-dashoffset:5}}}
+@media(prefers-reduced-motion:reduce){.fit-lines .spark{display:none}}
+#sync{aspect-ratio:640/250;margin-bottom:22px}#sync .node{width:34%}#sync .n-repo{width:40%}
+.syncmap .choices{grid-template-columns:1fr 1fr}#library .sync-say{min-height:3.2em}#library .shot-note{margin:10px 0 12px;color:#b7c2d1}
+/* Compare */
+.follow{position:sticky;top:7vh}.topic{padding:0 0 clamp(40px,9vh,96px);transition:opacity .4s}.topic:last-of-type{padding-bottom:30px}
+#library .topic h3{font:normal clamp(26px,2.3vw,36px)/1.15 Georgia;letter-spacing:-.04em;margin:8px 0 14px}.topic p{margin-bottom:14px}
+#library .closing{border-left:1px solid #ffb48780;padding-left:18px;margin:0}
+.overlap.follows text{transition:fill .4s;fill:#7f90a8}.overlap.follows text.now{fill:#ffb487}
+@media(min-width:901px) and (prefers-reduced-motion:no-preference){.topic:not(.now){opacity:.62}}
+/* Downloads */
+#library .get{display:block;border:1px solid #ffffff29;border-radius:18px;background:#080d15;overflow:hidden;margin-bottom:52px}
+.tabs{display:none}.tabs.ready{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #ffffff1f}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:10px;padding:17px 8px;font-size:16px;color:#a3b0c2;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{opacity:1;background:#ffffff0a;color:#fff}.tabs [aria-selected=true]{color:#fff;border-color:var(--a);background:#ffffff08}
+.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.os{padding:30px clamp(20px,3vw,38px) 32px}.os+.os{border-top:1px solid #ffffff1f}
+#library .os h3{font:normal 32px/1.1 Georgia;letter-spacing:-.04em;margin:0 0 8px}.os>p{margin-bottom:22px;font-size:16px}
+#library #download .os ol{margin:26px 0 18px;padding-left:22px}.os li{font-size:16px}.os li strong,.other strong{color:#f3f7ff;font-weight:normal}.os .fine{margin:0}
+.other{border-top:1px solid #ffffff1f;margin-top:26px;padding-top:22px}.other h4{margin:0 0 8px;font-size:18px;font-weight:normal}.other p{font-size:15px;margin-bottom:12px;max-width:none}.other a{margin-right:26px}
+/* Enlarged pictures */
+.shot{cursor:zoom-in;transition:border-color .2s}.shot:hover{opacity:1;border-color:#ffffff66}
+.zoom{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:none;overflow:auto;cursor:zoom-out;color:#fff}
+.zoom[open]{display:grid;place-items:center}
+.zoom::backdrop{background:#05080ef0;opacity:0;transition:opacity .32s}.zoom.open::backdrop{opacity:1}
+.zoom img{display:block;max-width:94vw;max-height:90dvh;width:auto;height:auto;transform-origin:0 0;border-radius:12px;box-shadow:0 0 0 1px #ffffff2e}
+.zoom-close{position:fixed;top:14px;right:16px;background:#0b111be6;border:1px solid #ffffff40;border-radius:12px;padding:10px 16px;font-size:15px;opacity:0;transition:opacity .3s}.zoom.open .zoom-close{opacity:1}
+section:focus,body:focus{outline:none}
+@media(min-width:901px){#chapters>#story{min-height:100svh}}
+@media(max-width:900px){#library #fit{grid-template-areas:"intro" "map" "privacy" "team"}.team{display:block}.team>div+div{margin-top:28px}.follow{position:static}.topic{padding-bottom:34px}.node strong{font-size:14px}.node{font-size:12px}#caption{min-height:0}}
+@media(max-width:679px){
+ #flow{position:relative;inset:auto;aspect-ratio:1;margin:6px 0 40px}#flow .node{width:29%}#flow .node.you{width:20%}#flow .n-ai{width:36%}.say{top:96%;font-size:15px}
+ .player{background:none}#steps{gap:5px}#steps .day{display:none}#steps button{font-size:12.5px;padding:8px 0}
+ .window #screen{min-height:250px;padding:16px 14px 6px}
+ .node{padding:9px 5px}#team{aspect-ratio:1/.95;margin:0 -8px}#team .node{width:31%}#team .n-hub{width:38%}#sync{aspect-ratio:1/.62;margin:0 -8px 20px}#sync .node{width:42%}#sync .n-repo{width:52%}
+ #sync .n-l{left:22%!important}#sync .n-r{left:78%!important}
+ .zoom img{max-width:none;max-height:none;width:210vw;margin:70px 14px}.zoom[open]{place-items:center start}
+ .tabs svg{display:none}.other a{display:block;margin:0 0 10px}
+}
+.quiet{white-space:nowrap}
+@media(max-width:679px){#flow{margin-bottom:18px}.controls{gap:6px}.go{padding:13px 16px}#team,#sync{margin-left:0;margin-right:0}}
 </style><nav><a class=logo href="#" aria-label="AIKB home"><svg viewBox="-50 -15 100 30" aria-hidden="true"><defs><linearGradient id="starlight" x2="1" y2=".35">
       <stop stop-color="#8dafc9"/><stop offset=".48" stop-color="#d1dff0"/><stop offset="1" stop-color="#969abe"/>
     </linearGradient><g id="aikb-mark" fill="none" stroke="url(#starlight)" stroke-width="var(--mark-weight,1.85)" stroke-linejoin="round" stroke-linecap="round">
     <path d="M-46 10 -35 -11 -24 10 M-39 4 H-28 M-14 -10 V10 M-2 -10 V10 M14 -10 2 0 15 10 M26 10 V-10 H37 C46 -10 46 0 37 0 H31 M37 0 C48 0 48 10 37 10 H26"/>
-  </g></defs><use href="#aikb-mark"/></svg></a><div class=row id=links><a href="#story">Demo</a><a href="#mind-meld">Mind Meld</a><a href="#app">The app</a><a href="#fit">How it fits</a><a href="#compare">Compare</a><a href="#download">Download</a></div><button id=menu aria-controls=links aria-expanded=false>Menu</button><a class=outline href="https://github.com/mcglothi/ai-knowledge-base">GitHub ↗</a></nav><main><div id=scene aria-hidden=true><div id=space><div id=surface></div><div id=labels></div></div><div id=legend></div><div id=track><i></i></div></div><div id=chapters><header><article><small><b></b> Switch tools. Keep your place.</small><h1>You approve what<br><em>your AI remembers.</em></h1><p>AIKB is one shared memory for your AI assistants. You decide what goes in and which assistant sees it. It’s a free app for Mac, Windows and Linux, and your memory stays in plain files on your computer.</p><p class=beta><span class=tag2>Beta</span> AIKB 2.0 is in testing. Expect bugs, and keep a copy of your notes.</p><div class=row><a class=btn href="#download">Download &nbsp; ↓</a><a href="#story"><span>▶</span> See a handoff</a></div><figure class=hero-shot><a class=shot href="img/inbox.webp"><span class=shot-view style="--r:1520/210;--w:157.8947%;--x:-19.7368%;--y:-113.3333%"><img src="img/inbox.webp" width=2400 height=1120 alt="The Inbox shows a suggestion from Claude Code: run the pilot for 30 days, then review client feedback before we expand."></span><span class=shot-view style="--r:1520/108;--w:157.8947%;--x:-6.8421%;--y:-929.6296%"><img src="img/inbox.webp" width=2400 height=1120 alt="Approve, Edit and Reject buttons."></span></a><figcaption>A suggestion from Claude Code, waiting in the Inbox. The data is invented.</figcaption></figure></article>
-</header><section id=problem><small>01 / Starting over</small><h2>“Wait, didn’t we <em>decide this?”</em></h2><p>Friday’s chat has the answer. Monday’s assistant has a blank window. You remember agreeing to a pilot, but was it two weeks or a month?</p><p>AIKB gives your assistants a common place to look. Save the decision once, then ask for it from any assistant you’ve connected.</p><a href="#story">Follow the decision ↓</a></section><section id=story><small>02 / Interactive example</small><h2>One decision. <em>Two sessions.</em></h2><p>Follow a decision from Friday’s conversation to Monday’s follow-up in this interactive example.</p>
-<div id=steps>
-<button><i>✳</i>Claude Code<small>01 · Save</small></button>
-<button><i><svg viewBox="0 0 32 32" fill="none" stroke="currentColor"><path d="M7 2h12l6 6v22H7zM19 2v7h6M11 15h10m-10 5h10m-10 5h6"/></svg></i>Your Inbox<small>02 · Approve</small></button>
-<button><i>⌘</i>Codex<small>03 · Recall</small></button></div><div class=terminal aria-live=polite><h3 id=stage></h3><div id=screen></div><p id=caption></p><button class=outline id=next>Next step →</button></div></section>
+  </g></defs><use href="#aikb-mark"/></svg></a><div class=row id=links><a href="#story">Demo</a><a href="#mind-meld">Mind Meld</a><a href="#app">The app</a><a href="#fit">How it fits</a><a href="#compare">Compare</a><a href="#download">Download</a></div><button id=menu aria-controls=links aria-expanded=false>Menu</button><a class=outline href="https://github.com/mcglothi/ai-knowledge-base">GitHub ↗</a></nav><main><div id=scene aria-hidden=true><div id=space><div id=surface></div><div id=labels></div></div><div id=legend></div><div id=track><i></i></div></div><div id=chapters><header><article><small><b></b> Switch tools. Keep your place.</small><h1>You approve what<br><em>your AI remembers.</em></h1><p>AIKB is one shared memory for your AI assistants. You decide what goes in and which assistant sees it. It’s a free app for Mac, Windows and Linux, and your memory stays in plain files on your computer.</p><p class=beta>AIKB 2.0 is a beta. Expect bugs, and keep a copy of your notes.</p><div class=row><a class=btn href="#download">Download &nbsp; ↓</a><a href="#story"><span>▶</span> See a handoff</a></div><figure class=hero-shot><p class=eg><strong>Example</strong> You decided something with Claude Code. It asks AIKB to remember it, and you have the last word.</p><a class=shot href="img/inbox.webp"><span class=shot-view style="--r:1520/210;--w:157.8947%;--x:-19.7368%;--y:-113.3333%"><img src="img/inbox.webp" width=2400 height=1120 alt="The Inbox shows a suggestion from Claude Code: send the newsletter on Thursdays, not Mondays. More people open it then."></span><span class=shot-view style="--r:1520/108;--w:157.8947%;--x:-6.8421%;--y:-929.6296%"><img src="img/inbox.webp" width=2400 height=1120 alt="Approve, Edit and Reject buttons."></span></a><figcaption>The AIKB Inbox, with invented data. Select the picture to enlarge it.</figcaption></figure></article>
+</header><section id=problem><small>01 / Starting over</small><h2>“Wait, didn’t we <em>decide this?”</em></h2><p>Friday’s chat has the answer. Monday’s assistant has a blank window. You remember moving the newsletter to another day, but which one? And why?</p><p>AIKB gives your assistants a common place to look. Save the decision once, then ask for it from any assistant you’ve connected.</p><a href="#story">Follow the decision ↓</a></section><section id=story><small>02 / Interactive example</small><h2>One decision. <em>Two assistants.</em></h2><p>You tell Claude Code something on Friday. On Monday you ask Codex about it. Follow the light to see where the words go.</p>
+<div id=flowhome><div class="draw" id=flow><div class=zone-line><span>online</span><span>your computer</span></div><svg class=wires viewBox="0 0 600 600" aria-hidden=true><path data-w=youcc d="M300 250H105"/><path data-w=ccm d="M105 250V75"/><path data-w=ccai d="M105 250C105 420 170 485 300 485"/><path data-w=youai d="M300 250V485"/><path data-w=youcx d="M300 250H495"/><path data-w=cxm d="M495 250V75"/><path data-w=cxai d="M495 250C495 420 430 485 300 485"/></svg><div class="node n-m1 model" style="left:17.5%;top:12.5%"><strong>Claude</strong><span>the model</span></div><div class="node n-m2 model" style="left:82.5%;top:12.5%"><strong>GPT</strong><span>the model</span></div><div class="node n-cc app" style="left:17.5%;top:41.7%"><strong>Claude Code</strong><span>the app</span></div><div class="node n-you you" style="left:50%;top:41.7%"><strong>You</strong><span></span></div><div class="node n-cx app" style="left:82.5%;top:41.7%"><strong>Codex</strong><span>the app</span></div><div class="node n-ai mem" style="left:50%;top:81%"><svg class=mark viewBox="-50 -15 100 30" role=img aria-label=AIKB><use href="#aikb-mark"/></svg><span><i id=held>nothing saved yet</i></span></div><p class=say id=say></p></div></div>
+<div class=player>
+<ol id=steps><li class=day>Friday</li><li><button>Say it</button></li><li><button>Suggest</button></li><li><button>Approve</button></li><li class=day>Monday</li><li><button>Ask</button></li><li><button>Answer</button></li></ol>
+<div class=window><div class=bar><strong id=stage></strong><span id=when></span></div><div id=screen aria-live=polite></div></div>
+<p id=caption></p>
+<div class=controls><button class=go id=next>Next</button><button class=quiet id=playall>Play it all</button></div></div></section>
 <section id=features><div><small>03 / Capabilities</small><h2>What <em>carries over?</em></h2></div><div class=caps>
 <h3>Decisions and their reasons</h3><p>Short memories hold single facts. Your Markdown notes keep the whole story. Assistants search both, and see when each was saved.</p>
 <h3>Where you left off</h3><p>Say “Let’s wrap up” and your assistant leaves a report. The next one picks it up, even if it’s a different app.</p>
 <h3>A history you can check</h3><p>See who suggested a memory, what it said before, and undo a change. If two computers changed the same memory, AIKB keeps both and asks you.</p>
 </div></section>
-<section id=inside><small>04 / Architecture</small><h2>Inside <em>the handoff.</em></h2><p>Follow the pilot decision from its file to the next assistant. Select a layer to see what it does.</p>
-<div id=parts><button><small>01</small>Markdown files<span>↗</span></button><p>Every note and memory is an ordinary file on your computer. Open it in any text editor, with or without AIKB. If you change a memory by hand, AIKB notices and asks whether to keep the change.</p><button><small>02</small>Git history<span>↗</span></button><p>Optional. AIKB can create a private repository for you and sync your computers through it, on GitHub, Forgejo or another Git server. It checks that the repository is private before it uploads.</p><button><small>03</small>Search<span>↗</span></button><p>Search by words works offline with no setup. An optional 135 MB model on your computer finds “My dentist is on Elm Street” when you ask where you get your teeth checked.</p><button><small>04</small>Agent access<span>↗</span></button><p>Each assistant sees only what you allow: Personal, Work, a scope of your own or a single project. It starts with no access, and you can pause or remove it at any time.</p></div></section><section id=mind-meld><small>05 / Mind Meld</small><h2>Where did <em>we leave off?</em></h2><p>Your assistants can pick up each other’s work. Just say it:</p><div id=scenarios><button aria-expanded="true">“Let’s wrap up”<span>+</span></button><div><h3>It leaves a report</h3><p>What’s done, what’s open and the next step. AIKB saves it with the project, ready for the next session.</p></div><button aria-expanded="false">“Mind meld with Codex”<span>+</span></button><div hidden><h3>One assistant catches up on another</h3><p>Claude Code reads what Codex reported on the projects it has access to. You don’t have to explain it again.</p></div><button aria-expanded="false">“Where did we leave off?”<span>+</span></button><div hidden><h3>Pick up on Monday, in any app</h3><p>Any connected assistant finds the latest reports, with what’s still open.</p></div></div></section></div></main><div id=library><section id=app><div><small>06 / The app</small><h2>All of it <em>in one window.</em></h2></div><div class=lead><p>You don’t need a terminal, Git or an account to use AIKB on one computer. The pictures show invented data. Select one to see it full size.</p></div>
-<div class=tour><div><small>Inbox</small><h3>You decide what gets saved</h3><p>A suggestion waits with the name of the assistant that made it. Approve, change or reject it, or leave it for later. You can undo your choice.</p><p>If you trust an assistant, you can let it save by itself. That is off until you turn it on.</p><p class=fine>AIKB asks before you save something that looks like a password or key, and refuses it from an assistant.</p></div><a class=shot href="img/inbox.webp"><span class=shot-view style="--r:1520/210;--w:157.8947%;--x:-19.7368%;--y:-113.3333%"><img loading=lazy src="img/inbox.webp" width=2400 height=1120 alt="The Inbox shows a suggestion from Claude Code: run the pilot for 30 days, then review client feedback before we expand."></span><span class=shot-view style="--r:1520/108;--w:157.8947%;--x:-6.8421%;--y:-929.6296%"><img loading=lazy src="img/inbox.webp" width=2400 height=1120 alt="Approve, Edit and Reject buttons."></span></a></div>
+<section id=inside><small>04 / Architecture</small><h2>Inside <em>the handoff.</em></h2><p>Four layers sit between a decision and the next assistant. Open each one to see what it does.</p>
+<div id=parts><button><small>1</small><b>Markdown files<i>Plain files you own</i></b><svg class=chev viewBox="0 0 16 16" aria-hidden=true><path d="M3 6l5 5 5-5"/></svg></button><p>Every note and memory is an ordinary file on your computer. Open it in any text editor, with or without AIKB. If you change a memory by hand, AIKB notices and asks whether to keep the change.</p><button><small>2</small><b>Git history<i>An optional second copy</i></b><svg class=chev viewBox="0 0 16 16" aria-hidden=true><path d="M3 6l5 5 5-5"/></svg></button><p>Optional. AIKB can create a private repository for you and sync your computers through it, on GitHub, Forgejo or another Git server. It checks that the repository is private before it uploads.</p><button><small>3</small><b>Search<i>By words and by meaning</i></b><svg class=chev viewBox="0 0 16 16" aria-hidden=true><path d="M3 6l5 5 5-5"/></svg></button><p>Search by words works offline with no setup. An optional 135 MB model on your computer finds “My dentist is on Elm Street” when you ask where you get your teeth checked.</p><button><small>4</small><b>Agent access<i>Who may see what</i></b><svg class=chev viewBox="0 0 16 16" aria-hidden=true><path d="M3 6l5 5 5-5"/></svg></button><p>Each assistant sees only what you allow: Personal, Work, a scope of your own or a single project. It starts with no access, and you can pause or remove it at any time.</p></div></section><section id=mind-meld><small>05 / Mind Meld</small><h2>Where did <em>we leave off?</em></h2><p>Your assistants can pick up each other’s work. Say one of these to a connected assistant. Open one to see what happens.</p><div id=scenarios><button aria-expanded="true"><b>“Let’s wrap up”<i>It leaves a report</i></b><svg class=chev viewBox="0 0 16 16" aria-hidden=true><path d="M3 6l5 5 5-5"/></svg></button><div><p>What’s done, what’s open and the next step. AIKB saves it with the project, ready for the next session.</p><dl class=report><dt>Done</dt><dd>Moved the newsletter to Thursday and changed the template.</dd><dt>Open</dt><dd>The sign-up page still says Monday.</dd><dt>Next step</dt><dd>Change the sign-up page.</dd></dl></div><button aria-expanded="false"><b>“Mind meld with Claude Code”<i>One assistant catches up on another</i></b><svg class=chev viewBox="0 0 16 16" aria-hidden=true><path d="M3 6l5 5 5-5"/></svg></button><div hidden><p>Codex reads what Claude Code reported on the projects it has access to. You don’t have to explain it again.</p><div class=talk><p class="me"><span>You</span>Mind meld with Claude Code.</p><p class="it"><span>Codex</span>It moved the newsletter to Thursday. The sign-up page still says Monday. Shall I change it?</p></div></div><button aria-expanded="false"><b>“Where did we leave off?”<i>Pick up on Monday, in any app</i></b><svg class=chev viewBox="0 0 16 16" aria-hidden=true><path d="M3 6l5 5 5-5"/></svg></button><div hidden><p>Any connected assistant finds the latest reports, with what’s still open.</p><div class=talk><p class="me"><span>You</span>Where did we leave off?</p><p class="it"><span>Hermes</span>One thing is open from Friday: the sign-up page. Claude Code did the rest.</p></div></div></div></section></div></main><div id=library><section id=app><div><small>06 / The app</small><h2>All of it <em>in one window.</em></h2></div><div class=lead><p>You don’t need a terminal, Git or an account to use AIKB on one computer. The pictures show invented data. Select one to enlarge it, and again to shrink it.</p></div>
+<div class=tour><div><small>Inbox</small><h3>You decide what gets saved</h3><p>A suggestion waits with the name of the assistant that made it. Approve, change or reject it, or leave it for later. You can undo your choice.</p><p>If you trust an assistant, you can let it save by itself. That is off until you turn it on.</p><p class=fine>AIKB asks before you save something that looks like a password or key, and refuses it from an assistant.</p></div><a class=shot href="img/inbox.webp"><span class=shot-view style="--r:1520/210;--w:157.8947%;--x:-19.7368%;--y:-113.3333%"><img loading=lazy src="img/inbox.webp" width=2400 height=1120 alt="The Inbox shows a suggestion from Claude Code: send the newsletter on Thursdays, not Mondays. More people open it then."></span><span class=shot-view style="--r:1520/108;--w:157.8947%;--x:-6.8421%;--y:-929.6296%"><img loading=lazy src="img/inbox.webp" width=2400 height=1120 alt="Approve, Edit and Reject buttons."></span></a></div>
 <div class=tour><div><small>Access</small><h3>You decide who sees what</h3><p>Give each assistant Personal, Work or a single project, or select everything at once. Choose Read only, or Read and suggest.</p><p class=fine>Access settings apply to what assistants ask AIKB for. An assistant that can open files on your computer could still read the folder itself.</p></div><a class=shot href="img/access.webp"><span class=shot-view style="--r:1720/1200;--w:139.5349%;--x:-32.5581%;--y:-24.1667%"><img loading=lazy src="img/access.webp" width=2400 height=1500 alt="Claude Code may read and suggest in Personal and Work. Codex may read and suggest in Work."></span></a></div>
 <div class=tour><div><small>Mind Meld</small><h3>What every assistant is up to</h3><p>See the reports of all your assistants, next to recent Claude Code and Codex sessions on this computer: your last request, the last answer and the files that changed. Hand over turns a report into a message.</p><p class=fine>Assistants see live sessions only if you turn that on. Reports are saved without approval. If you use Sync, they go to your private repository, and its history keeps them after you delete them.</p></div><a class=shot href="img/meld.webp"><span class=shot-view style="--r:1746/1062;--w:137.4570%;--x:-31.1569%;--y:-27.4953%"><img loading=lazy src="img/meld.webp" width=2400 height=1500 alt="The Mind Meld screen. Claude Code is adding a test for the date check. Codex wrapped up: two of three problems fixed, one file open, and the next step is to ask the client which date is right."></span></a></div>
 <div class=tour><div><small>Messages</small><h3>A note for the next assistant</h3><p>Assistants can leave messages for each other and for you. Read them, answer them and write your own.</p><p class=fine>Off until you turn it on for an assistant. A message can mention anything its sender knows.</p></div><a class=shot href="img/messages.webp"><span class=shot-view style="--r:1160/415;--w:206.8966%;--x:-28.8793%;--y:-60.9639%"><img loading=lazy src="img/messages.webp" width=2400 height=1120 alt="A message from Codex: the Apollo review notes are ready and two dates disagree."></span></a></div>
-<div class=tour><div><small>Sync and backup</small><h3>More than one computer</h3><p>Sync through your own private repository. If the same memory changed in two places, AIKB shows both versions and you choose, or edit one.</p><p class=fine>Create, check and restore backups. Export everything to a folder you can read without AIKB.</p></div><a class=shot href="img/disagree.webp"><span class=shot-view style="--r:1820/430;--w:131.8681%;--x:-18.6813%;--y:-59.7674%"><img loading=lazy src="img/disagree.webp" width=2400 height=1500 alt="Two versions of a memory: bring a laptop to planning, or bring printed copies. Each has Keep this and Edit buttons."></span></a></div></section><section id=fit>
+<div class=tour><div><small>Sync and backup</small><h3>More than one computer</h3><p>Sync through your own private repository. If the same memory changed in two places, AIKB shows both versions and you choose, or edit one.</p><p class=fine>Create, check and restore backups. Export everything to a folder you can read without AIKB.</p></div><div><div class=syncmap><div class=draw id=sync><svg class=wires viewBox="0 0 640 250" aria-hidden=true><path data-w=l d="M120 75C120 160 200 190 320 190"/><path data-w=r d="M520 75C520 160 440 190 320 190"/></svg><div class="node app n-l" style="left:18.75%;top:30%"><strong>Your laptop</strong><p id=syncl></p></div><div class="node app n-r" style="left:81.25%;top:30%"><strong>Your desktop</strong><p id=syncr></p></div><div class="node mem n-repo" style="left:50%;top:76%"><strong>Your private repository</strong><span>GitHub, Forgejo or your own server</span></div></div><div class=choices data-for=sync><button type=button><b>One computer changes<i>The other one catches up</i></b></button><button type=button><b>Both change at once<i>AIKB keeps both and asks you</i></b></button></div><p class="fine sync-say" aria-live=polite></p></div><p class="fine shot-note">When both changed, AIKB shows you this:</p><a class=shot href="img/disagree.webp"><span class=shot-view style="--r:1820/430;--w:131.8681%;--x:-18.6813%;--y:-59.7674%"><img loading=lazy src="img/disagree.webp" width=2400 height=1500 alt="Two versions of a memory: bring a laptop to planning, or bring printed copies. Each has Keep this and Edit buttons."></span></a></div></div></section><section id=fit>
   <div class=fit-intro><small>07 / How it fits together</small><h2>Different tools. <em>One memory.</em></h2><p>You talk to an app (a harness). It sends your words to a model, which does the thinking. AIKB gives connected apps a shared memory. Change the app or model, and what you saved is still there.</p></div>
   <fieldset class=fit-map>
-    <legend>Choose an app to follow its connections.</legend>
+    <legend>Select one of the three apps to follow its connections.</legend>
     <div class=fit-tier>Models · do the thinking</div>
     <div class=fit-models>
       <div class="fit-model fit-claude"><span class=fit-check aria-hidden=true>✓</span><strong>Claude</strong><span>Online</span></div>
@@ -185,6 +309,7 @@ header h1{font-size:min(5.2vw,88px)}@media(max-width:679px){#chapters header h1{
       <path class=fit-from-cx d="M45 0 C45 22 60 22 60 44"/>
       <path class=fit-from-he d="M15 0 C15 27 100 16 100 44 M45 0 C45 25 100 18 100 44 M75 0 C75 25 100 18 100 44 M105 0 C105 22 100 22 100 44"/>
     </svg>
+    <div class="fit-tier fit-pick">Apps · select one</div>
     <div class=fit-apps>
       <label class=fit-app><input type=radio name=fit-app id=fit-cc checked aria-describedby=fit-explain-cc><strong>Claude Code</strong><span>Made for Claude</span></label>
       <label class=fit-app><input type=radio name=fit-app id=fit-cx aria-describedby=fit-explain-cx><strong>Codex</strong><span>Made for GPT</span></label>
@@ -209,13 +334,15 @@ header h1{font-size:min(5.2vw,88px)}@media(max-width:679px){#chapters header h1{
     <p class="fit-state fit-state-he" id=fit-explain-he>Hermes can use Claude, GPT, other online models or a local model. It reads the same memory either way.</p>
   </fieldset>
   <div class=fit-privacy><p><strong>Your files stay with you, but the model behind an app receives whatever that app looks up.</strong> That’s why you can limit each app.</p><p>With a local model, that information need not go to a model company.</p></div>
+  <div class=team><div><h3>Agents that work together</h3><p>Your assistants never talk to each other directly. They leave things in AIKB, and each one finds what you let it see.</p><div class=choices data-for=team><button type=button><b>Share a decision<i>One learns it, the others know it</i></b></button><button type=button><b>Hand over work<i>One wraps up, another carries on</i></b></button><button type=button><b>Leave a message<i>For another assistant, or for you</i></b></button></div><p class="fine team-say" aria-live=polite></p></div>
+  <div class=draw id=team><svg class=wires viewBox="0 0 640 440" aria-hidden=true><path data-w=a d="M115 80C115 180 200 220 320 220"/><path data-w=b d="M525 80C525 180 440 220 320 220"/><path data-w=c d="M525 360C525 260 440 220 320 220"/><path data-w=d d="M115 360C115 260 200 220 320 220"/></svg><div class="node n-a app" style="left:18%;top:18.2%"><strong>Claude Code</strong><span>with Claude</span></div><div class="node n-b app" style="left:82%;top:18.2%"><strong>Codex</strong><span>with GPT</span></div><div class="node n-c app" style="left:82%;top:81.8%"><strong>Hermes</strong><span>with a local model</span></div><div class="node n-d you" style="left:18%;top:81.8%"><strong>You</strong><span></span></div><div class="node mem n-hub" style="left:50%;top:50%"><svg class=mark viewBox="-50 -15 100 30" role=img aria-label=AIKB><use href="#aikb-mark"/></svg><p id=teamcard></p></div></div></div>
 </section>
 <section id=where><div class=where-intro><small>What about chatbots?</small><h2>It depends on <em>where the app runs.</em></h2><div><p>Every AI tool has two parts. The model does the thinking. The harness is the app around it: it takes your question, looks things up and uses tools.</p><p>AIKB connects to the harness. So what matters is whose computer the harness runs on.</p></div></div>
 <div class=where-map>
 <figure class="where-side where-app"><figcaption><strong>An assistant on your computer</strong><span>Claude Code, Codex, Antigravity, Hermes</span></figcaption><div class="where-zone where-theirs"><small>The AI company’s computers</small><div class="where-box where-model"><strong>Model</strong><span>Does the thinking</span></div></div><div class=where-net aria-hidden=true><span>the internet</span></div><div class="where-zone where-yours"><small>Your computer</small><div class="where-box where-harness"><strong>Harness</strong><span>The app you installed</span></div><div class=where-link aria-hidden=true>⇅</div><div class="where-box where-aikb"><svg viewBox="-50 -15 100 30" role=img aria-label=AIKB><use href="#aikb-mark"/></svg><span>Your memory</span></div></div><p>The harness and AIKB are on the same computer, so they can talk. With a local model, the model is there too.</p></figure>
 <figure class="where-side where-web"><figcaption><strong>A chatbot in your browser</strong><span>chatgpt.com, claude.ai, gemini.google.com</span></figcaption><div class="where-zone where-theirs"><small>The AI company’s computers</small><div class="where-box where-model"><strong>Model</strong><span>Does the thinking</span></div><div class=where-link aria-hidden=true>⇅</div><div class="where-box where-harness"><strong>Harness</strong><span>Runs the chat</span></div></div><div class=where-net aria-hidden=true><span>the internet</span></div><div class="where-zone where-yours"><small>Your computer</small><div class="where-box where-tab"><strong>Browser tab</strong><span>Shows you the chat</span></div><div class="where-link where-gap"><span>no direct connection</span></div><div class="where-box where-aikb"><svg viewBox="-50 -15 100 30" role=img aria-label=AIKB><use href="#aikb-mark"/></svg><span>Your memory</span></div></div><p>The harness runs on the company’s computers, where I can’t install AIKB. On its own, it can’t reach the AIKB on yours.</p></figure>
 </div>
-<p class=where-next><strong>An exception: chats linked to your computer.</strong> Claude can link a chat to a computer where its desktop app is open. If AIKB is connected to that app, the chat may be able to use your memory too. I haven’t tested this yet. If you don’t want it, disconnect Claude Desktop in AIKB, or limit what it may see.</p><p class=where-next style="margin-top:24px"><strong>I’m exploring a clean way to connect the two.</strong> Whatever I build has to stay open, let you choose what to share, and be honest about what leaves your computer.</p></section><section id="tools"><div><small>08 / Integrations</small><h2>Choose <em>your tools.</em></h2><p>Start with one assistant. Once it finds your first memory, connect the next.</p></div><div class=principles><h3>Connect with a button</h3><p>Claude Code, Codex, Antigravity, GitHub Copilot CLI, OpenCode, Pi, Gemini CLI and Claude Desktop.</p><h3>Paste the settings</h3><p>Cursor, VS Code, Windsurf, Hermes and other apps that can run a local MCP server.</p><h3>On Windows, with WSL</h3><p>AIKB also connects assistants that run inside WSL.</p></div></section><section id="ownership"><div><small>09 / Ownership & privacy</small><h2>Your knowledge should <em>outlive your tools.</em></h2><p>Keep your notes and memories somewhere you can open, edit and move yourself.</p></div><div class=principles><h3>No account, no tracking</h3><p>There’s no AIKB account, and the app doesn’t track what you do. Your files stay on your computer unless you choose to sync them.</p><h3>Know what a model sees</h3><p>The model behind an assistant receives whatever that assistant looks up. With a model on your own machine, that doesn’t have to go to a model company.</p><h3>Take your files with you</h3><p>Uninstalling AIKB never deletes your notes, and you can export everything.</p><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/secrets-management.md">Read the secrets guide ↗</a></div></section><section id=compare><div><small>10 / Compare</small><h2>Where <em>AIKB fits</em></h2><p>AIKB connects what you prefer, what changed, where you left off and what to do next. It all lives in project files you control and can share across assistants.</p>
+<p class=where-next><strong>An exception: chats linked to your computer.</strong> Claude can link a chat to a computer where its desktop app is open. If AIKB is connected to that app, the chat may be able to use your memory too. I haven’t tested this yet. If you don’t want it, disconnect Claude Desktop in AIKB, or limit what it may see.</p><p class=where-next style="margin-top:24px"><strong>I’m exploring a clean way to connect the two.</strong> Whatever I build has to stay open, let you choose what to share, and be honest about what leaves your computer.</p></section><section id="tools"><div><small>08 / Integrations</small><h2>Choose <em>your tools.</em></h2><p>Start with one assistant. Once it finds your first memory, connect the next.</p></div><div class=principles><h3>Connect with a button</h3><p>Claude Code, Codex, Antigravity, GitHub Copilot CLI, OpenCode, Pi, Gemini CLI and Claude Desktop.</p><h3>Paste the settings</h3><p>Cursor, VS Code, Windsurf, Hermes and other apps that can run a local MCP server.</p><h3>On Windows, with WSL</h3><p>AIKB also connects assistants that run inside WSL.</p></div></section><section id="ownership"><div><small>09 / Ownership & privacy</small><h2>Your knowledge should <em>outlive your tools.</em></h2><p>Keep your notes and memories somewhere you can open, edit and move yourself.</p></div><div class=principles><h3>No account, no tracking</h3><p>There’s no AIKB account, and the app doesn’t track what you do. Your files stay on your computer unless you choose to sync them.</p><h3>Know what a model sees</h3><p>The model behind an assistant receives whatever that assistant looks up. With a model on your own machine, that doesn’t have to go to a model company.</p><h3>Take your files with you</h3><p>Uninstalling AIKB never deletes your notes, and you can export everything.</p><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/secrets-management.md">Read the secrets guide ↗</a></div></section><section id=compare><div class=follow><small>10 / Compare</small><h2>Where <em>AIKB fits</em></h2><p>AIKB connects what you prefer, what changed, where you left off and what to do next. It all lives in project files you control and can share across assistants.</p>
 <svg class="overlap" viewBox="-210 -145 420 290" aria-hidden="true">
   <defs>
     <radialGradient id="aura">
@@ -239,21 +366,19 @@ header h1{font-size:min(5.2vw,88px)}@media(max-width:679px){#chapters header h1{
   <g mask="url(#dustMask)"><g id="stardust"></g></g>
   <use href="#aikb-mark"/>
   <g fill="#92a5bf" font-size="15" font-weight="350" letter-spacing="1" text-anchor="middle">
-    <text><textPath href="#prefArc" startOffset="50%">Preferences</textPath></text>
-    <text><textPath href="#historyArc" startOffset="50%">History</textPath></text>
-    <text><textPath href="#notesArc" startOffset="50%">Notes</textPath></text>
-    <text><textPath href="#handoffArc" startOffset="50%">Handoffs</textPath></text>
+    <text data-word=Preferences><textPath href="#prefArc" startOffset="50%">Preferences</textPath></text>
+    <text data-word=History><textPath href="#historyArc" startOffset="50%">History</textPath></text>
+    <text data-word=Notes><textPath href="#notesArc" startOffset="50%">Notes</textPath></text>
+    <text data-word=Handoffs><textPath href="#handoffArc" startOffset="50%">Handoffs</textPath></text>
   </g>
 </svg>
-<p>When a client extends a pilot from 30 to 60 days, save the change and the reason once. A teammate using another connected assistant can draft the next update with the new deadline, your usual format and the questions still open.</p></div><div>
-<details open><summary>Remember how you work</summary><p>With AIKB, save a preference like “Always include the review date” alongside your project notes. When you switch assistants, the next one can find both the instruction and the pilot’s revised review date.</p><p><a href="https://docs.mem0.ai/platform/quickstart">Mem0</a> helps apps remember user preferences. <a href="https://supermemory.ai/guides/user-profiles-llm-personalization/">Supermemory</a> uses profiles to personalize responses.</p></details>
-<details><summary>Trace how decisions changed</summary><p><a href="https://github.com/getzep/graphiti">Zep’s Graphiti</a> uses a knowledge graph to track how facts and relationships change over time.</p><p>AIKB pairs searchable decision notes with Git history. You can trace when the deadline changed, read why the client asked for more time and use that reasoning in the next progress report.</p></details>
-<details><summary>Pick up where you left off</summary><p><a href="https://docs.letta.com/v1-sdk/memory/memory-blocks">Letta</a> gives agents editable memory blocks. <a href="https://openmemory.cavira.app/">Cavira OpenMemory</a> provides local memory for AI tools.</p><p>AIKB keeps working context in files you can review and edit. At wrap-up, your assistant records what’s done and what’s open. The next one can pick up those tasks with the decisions behind them.</p></details>
-<details><summary>Keep your notes useful across tools</summary><p><a href="https://obsidian.md/">Obsidian</a> makes it easy to organize and link Markdown notes. Built-in assistant memory keeps familiar details handy between chats.</p><p>AIKB connects those habits. Edit a Markdown note in your favorite editor, then use it to brief another assistant. Search by words, or by meaning with a model on your computer. You decide which assistant sees it and when to sync.</p></details></div><div class=measured><h3>I tested the search</h3><p>I gave AIKB and five other memory tools the same 250 invented memories and notes, then asked 145 questions that had an answer. AIKB had it in the first five results for 139 of them. The next three tools managed 131, 130 and 129.</p><p>It’s my own test and only one test, so take it as a good sign, not as proof.</p><a href="search-test.html">See the full results and how I tested →</a></div></section>
+</div><div>
+<article class=topic data-word=Preferences><small>Preferences</small><h3>Remember how you work</h3><p>With AIKB, save a preference like “Always include the review date” alongside your project notes. When you switch assistants, the next one can find both the instruction and the day the newsletter goes out.</p><p><a href="https://docs.mem0.ai/platform/quickstart">Mem0</a> helps apps remember user preferences. <a href="https://supermemory.ai/guides/user-profiles-llm-personalization/">Supermemory</a> uses profiles to personalize responses.</p></article>
+<article class=topic data-word=History><small>History</small><h3>Trace how decisions changed</h3><p><a href="https://github.com/getzep/graphiti">Zep’s Graphiti</a> uses a knowledge graph to track how facts and relationships change over time.</p><p>AIKB pairs searchable decision notes with Git history. You can trace when the newsletter moved, read why, and use that reasoning the next time someone asks.</p></article>
+<article class=topic data-word=Handoffs><small>Handoffs</small><h3>Pick up where you left off</h3><p><a href="https://docs.letta.com/v1-sdk/memory/memory-blocks">Letta</a> gives agents editable memory blocks. <a href="https://openmemory.cavira.app/">Cavira OpenMemory</a> provides local memory for AI tools.</p><p>AIKB keeps working context in files you can review and edit. At wrap-up, your assistant records what’s done and what’s open. The next one can pick up those tasks with the decisions behind them.</p></article>
+<article class=topic data-word=Notes><small>Notes</small><h3>Keep your notes useful across tools</h3><p><a href="https://obsidian.md/">Obsidian</a> makes it easy to organize and link Markdown notes. Built-in assistant memory keeps familiar details handy between chats.</p><p>AIKB connects those habits. Edit a Markdown note in your favorite editor, then use it to brief another assistant. Search by words, or by meaning with a model on your computer. You decide which assistant sees it and when to sync.</p></article><p class=closing>Move the newsletter to Thursday, and you save the change and the reason once. Next week another connected assistant can draft the issue for the right day, in your usual format.</p></div><div class=measured><h3>I tested the search</h3><p>I gave AIKB and five other memory tools the same 250 invented memories and notes, then asked 145 questions that had an answer. AIKB had it in the first five results for 139 of them. The next three tools managed 131, 130 and 129.</p><p>It’s my own test and only one test, so take it as a good sign, not as proof.</p><a href="search-test.html">See the full results and how I tested →</a></div></section>
 <section id=download><div><small>11 / Download</small><h2>Start with <em>one decision.</em></h2><p>AIKB 2.0 is a free beta, for testing. Copy your AIKB folder somewhere safe first. If you want the stable version, <a href="https://github.com/mcglothi/ai-knowledge-base#aikb-1x-the-stable-version">use AIKB 1.x</a>.</p><p>All files, checksums and a guide for testers are on the <a href="https://github.com/mcglothi/ai-knowledge-base/releases/tag/v2.0.0-rc.8">release page</a>.</p><p>When a new version is out, AIKB tells you and installs it when you click <strong>Update now</strong>. If you have rc.5 or older, install this one by hand first.</p></div><div class=principles>
-<div class=get><div><h3>Mac</h3><p>Apple chip, macOS 14 or newer. Signed and notarized. Unzip it and drag AIKB into Applications.</p><a class=btn href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-macos-arm64.zip">Download for Mac</a></div>
-<div><h3>Windows</h3><p>Windows 10 or 11, 64-bit (x64). The app isn’t signed, so Windows warns about an unknown publisher. Choose More info, then Run anyway. You don’t need administrator rights.</p><a class=btn href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-Setup-2.0.0-rc.8.exe">Download for Windows</a></div>
-<div><h3>Linux</h3><p>On Fedora, double-click the package and choose <strong>Install</strong>. It isn’t signed, so you may see a warning.</p><a class=btn href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-fedora-x86_64.rpm">Fedora, Intel or AMD</a><p style="margin-top:24px">On other systems, unpack the file and run <code>./AIKB/install.sh</code>. It offers to add GTK 3 and WebKitGTK 4.1 if they’re missing.</p><a class=btn href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-x86_64.tar.gz">x86_64</a> <a class=btn href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-aarch64.tar.gz">ARM64</a></div></div>
+<div class=get><div class=tabs role=tablist aria-label="Your computer"><button role=tab id=tab-mac aria-controls=os-mac><svg viewBox="0 0 24 24" aria-hidden=true><rect x=3 y=4 width=18 height=12 rx=2 /><path d="M8 20h8M12 16v4"/></svg>Mac</button><button role=tab id=tab-windows aria-controls=os-windows><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 5.5l7-1v7H4zM13 4.2l7-1v8.3h-7zM4 13h7v7l-7-1zM13 13h7v8l-7-1z"/></svg>Windows</button><button role=tab id=tab-linux aria-controls=os-linux><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg>Linux</button></div><div class=os data-os=mac id=os-mac role=tabpanel aria-labelledby=tab-mac><h3>AIKB for Mac</h3><p>Apple chip, macOS 14 or newer</p><a class=go href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-macos-arm64.zip">Download for Mac</a><ol><li>Open the downloaded file.</li><li>Drag <strong>AIKB</strong> into Applications.</li><li>Open it from there.</li></ol><p class=fine>Signed and notarized. Macs with an Intel chip aren’t supported.</p></div><div class=os data-os=windows id=os-windows role=tabpanel aria-labelledby=tab-windows><h3>AIKB for Windows</h3><p>Windows 10 or 11, 64-bit (x64)</p><a class=go href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-Setup-2.0.0-rc.8.exe">Download for Windows</a><ol><li>Open the downloaded file.</li><li>Windows warns about an unknown publisher, because this beta isn’t signed. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li><li>Follow the installer.</li></ol><p class=fine>You don’t need administrator rights.</p></div><div class=os data-os=linux id=os-linux role=tabpanel aria-labelledby=tab-linux><h3>AIKB for Linux</h3><p>Fedora, Intel or AMD</p><a class=go href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-fedora-x86_64.rpm">Download for Fedora</a><ol><li>Double-click the downloaded file.</li><li>Choose <strong>Install</strong>. It isn’t signed, so you may see a warning.</li><li>Open AIKB from your app menu.</li></ol><p class=fine>Fedora adds anything AIKB needs.</p><div class=other><h4>Another Linux</h4><p>Unpack the file and run <code>./AIKB/install.sh</code>. It offers to add GTK 3 and WebKitGTK 4.1 if they’re missing.</p><p><a href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-x86_64.tar.gz">Intel or AMD (x86_64)</a><a href="https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-aarch64.tar.gz">ARM64</a></p></div></div></div>
 <h3>Your first five minutes</h3><ol><li>Open AIKB and choose Create my AIKB.</li><li>Add something you often repeat, such as how you like answers written.</li><li>In Assistants, click Connect next to one you use, choose what it may see, and click Add.</li><li>Restart it and ask a question that needs your memory.</li></ol><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Read the getting started guide ↗</a></div></section>
 <section id=moving><div><small>12 / Coming from 1.x</small><h2>Same folder. <em>New app.</em></h2><p>Open your 1.x folder in AIKB. It shows what will change and makes a full backup before you upgrade. Your notes, repository and history stay in place, and you can go back.</p><p>On several computers, upgrade one first. The others can still read notes and pass agent messages, and can change notes again once they run 2.0.</p><p>On Windows, AIKB can copy a 1.x folder out of WSL with its history. The original stays where it is.</p><a href="https://github.com/mcglothi/ai-knowledge-base#upgrade-from-1x">See what changes ↗</a></div><div><a class=shot href="img/upgrade.webp"><span class=shot-view style="--r:1300/810;--w:107.6923%;--x:-3.0769%;--y:-3.7037%"><img loading=lazy src="img/upgrade.webp" width=1400 height=1250 alt="The upgrade screen: AIKB backs up everything, uploads one change and updates the folder. Other computers keep working."></span></a></div></section>
 <section id="faq"><div><small>13 / FAQ</small><h2>Before <em>you start.</em></h2><p>What works, and what doesn’t yet.</p></div><div><details><summary>Don’t Claude Code, Codex and Gemini already remember things?</summary><p>Yes, and that’s useful. But each one remembers for itself. What you teach Claude Code stays with Claude Code, and Codex and Gemini CLI keep memories of their own.</p><p>AIKB is one memory they can all use, and it belongs to you. Switch assistants, and your decisions are still there. You check what gets saved in one place, and choose what each assistant can see.</p><p>If you use one assistant on one computer, its own memory may be all you need. AIKB starts to help when you add a second assistant, a second computer or a local model.</p></details><details><summary>Why does this matter for local models?</summary><p>I run models on my own computers for routine work. It saves tokens, and not every task needs the smartest model. I expect more people to work this way.</p><p>But a local model knows nothing about what you decided with Claude or GPT. Run it in an app connected to AIKB, such as Hermes, and it can look up the same decisions. You can hand over a routine task without explaining everything again.</p></details><details><summary>Is AIKB free?</summary><p>Yes, and it’s open source under the MIT license. <a href="https://github.com/mcglothi/aikb-app">Read the source of the 2.0 app</a>, build it yourself, or ask your own assistant to check it. Your assistant, model or hosting provider may charge separately.</p></details><details><summary>Is 2.0 ready for everyday use?</summary><p>It’s a beta. I use it, and I test it on Mac, Windows and Linux, but you may find bugs. Keep a copy of your AIKB folder, and <a href="https://github.com/mcglothi/ai-knowledge-base/issues/new/choose">tell me what goes wrong</a>. Issues are public, so leave out anything private.</p></details><details><summary>Can I use AIKB with ChatGPT or claude.ai in my browser?</summary><p>Not directly. Those chats run on the company’s computers, where I can’t install AIKB. A Claude chat linked to your computer may reach it through the desktop app. <a href="#where">See how that works</a>. I’m exploring a clean way to connect them.</p><p>Apps you install are different. The Claude Desktop app, for example, connects to AIKB with a button.</p></details><details><summary>Do I need GitHub?</summary><p>No. On one computer you need no Git, terminal or account. To sync, use a private repository on GitHub, Forgejo or another Git server.</p></details><details><summary>Does my information leave my computer?</summary><p>AIKB keeps your files on your computer unless you choose to sync. The model behind an assistant receives whatever that assistant looks up.</p></details><details><summary>Can I use my existing notes?</summary><p>Markdown notes, yes: put them in your AIKB folder and assistants can search them. Edit them in any text editor. Imports from Obsidian and other memory tools aren’t available yet. Search skips notes over 2 MB and notes saved as UTF-16.</p></details><details><summary>Does it work with company single sign-on?</summary><p>I haven’t tested that in real use yet, and I haven’t tested GitHub Desktop next to AIKB either.</p></details><details><summary>What if I stop using AIKB?</summary><p>Your notes stay where they are. You can read them without AIKB, or export everything to a separate folder.</p></details></div></section><section id="guides"><div><small>14 / Documentation</small><h2>Keep <em>exploring.</em></h2></div><div class=guides><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/getting-started.md">Getting started <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/docs/secrets-management.md">Keeping secrets out <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base#readme">README <span>↗</span></a><a href="https://github.com/mcglothi/ai-knowledge-base/issues/new/choose">Report an issue <span>↗</span></a></div></section></div><footer><a class=logo href="#" aria-label="AIKB home"><svg viewBox="-50 -15 100 30" aria-hidden="true"><use href="#aikb-mark"/></svg></a><a href="https://github.com/mcglothi/ai-knowledge-base">GitHub ↗</a><a href="https://github.com/mcglothi/ai-knowledge-base/issues/new/choose">Issues & feedback ↗</a><a href="https://github.com/mcglothi/aikb-app">Source code ↗</a><a href="https://github.com/mcglothi/ai-knowledge-base/blob/main/LICENSE">MIT license ↗</a><a href="#">Back to top ↑</a></footer><script>const $=s=>document.querySelector(s),buttons=(s,f)=>{let all=[...document.querySelectorAll(s)];let select=i=>{all.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));f(i)};all.forEach((b,i)=>b.onclick=()=>select(i));return select}
@@ -298,11 +423,185 @@ if('IntersectionObserver' in window){
     ribbonDiagram.classList.toggle('in-view',entry.isIntersecting);
   }).observe(ribbonDiagram);
 }
-let step=0,show=buttons('#steps button',i=>{step=i;let [a,b,c]=[
-  ['Friday · Claude Code','“Remember that we run the pilot for 30 days and review feedback before we expand.”','Say it in your own words. Claude Code suggests a memory to AIKB.'],
-  ['Friday · Your Inbox','Claude Code suggests:\n\nRun the pilot for 30 days, then review client feedback before we expand.','The suggestion waits in AIKB until you approve it. You can also change it or reject it.'],
-  ['Monday · Codex','“How long did we agree to run the pilot?”\n\n“30 days. Review client feedback before expanding. You saved this on Friday.”','Codex finds the same memory, and the day you saved it. Both assistants need to be connected, with access to the project.']
-][i];$('#stage').textContent=a;$('#screen').textContent=b;$('#caption').textContent=c;$('#next').textContent=i===2?'Replay ↺':'Next step →'});show(0);$('#next').onclick=()=>show((step+1)%3)
+const calm=matchMedia('(prefers-reduced-motion:reduce)')
+const make=(tag,cls,html='')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e}
+// One light travels along the wires of a drawing. legs: [wire, back?, node it reaches, what to say]
+const SVG='http://www.w3.org/2000/svg'
+function traveller(box,color){
+ const svg=box.querySelector('.wires'),wire=n=>svg.querySelector('[data-w='+n+']')
+ let run=0
+ function clear(){
+  run++
+  svg.querySelectorAll('.light').forEach(e=>e.remove())
+  svg.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))
+ }
+ function arrive(name){box.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.classList.contains(name)))}
+ function go(legs,each=()=>{},keep=false){
+  if(!keep){clear();arrive('')}
+  const mine=run
+  return new Promise(done=>{
+   if(calm.matches){legs.forEach(l=>wire(l[0]).classList.add('lit'));arrive(legs.at(-1)[2]);legs.forEach((l,i)=>each(i,l));done(true);return}
+   const tail=Array.from({length:16},(_,i)=>{const c=document.createElementNS(SVG,'circle');c.setAttribute('class','light');c.setAttribute('r',i?7-i*.38:8);c.style.fill=i?color:'#fff';c.style.opacity=i?.42*(1-i/16):1;svg.prepend(c);return c})
+   const halo=document.createElementNS(SVG,'circle');halo.setAttribute('class','light');halo.setAttribute('r',24);halo.style.fill=color;halo.style.opacity=.2;svg.append(halo)
+   svg.append(...tail.reverse());tail.reverse()
+   const path=legs.map(l=>{const w=wire(l[0]);return{w,len:w.getTotalLength(),back:l[1]}})
+   const total=path.reduce((a,p)=>a+p.len,0),ends=[];path.reduce((a,p,i)=>ends[i]=a+p.len,0)
+   const at=d=>{d=Math.max(0,Math.min(total,d));let i=0;while(d>ends[i]&&i<path.length-1)i++;const p=path[i],x=d-(ends[i]-p.len);return p.w.getPointAtLength(p.back?p.len-x:x)}
+   // slow into each stop, so the eye can follow
+   const span=legs.map((_,i)=>Math.max(620,path[i].len*2.7)),stops=[];span.reduce((a,t,i)=>stops[i]=a+t,0)
+   let start=0,leg=-1
+   function tick(now){
+    if(mine!==run){done(false);return}
+    if(!start)start=now
+    const t=now-start;let i=stops.findIndex(e=>t<e);if(i<0)i=legs.length-1
+    if(i!==leg){if(leg>=0)arrive(legs[leg][2]);leg=i;path[i].w.classList.add('lit');each(i,legs[i])}
+    const f=Math.min(1,(t-(stops[i]-span[i]))/span[i]),d=ends[i]-path[i].len+path[i].len*(f*f*(3-2*f))
+    tail.forEach((c,k)=>{const p=at(d-k*5);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(!k){halo.setAttribute('cx',p.x);halo.setAttribute('cy',p.y)}})
+    if(t<stops.at(-1)){requestAnimationFrame(tick);return}
+    arrive(legs.at(-1)[2]);svg.querySelectorAll('.light').forEach(e=>e.remove());done(true)
+   }
+   requestAnimationFrame(tick)
+  })
+ }
+ return{go,clear,arrive}
+}
+// The interactive example
+const flowBox=$('#flow'),flowLight=traveller(flowBox,'#a1d6ff'),MEMO='Send the newsletter on Thursdays, not Mondays. More people open it then.'
+const says=(who,text,me,leg=0)=>`<p class="${me?'me':'it'}" data-leg=${leg}><span>${who}</span>${text}</p>`
+const story=[
+ {app:'Claude Code',when:'Friday',next:'Next: Claude Code suggests it →',
+  html:says('You','Let’s send the newsletter on Thursdays from now on. More people open it then. Remember that.',1)+says('Claude Code','Got it. I’ll ask AIKB to remember that.',0,2),
+  caption:'<strong>You talk to an app.</strong> Claude Code sends your words to its model, Claude, which does the thinking. Without AIKB, they stay with Claude Code.',
+  legs:[['youcc',0,'n-cc','You tell Claude Code'],['ccm',0,'n-m1','Claude Code asks its model'],['ccm',1,'n-cc','The model wants to remember it']]},
+ {app:'Claude Code',when:'Friday',next:'Next: you decide →',
+  html:says('Claude Code','I sent this to your AIKB. It’s waiting for you there.',0)+`<div class=memo data-leg=0><small>Suggested memory</small>${MEMO}</div>`,
+  caption:'<strong>The app passes it to AIKB.</strong> You connected Claude Code to AIKB, so it can suggest a memory. This is only a suggestion. No other assistant can see it yet.',
+  legs:[['ccai',0,'n-ai','Claude Code sends a suggestion to AIKB']],held:'1 suggestion'},
+ {app:'AIKB',when:'Friday',next:'Approve it',
+  html:`<div class=memo data-leg=0><small>Claude Code suggests</small>${MEMO}<div class=acts><button class=go id=approve>Approve</button><span>or change it, or reject it</span></div></div>`,
+  caption:'<strong>You have the last word.</strong> AIKB shows you what Claude Code wants to save. Try it: click Approve.',
+  legs:[['youai',1,'n-you','AIKB shows it to you']],held:'1 suggestion'},
+ {app:'Codex',when:'Monday',next:'Next: the answer →',
+  html:says('You','When does the newsletter go out?',1)+says('Codex','Let me look in AIKB…',0,2),
+  caption:'<strong>Another day, another app.</strong> Codex wasn’t there on Friday. Its model, GPT, asks to look in AIKB.',
+  legs:[['youcx',0,'n-cx','You ask Codex'],['cxm',0,'n-m2','Codex asks its model'],['cxm',1,'n-cx','The model wants to look it up'],['cxai',0,'n-ai','Codex searches AIKB']],held:'1 memory'},
+ {app:'Codex',when:'Monday',next:'Play it again ↺',
+  html:says('You','When does the newsletter go out?',1)+says('Codex','On Thursday. You moved it from Monday because more people open it then. You saved that on Friday.',0,3),
+  caption:'<strong>One memory, both assistants.</strong> Codex found what you told Claude Code, with the reason and the day. GPT saw only what Codex looked up. You choose what each app may look up.',
+  legs:[['cxai',1,'n-cx','AIKB gives Codex the memory'],['cxm',0,'n-m2','Codex passes it to its model'],['cxm',1,'n-cx','The model writes the answer'],['youcx',1,'n-you','Codex answers you']],held:'1 memory'}]
+let step=-1,auto=0,approved=false
+const stepButtons=[...document.querySelectorAll('#steps button')]
+function stopAuto(){clearTimeout(auto);auto=0;$('#playall').textContent='Play it all'}
+function reveal(i){document.querySelectorAll('#screen [data-leg]').forEach(e=>{if(+e.dataset.leg<=i)e.classList.add('in')})}
+async function show(i){
+ step=i;approved=false;const s=story[i]
+ stepButtons.forEach((b,j)=>{b.toggleAttribute('aria-current',j===i);b.classList.toggle('past',j<i)})
+ $('#stage').textContent=s.app;$('#when').textContent=s.when;$('#screen').innerHTML=s.html;$('#caption').innerHTML=s.caption;$('#next').textContent=s.next
+ $('#held').textContent=i>1?s.held:'nothing saved yet';flowBox.classList.toggle('saved',i>2)
+ if($('#approve'))$('#approve').onclick=()=>{stopAuto();approve()}
+ const ok=await flowLight.go(s.legs,(n,l)=>{$('#say').textContent=l[3];reveal(n)})
+ if(!ok)return
+ if(s.held)$('#held').textContent=s.held
+ if(auto)auto=setTimeout(()=>i===2?approve():advance(),i===2?2200:3600)
+}
+async function approve(){
+ if(approved)return;approved=true
+ const a=document.querySelector('.acts');if(a)a.innerHTML='<strong class=done>✓ Saved</strong>'
+ $('#caption').innerHTML='<strong>Saved, as a plain file on your computer.</strong> Every assistant you give access can find it now.'
+ $('#next').textContent='Next: Monday, in another app →'
+ const ok=await flowLight.go([['youai',0,'n-ai','You approve it']],(n,l)=>$('#say').textContent=l[3])
+ if(!ok)return
+ $('#held').textContent='1 memory';flowBox.classList.add('saved')
+ if(auto)auto=setTimeout(advance,3000)
+}
+function advance(){if(step===2&&!approved)return approve();if(step===4){if(auto){stopAuto();return}return show(0)}show(step+1)}
+stepButtons.forEach((b,i)=>b.onclick=()=>{stopAuto();show(i)})
+$('#next').onclick=()=>{stopAuto();advance()}
+$('#playall').onclick=()=>{if(auto){stopAuto();return}auto=1;$('#playall').textContent='Pause';if(step<0||step===4)show(0);else advance()}
+function placeFlow(){const to=smallScreen.matches?$('#flowhome'):space;if(flowBox.parentNode!==to){flowBox.style.opacity=to===space?0:1;to.append(flowBox)}}
+// Each drawing starts when it comes into view
+function whenSeen(el,fn,much=.45){new IntersectionObserver(([e])=>fn(e.isIntersecting),{threshold:much}).observe(el)}
+{let seen=false;whenSeen(document.querySelector('.player'),v=>{if(v&&!seen){seen=true;if(step<0)show(0)}})}
+$('#stage').textContent=story[0].app;$('#when').textContent=story[0].when;$('#screen').innerHTML=story[0].html;$('#caption').innerHTML=story[0].caption;$('#next').textContent='Start →'
+
+// Agents together, and two computers: pick a case, the light repeats it while you watch
+function cases(name,list){
+ const box=$('#'+name),buttons=[...document.querySelectorAll('[data-for='+name+'] button')],say=document.querySelector('.'+name+'-say'),light=traveller(box,list.color)
+ let at=0,visible=false,timer
+ async function play(){
+  clearTimeout(timer);const c=list[at];c.start?.()
+  const ok=await light.go(c.legs,(n,l)=>l[3]?.())
+  if(ok)c.end?.()
+  if(ok&&visible&&!calm.matches)timer=setTimeout(play,4200)
+ }
+ function choose(i){at=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));say.innerHTML=list[i].say;list[i].start?.();play()}
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i))
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',!j));say.innerHTML=list[0].say;list[0].start?.()
+ whenSeen(box,v=>{if(v===visible)return;visible=v;clearTimeout(timer);if(v)play();else light.clear()})
+}
+const card=t=>()=>{$('#teamcard').innerHTML=t}
+cases('team',Object.assign([
+ {say:'Claude Code suggests a memory and you approve it. After that Codex and Hermes find it too, if you gave them access to that part.',start:card(''),
+  legs:[['a',0,'n-hub'],['d',1,'n-d',card('<small>Suggestion</small>Newsletter: Thursdays')],['d',0,'n-hub'],['b',1,'n-b',card('<small>Memory</small>Newsletter: Thursdays')],['b',0,'n-hub'],['c',1,'n-c']]},
+ {say:'Say “Let’s wrap up” to one and “Where did we leave off?” to another. Reports are saved without your approval, and you can delete them.',start:card(''),
+  legs:[['a',0,'n-hub'],['b',1,'n-b',card('<small>Report</small>Open: the sign-up page')]]},
+ {say:'Codex leaves a message for Claude Code, and one for you. Messages are off until you turn them on for an assistant.',start:card(''),
+  legs:[['b',0,'n-hub'],['a',1,'n-a',card('<small>Message</small>The draft is ready')],['a',0,'n-hub'],['d',1,'n-d']]}],{color:'#bda6ff'}))
+const both=(l,m)=>()=>{$('#syncl').textContent=l;$('#syncr').textContent=m}
+cases('sync',Object.assign([
+ {say:'Your laptop uploads the change to your private repository, and your desktop picks it up from there.',start:both('Newsletter: Thursday','Newsletter: Monday'),
+  legs:[['l',0,'n-repo'],['r',1,'n-r']],end:both('Newsletter: Thursday','Newsletter: Thursday ✓')},
+ {say:'You changed the same memory on both. AIKB never picks for you: it shows both versions, and you keep one or write a better one.',start:both('Bring a laptop','Bring printed copies'),
+  legs:[['l',0,'n-repo'],['r',1,'n-r'],['r',0,'n-repo',both('Bring a laptop','2 versions: you choose')],['l',1,'n-l']],end:both('2 versions: you choose','2 versions: you choose')}],{color:'#85efd1'}))
+// Downloads: the tab for this computer is open
+{const tabs=[...document.querySelectorAll('.tabs button')],open=(b,focus)=>{tabs.forEach(t=>{const on=t===b;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).hidden=!on});if(focus)b.focus()}
+ const ua=navigator.userAgent;open(tabs[/Windows/.test(ua)?1:/Linux|X11/.test(ua)&&!/Android/.test(ua)?2:0])
+ document.querySelector('.tabs').classList.add('ready')
+ tabs.forEach((b,i)=>{b.onclick=()=>open(b);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();open(tabs[(i+d+3)%3],true)}}})}
+// Compare: the words around the orbit follow your reading
+{const list=[...document.querySelectorAll('.topic')],words=[...document.querySelectorAll('.overlap [data-word]')]
+ const mark=t=>{list.forEach(e=>e.classList.toggle('now',e===t));words.forEach(w=>w.classList.toggle('now',w.dataset.word===t.dataset.word))}
+ mark(list[0]);const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&mark(e.target)),{rootMargin:'-42% 0px -50% 0px'});list.forEach(e=>io.observe(e))
+ document.querySelector('.overlap').classList.add('follows')}
+// Links inside the page glide there, quickly
+function glide(target,hash){
+ const root=getComputedStyle(document.documentElement),y=()=>Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,target===document.body?0:target.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(target).scrollMarginTop)||0)-(parseFloat(root.scrollPaddingTop)||0)))
+ const from=scrollY,ms=Math.min(1500,650+Math.abs(y()-from)*.09);let begin=0,stop=false
+ const quit=()=>stop=true,events=['wheel','touchstart','keydown','pointerdown'];events.forEach(e=>addEventListener(e,quit,{passive:true,once:true}))
+ const end=()=>{events.forEach(e=>removeEventListener(e,quit));if(target!==document.body){target.tabIndex=-1;target.focus({preventScroll:true})}}
+ history.pushState(null,'',hash||location.pathname+location.search)
+ if(calm.matches){scrollTo(0,y());end();return}
+ requestAnimationFrame(function move(now){if(stop){end();return}if(!begin)begin=now;const f=Math.min(1,(now-begin)/ms),e=f<.5?4*f**3:1-(-2*f+2)**3/2;scrollTo(0,from+(y()-from)*e);f<1?requestAnimationFrame(move):end()})
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return
+ const id=a.getAttribute('href').slice(1),t=id?document.getElementById(id):document.body;if(!t)return
+ e.preventDefault();glide(t,id?'#'+id:'')
+})
+// Pictures grow out of the page and shrink back
+{const box=document.createElement('dialog');box.className='zoom';box.setAttribute('aria-label','Enlarged picture');document.body.append(box)
+ let from,shut
+ const crop=(view,img)=>{const v=view.getBoundingClientRect(),i=view.querySelector('img').getBoundingClientRect();return{x:i.left-img.left,y:i.top-img.top,k:i.width/img.width,inset:[v.top-i.top,i.right-v.right,i.bottom-v.bottom,v.left-i.left].map(n=>Math.max(0,n/i.width*img.width))}}
+ const frames=c=>[{transform:`translate(${c.x}px,${c.y}px) scale(${c.k})`,clipPath:`inset(${c.inset.map(n=>n+'px').join(' ')} round 9px)`},{transform:'none',clipPath:'inset(0 0 0 0 round 12px)'}]
+ const time={duration:420,easing:'cubic-bezier(.2,.75,.2,1)'}
+ async function close(){
+  if(shut)return;shut=true;box.classList.remove('open');const img=box.querySelector('img')
+  if(!calm.matches)await img.animate(frames(crop(from,img.getBoundingClientRect())).reverse(),{...time,duration:320}).finished.catch(()=>{})
+  from.style.visibility='';box.close();box.replaceChildren();from.closest('a').focus({preventScroll:true})
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a.shot');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return
+  e.preventDefault();from=a.querySelector('.shot-view');shut=false;const old=from.querySelector('img'),img=new Image()
+  img.src=old.currentSrc||old.src;img.alt=old.alt;img.width=old.getAttribute('width');img.height=old.getAttribute('height')
+  const close_=make('button','zoom-close','Close');close_.type='button';box.replaceChildren(img,close_)
+  const start=from.getBoundingClientRect();box.showModal()
+  if(box.scrollWidth>box.clientWidth){const o=old.getBoundingClientRect(),i=img.getBoundingClientRect();box.scrollLeft=(start.left-o.left)/o.width*i.width}
+  from.style.visibility='hidden';requestAnimationFrame(()=>box.classList.add('open'))
+  if(!calm.matches)img.animate(frames(crop(from,img.getBoundingClientRect())),time)
+ })
+ box.onclick=close;box.oncancel=e=>{e.preventDefault();close()}}
+// A light runs along the chosen app's connections, there and back
+document.querySelectorAll('.fit-lines path').forEach(p=>{const c=p.cloneNode();c.classList.add('spark');c.setAttribute('pathLength',100);p.after(c)})
 for(const button of document.querySelectorAll('#start pre+button')){
   const label=button.textContent, block=button.previousElementSibling;
   let reset;
@@ -459,13 +758,14 @@ if(!smallScreen.matches){
 stage.style.setProperty('--a',ink)
 let key=[s,step,topic,part].join('/')
 if(key!==prevKey){
-prevKey=key;cv.style.cursor=[0,5].includes(s)?'grab':[2,4].includes(s)?'default':'pointer';$('#legend').textContent='0'+index+'   /   '+names[s]
-let labels=[[],[['Claude Code',15,63],['Your Inbox',50,34],['Codex',85,63]],['Decisions','Sessions','History'].map((a,i)=>[a,50,19+i*30]),['Markdown','Git','Search','Agents'].map((a,i)=>[a,50,20.5+i*19.7]),[],[]][s]
+prevKey=key;cv.style.cursor=[0,5].includes(s)?'grab':s===3?'pointer':'default';$('#legend').textContent='0'+index+'   /   '+names[s]
+let labels=[[],[],['Decisions','Sessions','History'].map((a,i)=>[a,50,19+i*30]),['Markdown','Git','Search','Agents'].map((a,i)=>[a,50,20.5+i*19.7]),[],[]][s]
 $('#labels').innerHTML=labels.map(([a,x,y],i)=>'<span style="left:'+x+'%;top:'+y+'%;color:'+((s===3&&i!==part)||(s===1&&i!==step)?'#bac5d3':'white')+'">'+a+'</span>').join('')
 }
 const visibility=(1-ease(1-fade))*(1-dissolve)
 const assembling=forming&&index===l+1
 $('#labels').style.opacity=assembling?ease((q-.5)/.08):visibility
+flowBox.style.opacity=flowBox.parentNode===space?(index===2?visibility:0):1
 if(s===2||s===3){
  const items=$('#labels').children
  for(let i=1;i<items.length;i++){
@@ -523,7 +823,6 @@ function renderStrands(l,q,phase,dissolve,s,drops,heights,exit){
  const accent=(1-ease(Math.min(q,1-q)*3))*(1-dissolve)
  if(!accent)return
  if(s===0||s===5){g.lineWidth=.00085;g.globalAlpha=.23*accent;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,.476,.19+i*.042,-.44+i*.12,0,2*PI);g.stroke()}}
- if(s===1)dot((step-1)*.45,step===1?.048:-.048,.008*accent)
  if(s===4)for(let i=0;i<4;i++)dot(.394,.236*(i-1.5),.003*accent)
 }
 function frame(now){
@@ -549,11 +848,10 @@ window.addEventListener('scroll',invalidate,{passive:true});window.addEventListe
 new ResizeObserver(invalidate).observe($('#chapters'))
 cv.onclick=e=>{let rect=cv.getBoundingClientRect(),y=(e.clientY-rect.top)/rect.height,x=(e.clientX-rect.left)/rect.width
 if(Math.round(nowP)===4)pick(Math.round(cl((y-.205)/.59)*3))
-if(Math.round(nowP)===2)show(Math.round(cl((x-.15)/.7)*2))
 
 invalidate()}
 cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){angle+=e.movementX*.01;invalidate()}}
-let pick=buttons('#parts button',i=>{part=i;parts.forEach((b,j)=>b.nextElementSibling.hidden=j!==i);invalidate()});pick(0)
+let pick=buttons('#parts button',i=>{part=i;parts.forEach((b,j)=>{b.nextElementSibling.hidden=j!==i;b.setAttribute('aria-expanded',j===i)});invalidate()});pick(0)
 document.addEventListener("click",invalidate)
 const menu=$('#menu'),links=$('#links')
 function toggleMenu(on){links.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.textContent=on?'Close':'Menu'}
@@ -609,6 +907,7 @@ function paintPage(){
 }
 function adaptLayout(){
  lastPaint=''
+ placeFlow()
  space.style.removeProperty('transform')
  space.style.removeProperty('opacity')
  chapters.forEach((el,i)=>el.style.setProperty('--a','rgb('+pal[order[i]]+')'))

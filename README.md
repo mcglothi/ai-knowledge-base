@@ -15,9 +15,11 @@ It works with Claude Code, Codex, Antigravity, GitHub Copilot CLI, Cursor and ot
 
 ## One decision, two assistants
 
-1. **Friday · Save.** You tell Claude Code: “Remember that we run the pilot for 30 days and review feedback before we expand.”
+An example:
+
+1. **Friday · Save.** You tell Claude Code: “Remember that we send the newsletter on Thursdays, not Mondays. More people open it then.”
 2. **Inbox · Approve.** The suggestion waits in AIKB. You approve it, change it or reject it.
-3. **Monday · Recall.** You ask Codex: “How long did we agree to run the pilot?” It finds the memory and the day you saved it.
+3. **Monday · Recall.** You ask Codex: “When does the newsletter go out?” It finds the memory, the reason and the day you saved it.
 
 Both assistants need to be connected, with access to that project.
 
