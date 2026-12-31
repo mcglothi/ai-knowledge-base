@@ -95,7 +95,7 @@ You don't need a terminal, Git, or an account to use AIKB on one computer. The [
 
 ### More than one computer
 
-- **Private sync.** AIKB can create a private repository on GitHub for you, or use one you have on GitHub, Forgejo or another Git server. It checks that the repository is private before it uploads.
+- **Private sync.** AIKB can create a private repository on GitHub for you, or use one you have on GitHub, Forgejo or another Git server. It checks that the repository is private before it uploads. It syncs by itself while AIKB is open, on a schedule you choose, and leaves anything that looks like a password for you to decide.
 - **Disagreements stay visible.** If the same memory changed on two computers, AIKB keeps both versions and asks you.
 - **Backups and export.** Create, check and restore backups, or export everything to a folder you can read without AIKB.
 
