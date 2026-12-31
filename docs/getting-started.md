@@ -15,28 +15,28 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
 
 ### Mac (Apple Silicon, macOS 14 or newer)
 
-1. Download the Mac archive: [AIKB-2.0.0-rc.7-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.7/AIKB-2.0.0-rc.7-macos-arm64.zip).
+1. Download the Mac archive: [AIKB-2.0.0-rc.8-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-macos-arm64.zip).
 2. Unzip it and drag **AIKB** into **Applications**.
 3. Open **AIKB** from Applications. The Mac build is signed and notarized.
 
 ### Windows (64-bit x64)
 
-1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.7.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.7/AIKB-Setup-2.0.0-rc.7.exe).
+1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.8.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-Setup-2.0.0-rc.8.exe).
 2. Run the installer. It installs for your user account and does not require administrator rights.
 3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
 ### Fedora on Intel or AMD
 
-1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.7/AIKB-2.0.0-rc.7-fedora-x86_64.rpm).
+1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-fedora-x86_64.rpm).
 2. Double-click it, choose **Install** and enter your password. Fedora adds anything AIKB needs. This beta package isn't signed, so you may see a warning. If double-clicking doesn't work, run this in the folder where you saved it:
    ```bash
-   sudo dnf install ./AIKB-2.0.0-rc.7-fedora-x86_64.rpm
+   sudo dnf install ./AIKB-2.0.0-rc.8-fedora-x86_64.rpm
    ```
 3. Open AIKB from your app menu.
 
 ### Other Linux (x86_64 and ARM64)
 
-1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.7/AIKB-2.0.0-rc.7-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.7/AIKB-2.0.0-rc.7-linux-aarch64.tar.gz).
+1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-aarch64.tar.gz).
 2. Extract it and run the per-user installer (no `sudo` required):
    ```bash
    tar -xzf AIKB-*-linux-*.tar.gz
@@ -70,9 +70,9 @@ When you open AIKB for the first time, pick where your notes live:
    - Click **Connect** for **Claude Code**, **Codex**, **Antigravity**, **GitHub Copilot CLI**, **OpenCode**, **Pi**, **Gemini CLI**, or **Claude Desktop**.
    - Click **Show settings** for **Cursor**, **VS Code**, **Windsurf**, **Hermes**, or choose **Other** to copy the local MCP command and settings for any other app that can run a local MCP server.
    - **On Windows with WSL:** choose WSL under **Show the apps in** to connect assistants that run there.
-   - **Fewer questions:** many assistants ask before each use of AIKB. For Claude Code, Codex, Antigravity's command line and Gemini CLI, a ticked box when you connect takes care of that. Apps you connected before have a **Stop asking for AIKB** button. It allows only AIKB's own tools, and **Ask again** takes it back. For the others, AIKB tells you which option to choose in the app.
-3. **Choose what it may see.** The same panel asks what the assistant may see. Choose **Read only** or **Read and suggest**, tick the scopes, and click **Add**. If you tick nothing, it gets no access. **Select all** ticks every scope at once. You can pause or remove access at any time.
-4. **For Antigravity, leave the box ticked that tells it to look in AIKB.** It adds one line to Antigravity's own instructions. Without it, Antigravity often doesn't look in your AIKB. **Remove** takes the line out again.
+   - **Fewer questions:** many assistants ask before each use of AIKB. For Claude Code, Codex, Antigravity's command line and Gemini CLI, a selected box when you connect takes care of that. Apps you connected before have a **Stop asking for AIKB** button. It allows only AIKB's own tools, and **Ask again** takes it back. For the others, AIKB tells you which option to choose in the app.
+3. **Choose what it may see.** The same panel asks what the assistant may see. Choose **Read only** or **Read and suggest**, select the scopes, and click **Add**. If you select nothing, it gets no access. **Select all** selects every scope at once. You can pause or remove access at any time.
+4. **For Antigravity, leave the box selected that tells it to look in AIKB.** It adds one line to Antigravity's own instructions. Without it, Antigravity often doesn't look in your AIKB. **Remove** takes the line out again.
 5. **Restart the assistant and test recall.** Assistants load AIKB when they start, so quit yours completely and open it again. AIKB reminds you until it has. Then ask it what you saved. Connect a second one and ask the same question to see both share one memory.
 
 ### Your AIKB folder
@@ -99,8 +99,10 @@ In **Assistants**, open **What your assistants are told**. It shows what each on
 ### Turn notes into memories
 
 1. In **Notes**, right-click a note or a section and choose **Turn into memories**. You can also select several notes.
-2. Copy the request and paste it into an assistant that has **Read and suggest** access. The company behind its model sees the notes you chose, unless you use a local model.
-3. Click **Review next note**, change what you like, tick what is worth keeping, and click **Save the ticked ones**.
+2. Copy the prompt and paste it into an assistant that has **Read and suggest** access. The company behind its model sees the notes you chose, unless you use a local model.
+3. Click **Review all** to see every suggestion on one page, or **Review next note** to go one by one. Change what you like, select what is worth keeping, and click **Save selected**.
+
+AIKB takes out text that looks like a password or key before the assistant gets the note, and tells you which notes hold some. It can't recognize every one, so skip a note that should not leave your computer. A note with nothing worth saving closes by itself.
 
 Each memory links to the note it came from. The note itself doesn't change.
 
