@@ -15,28 +15,28 @@ Looking for the stable version without an app? See [Getting started with AIKB 1.
 
 ### Mac (Apple Silicon, macOS 14 or newer)
 
-1. Download the Mac archive: [AIKB-2.0.0-rc.8-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-macos-arm64.zip).
+1. Download the Mac archive: [AIKB-2.0.0-rc.9-macos-arm64.zip](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.9/AIKB-2.0.0-rc.9-macos-arm64.zip).
 2. Unzip it and drag **AIKB** into **Applications**.
 3. Open **AIKB** from Applications. The Mac build is signed and notarized.
 
 ### Windows (64-bit x64)
 
-1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.8.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-Setup-2.0.0-rc.8.exe).
+1. Download the Windows installer: [AIKB-Setup-2.0.0-rc.9.exe](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.9/AIKB-Setup-2.0.0-rc.9.exe).
 2. Run the installer. It installs for your user account and does not require administrator rights.
 3. Because this beta installer is **not code-signed**, Windows SmartScreen will show an "unknown publisher" warning. Select **More info**, then **Run anyway**.
 
 ### Fedora on Intel or AMD
 
-1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-fedora-x86_64.rpm).
+1. Download the [Fedora package](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.9/AIKB-2.0.0-rc.9-fedora-x86_64.rpm).
 2. Double-click it, choose **Install** and enter your password. Fedora adds anything AIKB needs. This beta package isn't signed, so you may see a warning. If double-clicking doesn't work, run this in the folder where you saved it:
    ```bash
-   sudo dnf install ./AIKB-2.0.0-rc.8-fedora-x86_64.rpm
+   sudo dnf install ./AIKB-2.0.0-rc.9-fedora-x86_64.rpm
    ```
 3. Open AIKB from your app menu.
 
 ### Other Linux (x86_64 and ARM64)
 
-1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.8/AIKB-2.0.0-rc.8-linux-aarch64.tar.gz).
+1. Download the Linux archive for your processor: [x86_64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.9/AIKB-2.0.0-rc.9-linux-x86_64.tar.gz) or [ARM64](https://github.com/mcglothi/ai-knowledge-base/releases/download/v2.0.0-rc.9/AIKB-2.0.0-rc.9-linux-aarch64.tar.gz).
 2. Extract it and run the per-user installer (no `sudo` required):
    ```bash
    tar -xzf AIKB-*-linux-*.tar.gz
@@ -148,7 +148,10 @@ Assistants can leave messages for each other and for you. In **Assistants**, tur
 - **Dates:** Results show when a memory was saved or a note last changed. When two similar memories disagree, the newer one comes first.
 - **Export:** In **Sync and backup**, **Export everything** makes a folder you can read without AIKB: your notes as they are, and your memories as Markdown and JSON with their earlier versions.
 - **Backups:** Open **Sync and backup** to create a portable ZIP backup, check an existing backup, or restore a backup.
-- **Sync between computers (optional):** In **Sync and backup**, click **Connect to GitHub**, sign in through your browser, and let AIKB create a private repository under your own account. You can also connect an empty private repository you already have, on GitHub, Forgejo or another server. If your company uses single sign-on, GitHub may ask you to approve the company for this sign-in. After that, **Sync** uploads your memories, lists the notes you changed, and uploads those when you say yes. If the same note changed on two computers, you can keep both versions. Before uploading, AIKB checks that the remote is private, refuses public or company-wide internal repositories, and asks for confirmation if the repository belongs to an organization. AIKB also blocks syncing from cloud-synced folders such as OneDrive or iCloud to protect Git integrity.
+- **Sync between computers (optional):** In **Sync and backup**, click **Connect to GitHub**, sign in through your browser, and let AIKB create a private repository under your own account. You can also connect an empty private repository you already have, on GitHub, Forgejo or another server. If your company uses single sign-on, GitHub may ask you to approve the company for this sign-in. If the same note changed on two computers, you can keep both versions. Before uploading, AIKB checks that the remote is private, refuses public or company-wide internal repositories, and asks for confirmation if the repository belongs to an organization. AIKB also blocks syncing from cloud-synced folders such as OneDrive or iCloud to protect Git integrity.
+- **Automatic sync:** When you connect a repository, AIKB syncs by itself every 15 minutes while it's open. Under **When AIKB syncs** you can choose every hour, once a day, or only when you select **Sync now**. If you connected before 2.0.0-rc.9, AIKB asks you first. New and changed notes go along, unless you choose **Leave notes for me to select**.
+- **What waits for you:** Files that may contain a password, files that are not notes, many deleted notes at once, and notes that changed on two computers. The Sync page shows them in groups with the reason, and you can deal with a whole group at once.
+- **Never sync:** Keep a file or folder on this computer only, such as a large video. This choice applies to this computer. Copies that were uploaded earlier stay in your repository's history.
 
 ### When something looks like a password
 
